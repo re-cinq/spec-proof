@@ -1,0 +1,14 @@
+*** A screen as structure: which part shows what, and where it sits. No pixels, no framework.
+fmod SCREEN is
+  protecting AGREEMENT .
+
+  vars STATEMENT PART PROPERTY VALUE : String .
+
+  *** statement, part, property, value: shows("FR5", "resume", "label", "Resume")
+  op shows : String String String String -> Saying .
+  eq shows(STATEMENT, PART, PROPERTY, VALUE) = says(STATEMENT, "screen " + PART, PROPERTY, VALUE) .
+
+  *** two parts cannot sit in one slot, and a link must lead to a page some spec defines
+  eq exclusive("slot") = true .
+  eq refers("link") = true .
+endfm

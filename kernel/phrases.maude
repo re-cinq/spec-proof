@@ -1,0 +1,27 @@
+*** The words a model is told in. A spec gives one phrase per fact and per rule, beside them.
+fmod PHRASES is
+  protecting SOUP .
+  protecting QID .
+
+  vars FACT : Fact .
+  vars SOUP : Soup .
+  vars LABEL : Qid .
+  vars NAME : String .
+
+  *** a fact that starts to hold; "" for one not worth saying, "?" when no spec gave a phrase
+  op say : Fact -> String .
+  eq say(without(NAME)) = "" .
+  eq say(FACT) = "?" [owise] .
+
+  *** a fact that stops holding, given what holds now; "" unless its going is worth saying
+  op unsay : Fact Soup -> String .
+  eq unsay(FACT, SOUP) = "" [owise] .
+
+  *** what happens when the rule with that label fires
+  op act : Qid -> String .
+  eq act(LABEL) = "?" [owise] .
+
+  *** the rule a statement states, as a sentence
+  op claim : String -> String .
+  eq claim(NAME) = "?" [owise] .
+endfm

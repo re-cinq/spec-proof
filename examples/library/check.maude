@@ -1,0 +1,19 @@
+*** What the check of the reservations spec runs: the kernel, the specs it leans on, where a search starts.
+load ../../kernel/all.maude
+load lending/spec.maude
+load reservations/spec.maude
+
+mod LIBRARY-CHECK is
+  including RESERVATIONS .
+  including STORY .
+
+  vars SOUP : Soup .
+
+  eq start("library") = member(anna) member(ben) book(onShelf) .
+  eq said(SOUP) = lendingSaid(SOUP) ;; reservationsSaid(SOUP) .
+
+  eq scenario("a borrowed book is with its borrower") =
+    lend(anna, member(anna) book(onShelf)) == member(anna) book(lentTo(anna)) .
+  eq scenario("a returned book with a reservation is held") =
+    giveBack(anna, book(lentTo(anna)) reserved(ben)) == book(heldFor(ben)) reserved(ben) .
+endm

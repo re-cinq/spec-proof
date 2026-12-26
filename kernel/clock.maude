@@ -1,0 +1,19 @@
+*** Time as a counter of steps that stops at the horizon, so a search ends.
+mod CLOCK is
+  including PHRASES .
+  protecting CONVERSION .
+
+  op now : Nat -> Fact [ctor] .
+
+  *** the last step the clock reaches; a model that needs more states its own
+  op horizon : -> Nat .
+  eq horizon = 6 [owise] .
+
+  vars TIME : Nat .
+  vars SOUP : Soup .
+
+  eq say(now(TIME)) = "It is step " + string(TIME, 10) + "." .
+  eq act('time-passes) = "Time passes." .
+
+  crl [time-passes] : { now(TIME) SOUP } => { now(s TIME) SOUP } if TIME < horizon .
+endm

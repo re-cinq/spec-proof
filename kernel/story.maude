@@ -1,0 +1,88 @@
+*** Tells, in the specs' own phrases, the shortest way a model reaches a state that breaks a statement.
+*** story('<CHECK-MODULE>, <starting soup>, "<statement>") in a module that includes this one and the model.
+mod STORY is
+  including PHRASES .
+  protecting META-LEVEL .
+  protecting CONVERSION .
+
+  sort Lines .
+  subsort String < Lines .
+  op noLine : -> Lines [ctor] .
+  op __ : Lines Lines -> Lines [ctor assoc id: noLine format (d n d)] .
+
+  vars FACT : Fact .
+  vars SOUP BEFORE AFTER : Soup .
+  vars MODEL : Module .
+  vars MODULE LABEL WORD : Qid .
+  vars WORDS : QidList .
+  vars STATE NEXT LAST LEFT RIGHT : Term .
+  vars TYPE TYPE' : Type .
+  vars RULE RULE' : Rule .
+  vars TRACE : Trace .
+  vars ATTRIBUTES : AttrSet .
+  vars CONDITION : Condition .
+  vars NAME PHRASE : String .
+  vars STEP : Nat .
+
+  op shown : QidList -> String .
+  eq shown(nil) = "" .
+  eq shown(WORD WORDS) = string(WORD) + shown(WORDS) .
+
+  *** a missing phrase is said, never skipped
+  op worded : String String Term Module -> Lines .
+  eq worded("", NAME, STATE, MODEL) = noLine .
+  eq worded("?", NAME, STATE, MODEL) =
+    "     [no phrase for " + NAME + " " + shown(metaPrettyPrint(MODEL, STATE)) + "]" .
+  eq worded(PHRASE, NAME, STATE, MODEL) = "     " + PHRASE [owise] .
+
+  op tell : Soup Module -> Lines .
+  eq tell(none, MODEL) = noLine .
+  eq tell(FACT SOUP, MODEL) = worded(say(FACT), "the fact", upTerm(FACT), MODEL) tell(SOUP, MODEL) .
+
+  op untell : Soup Soup Module -> Lines .
+  eq untell(none, AFTER, MODEL) = noLine .
+  eq untell(FACT SOUP, AFTER, MODEL) =
+    worded(unsay(FACT, AFTER), "the fact", upTerm(FACT), MODEL) untell(SOUP, AFTER, MODEL) .
+
+  op soupOf : Term -> Soup .
+  op soupIn : State -> Soup .
+  eq soupOf(STATE) = soupIn(downTerm(STATE, { none })) .
+  eq soupIn({ SOUP }) = SOUP .
+
+  op labelOf : Rule -> Qid .
+  eq labelOf(rl LEFT => RIGHT [label(LABEL) ATTRIBUTES] .) = LABEL .
+  eq labelOf(crl LEFT => RIGHT if CONDITION [label(LABEL) ATTRIBUTES] .) = LABEL .
+
+  op heading : Nat String Qid -> String .
+  eq heading(STEP, "?", LABEL) = string(STEP, 10) + ". [no phrase for the rule " + string(LABEL) + "]" .
+  eq heading(STEP, PHRASE, LABEL) = string(STEP, 10) + ". " + PHRASE [owise] .
+
+  op step : Nat Rule Soup Soup Module -> Lines .
+  eq step(STEP, RULE, BEFORE, AFTER, MODEL) =
+    heading(STEP, act(labelOf(RULE)), labelOf(RULE))
+    tell(added(BEFORE, AFTER), MODEL)
+    untell(added(AFTER, BEFORE), AFTER, MODEL) .
+
+  op walk : Trace Term Nat Module -> Lines .
+  eq walk(nil, LAST, STEP, MODEL) = noLine .
+  eq walk({ STATE, TYPE, RULE }, LAST, STEP, MODEL) = step(STEP, RULE, soupOf(STATE), soupOf(LAST), MODEL) .
+  eq walk({ STATE, TYPE, RULE } { NEXT, TYPE', RULE' } TRACE, LAST, STEP, MODEL) =
+    step(STEP, RULE, soupOf(STATE), soupOf(NEXT), MODEL) walk({ NEXT, TYPE', RULE' } TRACE, LAST, s STEP, MODEL) .
+
+  op broken : String -> Condition .
+  eq broken(NAME) = 'holds[upTerm(NAME), 'SOUP:Soup] = 'false.Bool .
+
+  op verdict : String String -> String .
+  eq verdict(NAME, "?") = "Broken: " + NAME + " [no phrase for the statement]" .
+  eq verdict(NAME, PHRASE) = "Broken: " + NAME + ", " + PHRASE [owise] .
+
+  op told : Module Term String ResultTriple? Trace? -> Lines .
+  eq told(MODEL, STATE, NAME, failure, failure) = "Kept: " + NAME + " holds in every state the model reaches." .
+  eq told(MODEL, STATE, NAME, { LAST, TYPE, SUBSTITUTION:Substitution }, TRACE) =
+    "Given:" tell(soupOf(STATE), MODEL) walk(TRACE, LAST, 1, MODEL) verdict(NAME, claim(NAME)) .
+
+  op story : Qid Soup String -> Lines .
+  eq story(MODULE, SOUP, NAME) = told(upModule(MODULE, false), upTerm({ SOUP }), NAME,
+    metaSearch(upModule(MODULE, false), upTerm({ SOUP }), '`{_`}['SOUP:Soup], broken(NAME), '*, unbounded, 0),
+    metaSearchPath(upModule(MODULE, false), upTerm({ SOUP }), '`{_`}['SOUP:Soup], broken(NAME), '*, unbounded, 0)) .
+endm

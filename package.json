@@ -1,0 +1,20 @@
+{
+  "name": "@re-cinq/spec-proof",
+  "version": "0.0.0",
+  "description": "Specs as Maude models: a generic kernel, a linter, and counterexamples told in plain words",
+  "type": "module",
+  "license": "UNLICENSED",
+  "bin": { "spec-proof": "dist/cli.js" },
+  "files": ["dist", "kernel", "skills"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

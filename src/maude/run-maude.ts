@@ -1,0 +1,31 @@
+import { spawnSync } from "node:child_process";
+import { basename, dirname, resolve } from "node:path";
+import { enforce } from "../enforce.js";
+
+export interface MaudeAnswers {
+  answers: string[];
+  complaints: string[];
+}
+
+const ANSWER_SEPARATOR = /^==========================================$/m;
+
+export const maudeBinary = (): string => process.env.MAUDE ?? "maude";
+
+/** Loads one file in its own folder (Maude finds files by PWD, not by the working directory), asks the commands in order, and gives back one answer per command with what Maude complained about. */
+export function runMaude(file: string, commands: string[]): MaudeAnswers {
+  const path = resolve(file);
+  const run = spawnSync(maudeBinary(), ["-no-banner", "-no-wrap", basename(path)], {
+    cwd: dirname(path),
+    env: { ...process.env, PWD: dirname(path) },
+    input: [...commands, "quit"].join("\n"),
+    encoding: "utf8",
+    maxBuffer: 1 << 28,
+  });
+
+  enforce(!run.error, `Maude did not start (${maudeBinary()}): set MAUDE to the binary`);
+
+  return {
+    answers: run.stdout.split(ANSWER_SEPARATOR).slice(1).map((answer) => answer.replace(/\nBye\.\s*$/, "").trim()),
+    complaints: `${run.stdout}\n${run.stderr}`.split("\n").filter((line) => /^(Warning|Advisory):/.test(line)),
+  };
+}

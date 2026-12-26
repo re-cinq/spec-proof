@@ -1,0 +1,6 @@
+*** A model Maude loads with a warning: keep is asked for a number, and takes a Bool.
+fmod WARNED is
+  protecting NAT .
+  op keep : Bool -> Bool .
+  eq keep(3) = true .
+endfm

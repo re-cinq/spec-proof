@@ -1,0 +1,13 @@
+*** A service as what it answers: one request, one answer in one state. No protocol library, no framework.
+fmod SERVICE is
+  protecting AGREEMENT .
+
+  vars STATEMENT REQUEST PROPERTY VALUE : String .
+
+  *** statement, request, property, value: answers("FR2", "POST /loans", "status", "409")
+  op answers : String String String String -> Saying .
+  eq answers(STATEMENT, REQUEST, PROPERTY, VALUE) = says(STATEMENT, "request " + REQUEST, PROPERTY, VALUE) .
+
+  *** a redirect must lead to a request some spec defines
+  eq refers("redirect") = true .
+endfm

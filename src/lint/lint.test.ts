@@ -1,0 +1,76 @@
+import { readdirSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { lintFiles, lintSources } from "./lint.js";
+import { parseMaude } from "./parse-maude.js";
+
+const rulesIn = (text: string): string[] => [
+  ...new Set(lintSources([parseMaude("model.maude", text)]).map(({ rule }) => rule)),
+];
+
+const inModule = (...body: string[]): string =>
+  ["*** A model.", "mod MODEL is", ...body.map((line) => `  ${line}`), "endm", ""].join("\n");
+
+const KERNEL = readdirSync("kernel").map((file) => `kernel/${file}`);
+const LIBRARY = ["check.maude", "lending/spec.maude", "reservations/spec.maude"].map((file) => `examples/library/${file}`);
+
+describe("lint", () => {
+  it("finds nothing to fix in the kernel and the library example, Maude's own warnings included", () => {
+    expect(lintFiles([...KERNEL, ...LIBRARY], "examples/library/check.maude")).toEqual([]);
+  });
+
+  it("finds nothing to fix in a module with one labelled, phrased rule", () => {
+    expect(
+      rulesIn(
+        inModule(
+          "op door : Bool -> Fact [ctor] .",
+          "vars REST : Soup .",
+          'eq say(door(true)) = "The door is open." .',
+          'eq say(door(false)) = "The door is shut." .',
+          "eq act('door-opens) = \"Someone opens the door.\" .",
+          "rl [door-opens] : { door(false) REST } => { door(true) REST } .",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([
+    { rule: "no-tab", text: inModule("op door : Bool -> Fact [ctor] .\t*** a tab") },
+    { rule: "no-trailing-space", text: "*** A model. \nmod MODEL is\nendm\n" },
+    { rule: "line-length", text: `*** ${"long ".repeat(30)}\nmod MODEL is\nendm\n` },
+    { rule: "comment-space", text: "***A model.\nmod MODEL is\nendm\n" },
+    { rule: "no-block-comment", text: "*** (a note in brackets)\nmod MODEL is\nendm\n" },
+    { rule: "comment-marker", text: inModule("op openDoor : -> Soup . --- opens it") },
+    { rule: "file-comment", text: "mod MODEL is\nendm\n" },
+    { rule: "final-newline", text: "*** A model.\nmod MODEL is\nendm" },
+    { rule: "indent", text: "*** A model.\nmod MODEL is\n    op openDoor : -> Soup .\nendm\n" },
+    { rule: "module-name", text: "*** A model.\nmod doorModel is\nendm\n" },
+    { rule: "rule-label", text: inModule("vars REST : Soup .", "rl { REST } => { REST } .") },
+    { rule: "rule-label", text: inModule("vars REST : Soup .", "rl [DoorOpens] : { REST } => { REST } .") },
+    { rule: "operator-name", text: inModule("op Open_door : -> Soup .", "op od : -> Soup .") },
+    { rule: "operator-arguments", text: inModule("op ticket : Nat Nat Nat Nat Nat Nat -> Soup .") },
+    { rule: "variable-name", text: inModule("var S : Soup .", "op keep : Soup -> Soup .", "eq keep(S) = S .") },
+    { rule: "unused-variable", text: inModule("vars REST : Soup .") },
+    { rule: "duplicate-operator", text: inModule("op keep : Soup -> Soup .", "op keep : Soup -> Soup .") },
+    {
+      rule: "duplicate-label",
+      text: inModule("vars REST : Soup .", "rl [door-opens] : { REST } => { REST } .", "rl [door-opens] : { REST } => { none } ."),
+    },
+    { rule: "duplicate-statement", text: inModule("vars REST : Soup .", "eq keep(REST) = REST .", "eq keep(REST) = REST .") },
+    { rule: "duplicate-left-side", text: inModule("vars REST : Soup .", "eq keep(REST) = REST .", "eq keep(REST) = none .") },
+    {
+      rule: "duplicate-phrase",
+      text: inModule("eq act('door-opens) = \"The door moves.\" .", "eq act('door-shuts) = \"The door moves.\" ."),
+    },
+    { rule: "duplicate-tag", text: inModule("*** @stmt FR1 the door opens", "*** @stmt FR1 the door shuts") },
+    { rule: "fact-phrase", text: inModule("op door : Bool -> Fact [ctor] .") },
+    { rule: "rule-phrase", text: inModule("vars REST : Soup .", "rl [door-opens] : { REST } => { REST } .") },
+    { rule: "statement-phrase", text: inModule("vars REST : Soup .", 'eq holds("doors:D1", REST) = true .') },
+    { rule: "holds-everywhere", text: inModule("vars REST : Soup .", 'eq holds("doors:D1", door(true) REST) = false .') },
+  ])("reports $rule", ({ rule, text }) => {
+    expect(rulesIn(text)).toContain(rule);
+  });
+
+  it("reports the warning Maude gives for an operator used with a sort it was not declared for", () => {
+    expect([...new Set(lintFiles([], "src/lint/fixtures/warned.maude").map(({ rule }) => rule))]).toEqual(["maude"]);
+  });
+});

@@ -1,0 +1,53 @@
+*** The state of any model: a soup of facts in braces. Nothing here names a product.
+load model-checker.maude
+
+fmod SOUP is
+  protecting INT .
+  protecting STRING .
+  including SATISFACTION .
+
+  sorts Fact Soup .
+  subsort Fact < Soup .
+
+  op none : -> Soup [ctor] .
+  op __ : Soup Soup -> Soup [ctor assoc comm id: none] .
+  op {_} : Soup -> State [ctor] .
+
+  *** what a check switches: an older statement taken as written, without the amendment a later spec makes
+  op without : String -> Fact [ctor] .
+
+  vars FACT : Fact .
+  vars SOUP REST : Soup .
+  vars NAME : String .
+  vars COUNT LIMIT : Nat .
+
+  op has : Fact Soup -> Bool .
+  eq has(FACT, FACT SOUP) = true .
+  eq has(FACT, SOUP) = false [owise] .
+
+  *** the facts of the second soup that the first lacks
+  op added : Soup Soup -> Soup .
+  eq added(SOUP, none) = none .
+  eq added(SOUP, FACT REST) = if has(FACT, SOUP) then added(SOUP, REST) else FACT added(SOUP, REST) fi .
+
+  *** a counter that stops at its limit, so a model that counts stays finite
+  op upTo : Nat Nat -> Nat .
+  eq upTo(LIMIT, COUNT) = if COUNT >= LIMIT then LIMIT else s COUNT fi .
+
+  op withdrawn : String Soup -> Bool .
+  eq withdrawn(NAME, without(NAME) SOUP) = true .
+  eq withdrawn(NAME, SOUP) = false [owise] .
+
+  *** holds(<statement>, soup): the rule that statement states is kept in this state
+  op holds : String Soup -> Bool .
+
+  *** amended(<statement>): a later spec declares that it rewrites that statement
+  op amended : String -> Bool .
+  eq amended(NAME) = false [owise] .
+
+  *** scenario(<name>): an example a spec gives, true when the model agrees
+  op scenario : String -> Bool .
+
+  *** start(<name>): a soup a search starts from
+  op start : String -> Soup .
+endfm

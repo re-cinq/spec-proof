@@ -1,0 +1,78 @@
+*** What specs say about one thing must agree: a screen part, a route, a message.
+*** A saying is one statement giving one subject one property. Two sayings conflict when they give
+*** one subject two values, or give two subjects one value of a property only one may hold.
+fmod AGREEMENT is
+  protecting PHRASES .
+
+  sorts Saying Sayings Conflict Conflicts .
+  subsort Saying < Sayings .
+  subsort Conflict < Conflicts .
+
+  *** statement, subject, property, value
+  op says : String String String String -> Saying [ctor] .
+  op nothingSaid : -> Sayings [ctor] .
+  op _;;_ : Sayings Sayings -> Sayings [ctor assoc comm id: nothingSaid] .
+
+  *** what, property, subject, statement, statement
+  op conflict : String String String String String -> Conflict [ctor] .
+  op noConflicts : -> Conflicts [ctor] .
+  op _||_ : Conflicts Conflicts -> Conflicts [ctor assoc comm id: noConflicts] .
+
+  vars STATEMENT OTHER SUBJECT SUBJECT' PROPERTY PROPERTY' VALUE VALUE' WHAT : String .
+  vars SAYING SAYING' : Saying .
+  vars SAYINGS : Sayings .
+  vars CONFLICT : Conflict .
+  vars CONFLICTS : Conflicts .
+  vars SOUP : Soup .
+
+  eq SAYING ;; SAYING = SAYING .
+  eq CONFLICT || CONFLICT = CONFLICT .
+  ceq conflict(WHAT, PROPERTY, SUBJECT, STATEMENT, OTHER) = conflict(WHAT, PROPERTY, SUBJECT, OTHER, STATEMENT)
+    if OTHER < STATEMENT .
+
+  *** a property only one subject may hold a given value of: a slot on a screen, an address
+  op exclusive : String -> Bool .
+  eq exclusive(PROPERTY) = false [owise] .
+
+  *** a property whose value names another subject, which some spec must define: a link, a redirect
+  op refers : String -> Bool .
+  eq refers(PROPERTY) = false [owise] .
+  op defined : String -> Bool .
+  eq defined(SUBJECT) = false [owise] .
+
+  op between : Saying Saying -> Conflicts .
+  eq between(says(STATEMENT, SUBJECT, PROPERTY, VALUE), says(OTHER, SUBJECT', PROPERTY', VALUE')) =
+    if PROPERTY =/= PROPERTY' then noConflicts
+    else if SUBJECT == SUBJECT' and VALUE =/= VALUE' then conflict("two values", PROPERTY, SUBJECT, STATEMENT, OTHER)
+    else if SUBJECT =/= SUBJECT' and VALUE == VALUE' and exclusive(PROPERTY)
+      then conflict("taken twice", PROPERTY + " " + VALUE, SUBJECT, STATEMENT, OTHER)
+    else noConflicts fi fi fi .
+
+  op dangling : Saying -> Conflicts .
+  eq dangling(says(STATEMENT, SUBJECT, PROPERTY, VALUE)) =
+    if refers(PROPERTY) and not defined(VALUE)
+    then conflict("leads nowhere", PROPERTY + " " + VALUE, SUBJECT, STATEMENT, STATEMENT)
+    else noConflicts fi .
+
+  op against : Saying Sayings -> Conflicts .
+  eq against(SAYING, nothingSaid) = noConflicts .
+  eq against(SAYING, SAYING' ;; SAYINGS) = between(SAYING, SAYING') || against(SAYING, SAYINGS) .
+
+  op conflictsIn : Sayings -> Conflicts .
+  eq conflictsIn(nothingSaid) = noConflicts .
+  eq conflictsIn(SAYING ;; SAYINGS) = dangling(SAYING) || against(SAYING, SAYINGS) || conflictsIn(SAYINGS) .
+
+  *** the conflicts no spec declared: neither statement is one a later spec says it rewrites
+  op undeclared : Conflicts -> Conflicts .
+  eq undeclared(noConflicts) = noConflicts .
+  eq undeclared(conflict(WHAT, PROPERTY, SUBJECT, STATEMENT, OTHER) || CONFLICTS) =
+    (if amended(STATEMENT) or amended(OTHER) then noConflicts
+     else conflict(WHAT, PROPERTY, SUBJECT, STATEMENT, OTHER) fi) || undeclared(CONFLICTS) .
+
+  *** said(soup): everything every loaded spec says in that state; a check module joins its specs' sayings
+  op said : Soup -> Sayings .
+  eq said(SOUP) = nothingSaid [owise] .
+
+  eq holds("agreement", SOUP) = undeclared(conflictsIn(said(SOUP))) == noConflicts .
+  eq claim("agreement") = "no two statements say different things about one subject." .
+endfm

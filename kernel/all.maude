@@ -1,0 +1,8 @@
+*** Loads the whole kernel, in the order its modules lean on each other.
+load soup.maude
+load phrases.maude
+load clock.maude
+load agreement.maude
+load screen.maude
+load service.maude
+load story.maude

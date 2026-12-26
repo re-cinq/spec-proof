@@ -1,0 +1,59 @@
+*** A member reserves the book while another has it. The newer spec, written on top of lending.
+mod RESERVATIONS is
+  including LENDING .
+
+  op heldFor : Member -> Shelf [ctor] .
+  op reserved : Member -> Fact [ctor] .
+
+  vars MEMBER OTHER : Member .
+  vars SOUP : Soup .
+
+  op anyReserved : Soup -> Bool .
+  eq anyReserved(reserved(MEMBER) SOUP) = true .
+  eq anyReserved(SOUP) = false [owise] .
+
+  *** @stmt R1 a member reserves the book while another member has it; one reservation at a time
+  crl [member-reserves] : { member(MEMBER) book(lentTo(OTHER)) SOUP } =>
+    { reserved(MEMBER) member(MEMBER) book(lentTo(OTHER)) SOUP }
+    if MEMBER =/= OTHER /\ not anyReserved(SOUP) .
+
+  *** @stmt R2 a member gives a reservation up
+  rl [member-cancels] : { reserved(MEMBER) SOUP } => { SOUP } .
+
+  *** @stmt R3 a returned book with a reservation is held for the member who reserved it
+  *** @amends lending:L4
+  ceq giveBack(MEMBER, book(lentTo(MEMBER)) reserved(OTHER) SOUP) = book(heldFor(OTHER)) reserved(OTHER) SOUP
+    if not withdrawn("lending:L4", SOUP) .
+  eq amended("lending:L4") = true .
+
+  *** @stmt R4 the member the book is held for collects it
+  rl [holder-collects] : { book(heldFor(MEMBER)) reserved(MEMBER) SOUP } => { book(lentTo(MEMBER)) SOUP } .
+
+  *** @stmt R5 another member who asks for a held book is turned away
+  crl [member-asks-for-held-book] : { member(MEMBER) book(heldFor(OTHER)) SOUP } =>
+    { refused(MEMBER) member(MEMBER) book(heldFor(OTHER)) SOUP }
+    if MEMBER =/= OTHER .
+
+  *** @stmt R6 a held book is held for a member who still has a reservation
+  eq holds("reservations:R6", book(heldFor(MEMBER)) SOUP) = has(reserved(MEMBER), SOUP) .
+  eq holds("reservations:R6", SOUP) = true [owise] .
+
+  *** @stmt R7 the book page shows Held while the book is held
+  *** @amends lending:L5
+  *** @stmt R8 asking for a held book answers 409
+  op reservationsSaid : Soup -> Sayings .
+  eq reservationsSaid(book(heldFor(MEMBER)) SOUP) =
+    shows("reservations:R7", "held", "slot", "book.action") ;; shows("reservations:R7", "held", "label", "Held") ;;
+    answers("reservations:R8", "POST /loans", "status", "409") .
+  eq reservationsSaid(SOUP) = nothingSaid [owise] .
+  eq amended("lending:L5") = true .
+
+  eq say(book(heldFor(MEMBER))) = "The book is held for " + called(MEMBER) + "." .
+  eq say(reserved(MEMBER)) = called(MEMBER) + " has a reservation." .
+  eq unsay(reserved(MEMBER), SOUP) = called(MEMBER) + " no longer has a reservation." .
+  eq act('member-reserves) = "Another member reserves the book." .
+  eq act('member-cancels) = "The member gives the reservation up." .
+  eq act('holder-collects) = "The member the book is held for collects it." .
+  eq act('member-asks-for-held-book) = "Another member asks for the held book." .
+  eq claim("reservations:R6") = "a held book is held for a member who still has a reservation." .
+endm
