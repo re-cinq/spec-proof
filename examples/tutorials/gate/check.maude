@@ -1,0 +1,14 @@
+*** What the check of the gate spec runs: the kernel, the spec, where a search starts.
+load ../../../kernel/all.maude
+load spec.maude
+
+mod GATE-CHECK is
+  including GATE .
+  including STORY .
+
+  vars SOUP : Soup .
+
+  eq checked = "gate" .
+  eq start("two visitors") = outside(anna) outside(ben) gate(shut) .
+  eq said(SOUP) = gateSaid(SOUP) .
+endm

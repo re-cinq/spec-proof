@@ -1,0 +1,89 @@
+---
+title: Link tags
+description: The three tags that tie a model to its spec, the hash, and every problem links reports.
+sidebar:
+  order: 4
+---
+
+A tag is a Maude comment on a line of its own.
+
+## The tags
+
+| Tag | Where | Meaning |
+|---|---|---|
+| `*** @spec <name> <path>` | once per model file, above the module | names the spec, and where its text is relative to the model |
+| `*** @stmt <id> @<anchor> <words>` | directly above what states the statement | the statement `<name>:<id>` is stated here |
+| `*** @skip @<anchor> <why>` | anywhere in the model | the statement with that anchor is left out on purpose |
+
+```maude
+*** @spec reservations spec.md
+  *** @stmt R6 @f98e031c a held book is held for a member who still has a reservation
+  eq holds("reservations:R6", book(heldFor(MEMBER)) SOUP) = has(reserved(MEMBER), SOUP) .
+  *** @skip @e645e441 sending email is outside what the model walks
+```
+
+## What a tag covers
+
+A `@stmt` tag covers the Maude statements under it, up to the next blank line. Tags that follow each other directly cover the same block, so one block can state two statements. One statement that states two things, such as a rule and an invariant, gets one tag over both with no blank line between.
+
+## The anchor
+
+| Form | Written by | Meaning |
+|---|---|---|
+| `@L<line>` | you | the statement on that line of the spec |
+| `@<8 hex digits>` | `links --fix` | the hash of the statement's words |
+
+The hash is the first 8 hex digits of SHA-256 over the statement's words, after these steps:
+
+1. the list marker (`-`, `*`, `+` or `1.`) is removed,
+2. a closing group of Markdown links in brackets, such as ` ([test](a.ts), [other](b.ts))`, is removed,
+3. everything is put in lower case,
+4. everything but `a` to `z` and `0` to `9` is removed.
+
+So a link survives when the spec is reordered, repunctuated or given links at the end of a line, and it breaks when a word changes. A line with fewer than 8 letters and digits has no hash.
+
+## What counts as a statement
+
+Every list item of the spec. One with no `@stmt` and no `@skip` is reported.
+
+## What states a statement
+
+`links --json` gives the kinds found under a tag:
+
+| Kind | Found by |
+|---|---|
+| `rule` | `rl` or `crl` |
+| `invariant` | an equation for `holds("...` |
+| `promise` | an equation for `promise("...` |
+| `example` | an equation for `scenario("...` |
+| `saying` | `says(`, `shows(` or `answers(` |
+| `effect` | any other `op`, `eq` or `ceq` |
+
+## Problems
+
+| Rule | Reported when |
+|---|---|
+| `spec-tag` | the model has no `@spec` tag |
+| `spec-missing` | the file the `@spec` tag names does not exist |
+| `unlinked-tag` | a `@stmt` tag has no anchor |
+| `unstamped-tag` | a `@stmt` tag still cites `@L<line>`; run `links --fix` |
+| `stale-link` | no line of the spec carries the hash a tag cites: the statement was reworded or removed |
+| `ambiguous-link` | several lines of the spec carry the same hash |
+| `duplicate-tag` | one statement id is tagged more than once |
+| `untagged-name` | the model uses a name such as `"reservations:R6"` with no `@stmt R6` tag |
+| `empty-tag` | nothing in the model stands under a tag |
+| `unmodelled-statement` | a list item of the spec has no `@stmt` and no `@skip` |
+
+## The JSON
+
+```sh
+spec-proof links --json <spec.maude>...
+```
+
+| Field | Meaning |
+|---|---|
+| `links[].statement` | `<spec>:<id>` |
+| `links[].words` | the statement's words, as in the spec |
+| `links[].spec` | `{ file, line, hash }` |
+| `links[].model` | `{ file, line, kinds, rules, operators }` |
+| `problems[]` | `{ file, line, rule, message }` |

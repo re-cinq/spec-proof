@@ -1,0 +1,83 @@
+*** A member reserves the book while another has it. The library example with its four findings settled.
+*** @spec reservations spec.md
+mod RESERVATIONS is
+  including LENDING .
+  including PROMISE .
+
+  op heldFor : Member -> Shelf [ctor] .
+  op reserved : Member -> Fact [ctor] .
+  *** bookkeeping for R5: the book went to another member than the one it was held for
+  op passedOver : Member -> Fact [ctor] .
+
+  *** @skip @e645e441 sending email is outside what the model walks
+  vars MEMBER OTHER : Member .
+  vars SOUP : Soup .
+
+  eq passedOver(MEMBER) passedOver(MEMBER) = passedOver(MEMBER) .
+
+  op anyReserved : Soup -> Bool .
+  eq anyReserved(reserved(MEMBER) SOUP) = true .
+  eq anyReserved(SOUP) = false [owise] .
+
+  *** @stmt R1 @cef7d415 a member reserves the book while another member has it; one reservation at a time
+  crl [member-reserves] : { member(MEMBER) book(lentTo(OTHER)) SOUP } =>
+    { reserved(MEMBER) member(MEMBER) book(lentTo(OTHER)) SOUP }
+    if MEMBER =/= OTHER /\ not anyReserved(SOUP) .
+
+  *** @stmt R2 @8456f434 a member gives a reservation up, and a book held for that member goes back on the shelf
+  op release : Member Soup -> Soup .
+  eq release(MEMBER, book(heldFor(MEMBER)) SOUP) = book(onShelf) SOUP .
+  eq release(MEMBER, SOUP) = SOUP [owise] .
+  rl [member-cancels] : { reserved(MEMBER) SOUP } => { release(MEMBER, SOUP) } .
+
+  *** @stmt R3 @3b81245d a returned book with a reservation is held for the member who reserved it
+  ceq giveBack(MEMBER, book(lentTo(MEMBER)) reserved(OTHER) SOUP) = book(heldFor(OTHER)) reserved(OTHER) SOUP
+    if not withdrawn("lending:L4", SOUP) .
+  eq amendedBy("lending:L4") = "reservations:R3" .
+  eq holds("reservations:R3", book(onShelf) reserved(MEMBER) SOUP) = false .
+  eq holds("reservations:R3", SOUP) = true [owise] .
+
+  *** @stmt R4 @1035f0f2 the member the book is held for collects it
+  rl [holder-collects] : { book(heldFor(MEMBER)) reserved(MEMBER) SOUP } => { book(lentTo(MEMBER)) SOUP } .
+
+  *** @stmt R5 @f1d4ddd9 another member who asks for a held book is turned away, instead of getting it
+  op askFor : Member Soup -> Soup .
+  ceq askFor(MEMBER, SOUP) = refused(MEMBER) SOUP if not withdrawn("lending:L3", SOUP) .
+  eq askFor(MEMBER, book(heldFor(OTHER)) SOUP) = book(lentTo(MEMBER)) passedOver(OTHER) SOUP [owise] .
+  crl [member-asks-for-held-book] : { member(MEMBER) book(heldFor(OTHER)) SOUP } =>
+    { askFor(MEMBER, member(MEMBER) book(heldFor(OTHER)) SOUP) }
+    if MEMBER =/= OTHER /\ not has(refused(MEMBER), SOUP) .
+  eq amendedBy("lending:L3") = "reservations:R5" .
+  eq holds("reservations:R5", passedOver(MEMBER) SOUP) = false .
+  eq holds("reservations:R5", SOUP) = true [owise] .
+
+  *** @stmt R9 @cf48dadb a held book is collected in the end
+  eq promise("reservations:R9") = [] (there(book(heldFor(ben))) -> <> ~ there(book(heldFor(ben)))) .
+
+  *** @stmt R6 @f98e031c a held book is held for a member who still has a reservation
+  eq holds("reservations:R6", book(heldFor(MEMBER)) SOUP) = has(reserved(MEMBER), SOUP) .
+  eq holds("reservations:R6", SOUP) = true [owise] .
+
+  *** @stmt R7 @facccfe5 the book page shows Held while the book is held
+  *** @stmt R8 @fb0bfc31 asking for a held book answers 409, instead of 201
+  op reservationsSaid : Soup -> Sayings .
+  eq reservationsSaid(book(heldFor(MEMBER)) SOUP) =
+    shows("reservations:R7", "held", "slot", "book.action") ;; shows("reservations:R7", "held", "label", "Held") ;;
+    answers("reservations:R8", "POST /loans", "status", "409") .
+  eq reservationsSaid(SOUP) = nothingSaid [owise] .
+  eq amendedBy("lending:L5") = "reservations:R7" .
+  eq amendedBy("lending:L6") = "reservations:R8" .
+
+  eq say(book(heldFor(MEMBER))) = "The book is held for " + called(MEMBER) + "." .
+  eq say(passedOver(MEMBER)) = "The book goes to another member than " + called(MEMBER) + "." .
+  eq say(reserved(MEMBER)) = called(MEMBER) + " has a reservation." .
+  eq unsay(reserved(MEMBER), SOUP) = called(MEMBER) + " no longer has a reservation." .
+  eq act('member-reserves) = "Another member reserves the book." .
+  eq act('member-cancels) = "The member gives the reservation up." .
+  eq act('holder-collects) = "The member the book is held for collects it." .
+  eq act('member-asks-for-held-book) = "Another member asks for the held book." .
+  eq claim("reservations:R3") = "a returned book with a reservation is held, never back on the shelf." .
+  eq claim("reservations:R5") = "a held book goes to nobody but the member it is held for." .
+  eq claim("reservations:R9") = "a held book is collected in the end." .
+  eq claim("reservations:R6") = "a held book is held for a member who still has a reservation." .
+endm

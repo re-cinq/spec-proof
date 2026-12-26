@@ -1,115 +1,194 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
+  <img src=".github/assets/banner-light.svg" alt="Two sentences of a spec, and the four steps by which they contradict each other." width="100%">
+</picture>
+
 # spec-proof
 
-Write a spec as a small Maude model, and let a machine look at every state the model can reach: it finds where a new spec contradicts an older one, where it breaks its own rule, and tells each finding as a short story in plain words.
+### Find where your specs contradict each other, before the code does.
 
-Nothing in the kernel names a product, a language or a framework. A model describes behaviour as facts and rules, a screen as which part shows what, and a service as what it answers.
+**Every reachable state walked. Every finding told as a story in plain words. No product, language or framework in the kernel.**
 
-## What works today
+[![ci](https://img.shields.io/github/actions/workflow/status/re-cinq/spec-proof/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/re-cinq/spec-proof/actions/workflows/ci.yml)
+[![docs](https://img.shields.io/badge/docs-re--cinq.github.io-4a55cc?style=flat-square)](https://re-cinq.github.io/spec-proof/)
+[![node](https://img.shields.io/badge/node-22%2B-1fc16b?style=flat-square)](https://nodejs.org/)
+[![maude](https://img.shields.io/badge/maude-3.5.1-5664f4?style=flat-square)](https://github.com/maude-lang/Maude/releases)
 
-| Piece | What it does |
-|---|---|
-| `kernel/` | The shared Maude modules: state, clock, agreement between statements, screen, service, phrases, story |
-| `spec-proof lint` | Checks that Maude files are formatted, readable and free of duplicates, and that Maude loads them without a warning |
-| `spec-proof check` | Checks one spec's model against the specs it includes and gives every example, statement, amendment and promise a verdict, as text or `--json` |
-| `spec-proof links` | Links every statement of a spec to the part of the model that states it, and reports a statement with no model, a tag with no statement and a link gone stale |
-| `spec-proof story` | Finds the shortest way a model breaks one statement and tells it in the specs' own phrases |
-| `examples/library/` | Two specs of a lending library, the second written on top of the first, with planted findings |
-| `Dockerfile` | An image with Node, a pinned Maude and the command, for a pipeline station |
+[**Docs**](https://re-cinq.github.io/spec-proof/) · [Quick start](#quick-start) · [Tutorials](https://re-cinq.github.io/spec-proof/tutorials/read-your-first-story/) · [The library example](examples/library/)
 
-Not built yet: test generation with the bindings from model names to code, and the skills that convert a spec with their success measurements.
+</div>
 
-## Try it
+---
 
-Maude 3.5.1 is needed. Point `MAUDE` at the binary, or have `maude` on the path.
+## Why
+
+A spec says what a system does. A second spec, written months later, says what a new feature does. Somewhere the two disagree, and nobody notices until the code is written and a tester falls into the gap.
+
+With spec-proof you write each spec a second time as a small [Maude](https://maude.cs.illinois.edu/) model. A machine then looks at every state the model can reach and tells you where the specs disagree, as the shortest list of steps that gets there.
+
+## What it answers
+
+**`check`** *Does my new spec break an older one, or itself?*
+One verdict for every example, rule, statement, amendment and promise. A change the spec owns up to is `AMENDS`. One it does not is `BREAKS`.
+
+**`story`** *Show me how.*
+The shortest way from a starting state to a broken statement, in the phrases the spec itself gives.
+
+**`links`** *Is every sentence of the spec in the model?*
+Each statement is tied to the part of the model that states it by a hash of its words. A statement left out is reported, and so is one reworded since.
+
+**`lint`** *Can a person read this model?*
+Format, names, duplicates, a phrase for every fact and rule, and every warning Maude prints while loading.
+
+## Quick start
+
+You need Node 22 or newer and [Maude 3.5.1](https://re-cinq.github.io/spec-proof/start/install/).
 
 ```sh
+git clone https://github.com/re-cinq/spec-proof.git && cd spec-proof
 npm ci && npm run build
 export MAUDE=~/.local/share/maude-3.5.1/maude
 
-node dist/cli.js story examples/library/check.maude LIBRARY-CHECK library reservations:R6
-node dist/cli.js lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/*/spec.maude
+node dist/cli.js check examples/library/check.maude LIBRARY-CHECK
 ```
 
-The story command prints:
+Two specs of a lending library, the second written on top of the first, 15 statements between them. The check walks all 36 states they allow:
 
 ```
-Given:
-     Anna is a member.
-     Ben is a member.
-     The book is on the shelf.
-1. A member borrows the book.
-     Anna has the book.
-2. Another member reserves the book.
-     Ben has a reservation.
-3. The member returns the book.
-     The book is held for Ben.
-4. The member gives the reservation up.
-     Ben no longer has a reservation.
-Broken: reservations:R6, a held book is held for a member who still has a reservation.
+check of reservations
+  walked    library: 36 states
+agreement
+  AMENDS    taken twice for slot book.action of screen borrow: lending:L5 against reservations:R7 (amended by reservations:R7)
+  CONFLICT  two values for status of request POST /loans: lending:L6 against reservations:R8
+holes
+  BREAKS    lending:L3 (from library)
+  AMENDS    lending:L4 (amended by reservations:R3; from library)
+  ok        reservations:R3
+  HOLE      reservations:R6 (from library)
+      member-borrows > member-reserves > member-returns > member-cancels
+      reaches: member(anna) member(ben) book(heldFor(ben))
+      | Given:
+      |      Anna is a member.
+      |      Ben is a member.
+      |      The book is on the shelf.
+      | 1. A member borrows the book.
+      |      Anna has the book.
+      | 2. Another member reserves the book.
+      |      Ben has a reservation.
+      | 3. The member returns the book.
+      |      The book is held for Ben.
+      | 4. The member gives the reservation up.
+      |      Ben no longer has a reservation.
+      | Broken: reservations:R6, a held book is held for a member who still has a reservation.
+promises
+  HOLE      reservations:R9 (from library)
+4 to settle
 ```
 
-## How a model is written
+That is the report cut to its findings; the full one also lists scenarios, rules and amendments. The spec lets a member give a reservation up, and never says what happens to the book held for that member. Found before a line of code.
 
-- **State** is a soup of facts in braces: `{ member(anna) book(onShelf) }`.
-- **A rule** says what can happen and carries a label: `rl [member-borrows] : ... => ... .`
-- **A statement that must always hold** is `holds("<spec>:<id>", soup)`, with an equation for any soup.
-- **A later spec changes an older one** without editing it: the older effect is an `[owise]` equation, the later one overrides it unless `withdrawn("<spec>:<id>", soup)`, and declares which of its statements does so: `eq amendedBy("<older>:<id>") = "<newer>:<id>" .`
-- **What must happen in the end** is `promise("<spec>:<id>")`, a temporal formula over `there(fact)` and `kept("<spec>:<id>")`.
-- **What a screen shows and a service answers** are sayings: `shows(statement, part, property, value)` and `answers(statement, request, property, value)`. Two statements that give one subject two values break the statement `agreement`.
-- **Words** sit beside what they describe: `say(fact)`, `act('rule-label)`, `claim("<spec>:<id>")`. A missing phrase is printed in the story as missing, and the linter reports it.
+## How it works
 
-Library files carry no `load` lines. One `check.maude` per spec loads the kernel and the specs it leans on, and states where a search starts with `start("<name>")`.
+```mermaid
+flowchart LR
+    spec["<b>spec.md</b><br/>prose, one statement<br/>per list item"] -- "@stmt tags" --> model["<b>spec.maude</b><br/>facts, rules,<br/>statements"]
+    older["models of the specs<br/>it builds on"] --> check
+    model --> check["<b>check.maude</b><br/>where a search starts"]
+    check --> walk["Maude walks every<br/>reachable state"]
+    walk --> verdicts["a verdict<br/>per statement"]
+    verdicts --> story["a story<br/>per finding"]
+```
 
-## What the check reports
+The older model is never edited. The newer one declares which statements it rewrites, and the check tests each declaration: it takes the older statement as written and looks for what breaks.
 
-`spec-proof check <check.maude> <CHECK-MODULE>` exits 1 when anything is left to settle. The check module says which spec it checks with `eq checked = "<spec>" .`
+## A model in twenty lines
+
+Three sentences of [`examples/library/lending/spec.md`](examples/library/lending/spec.md):
+
+```md
+- A member borrows the book from the shelf.
+- The member who has the book returns it, and it is back on the shelf.
+- A member who asks for a book that nobody has gets it.
+```
+
+and what states them in [`spec.maude`](examples/library/lending/spec.maude):
+
+```maude
+  *** @stmt L1 @32724857 a member borrows the book from the shelf
+  op lend : Member Soup -> Soup .
+  eq lend(MEMBER, book(onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .
+  rl [member-borrows] : { member(MEMBER) book(onShelf) SOUP } => { lend(MEMBER, member(MEMBER) book(onShelf) SOUP) } .
+
+  *** @stmt L2 @19e80632 the member who has the book returns it, and it is back on the shelf
+  op giveBack : Member Soup -> Soup .
+  eq giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) = book(onShelf) SOUP [owise] .
+  rl [member-returns] : { book(lentTo(MEMBER)) SOUP } => { giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) } .
+
+  *** @stmt L3 @d0a6d048 a member who asks for a book that nobody has gets it
+  eq holds("lending:L3", refused(MEMBER) SOUP) = false .
+  eq holds("lending:L3", SOUP) = true [owise] .
+
+  eq say(book(onShelf)) = "The book is on the shelf." .
+  eq act('member-borrows) = "A member borrows the book." .
+  eq claim("lending:L3") = "a member who asks for a book that nobody has gets it." .
+```
+
+A state is a soup of facts in braces. A rule says what can happen. `holds` says what must be true in every state. `say`, `act` and `claim` are the words a story is told in.
+
+## Verdicts
+
+`check` exits 1 while anything is left to settle.
 
 | Verdict | Meaning | Settled |
 |---|---|---|
-| `ok` | an example agrees, a statement holds in every reachable state, a promise is kept | yes |
-| `AMENDS` | an older statement is broken, and the spec declares which of its statements rewrites it | yes |
+| `ok` | an example agrees, a rule fires, a statement holds in every reachable state, a promise is kept | yes |
+| `AMENDS` | an older statement is broken or contradicted, and the spec declares which of its statements rewrites it | yes |
 | `needed` | a declared amendment, left out, breaks one of the spec's own statements | yes |
 | `FAILS` | an example of the spec does not agree with its model | no |
+| `DEAD` | a rule fires in no state the model reaches | no |
 | `CONFLICT` | two statements say different things about one subject, undeclared | no |
 | `BREAKS` | an older statement is broken and the spec does not say so | no |
 | `HOLE` | the spec breaks its own statement, or a promise is never kept | no |
 | `UNNEEDED` | a declared amendment changes nothing | no |
 
-Every broken statement comes with the rules that lead to it, the state reached, and the story in plain words.
+## Docs
 
-## How a model is linked to its spec
+| | |
+|---|---|
+| **Start** | [What spec-proof is](https://re-cinq.github.io/spec-proof/start/what-is-spec-proof/) · [Install](https://re-cinq.github.io/spec-proof/start/install/) · [Quick start](https://re-cinq.github.io/spec-proof/start/quick-start/) |
+| **Tutorials** | [Read your first story](https://re-cinq.github.io/spec-proof/tutorials/read-your-first-story/) · [Write your first model](https://re-cinq.github.io/spec-proof/tutorials/write-your-first-model/) · [Build on an older spec](https://re-cinq.github.io/spec-proof/tutorials/build-on-an-older-spec/) · [Settle the findings](https://re-cinq.github.io/spec-proof/tutorials/settle-the-findings/) · [Model a screen and a service](https://re-cinq.github.io/spec-proof/tutorials/model-a-screen-and-a-service/) · [Promise what happens in the end](https://re-cinq.github.io/spec-proof/tutorials/promise-what-happens-in-the-end/) · [Link a model to its spec](https://re-cinq.github.io/spec-proof/tutorials/link-a-model-to-its-spec/) · [Run it on every pull request](https://re-cinq.github.io/spec-proof/tutorials/run-it-on-every-pull-request/) |
+| **Concepts** | [Soup and facts](https://re-cinq.github.io/spec-proof/concepts/soup-and-facts/) · [Rules](https://re-cinq.github.io/spec-proof/concepts/rules/) · [Statements](https://re-cinq.github.io/spec-proof/concepts/statements/) · [Amendments](https://re-cinq.github.io/spec-proof/concepts/amendments/) · [Promises](https://re-cinq.github.io/spec-proof/concepts/promises/) · [Sayings and agreement](https://re-cinq.github.io/spec-proof/concepts/sayings-and-agreement/) · [Phrases and stories](https://re-cinq.github.io/spec-proof/concepts/phrases-and-stories/) · [The check file](https://re-cinq.github.io/spec-proof/concepts/the-check-file/) |
+| **Reference** | [The command](https://re-cinq.github.io/spec-proof/reference/cli/) · [Verdicts](https://re-cinq.github.io/spec-proof/reference/verdicts/) · [The check as JSON](https://re-cinq.github.io/spec-proof/reference/check-json/) · [Link tags](https://re-cinq.github.io/spec-proof/reference/link-tags/) · [Lint rules](https://re-cinq.github.io/spec-proof/reference/lint-rules/) · [Kernel modules](https://re-cinq.github.io/spec-proof/reference/kernel-modules/) · [The image](https://re-cinq.github.io/spec-proof/reference/image/) |
 
-The link is written once, in the model, and the spec stays prose.
+The pages are in [`website/src/content/docs/`](website/src/content/docs/) and read as plain Markdown too.
 
-```
-*** @spec reservations spec.md
-  *** @stmt R6 @f98e031c a held book is held for a member who still has a reservation
-  eq holds("reservations:R6", book(heldFor(MEMBER)) SOUP) = has(reserved(MEMBER), SOUP) .
-  *** @skip @e645e441 sending email is outside what the model walks
-```
+## What is in the box
 
-- `@spec <name> <path>` names the spec and where its text is, once per model file.
-- `@stmt <id> @<hash> <words>` sits directly above what states the statement. The hash is of the statement's own words (lowercased, letters and digits only, without its list marker and closing links), so the link follows the line when the spec is reordered and breaks when the statement is reworded.
-- `@skip @<hash> <why>` leaves a statement out on purpose.
-- A writer cites a line number, `@stmt R6 @L12 ...`, and `spec-proof links --fix` replaces it with the hash.
+| Piece | What it is |
+|---|---|
+| [`kernel/`](kernel/) | Nine Maude modules: state, phrases, clock, agreement, screen, service, reach, story, promise |
+| `spec-proof` | The command: `check`, `story`, `links`, `lint` |
+| [`examples/library/`](examples/library/) | Two specs of a lending library with planted findings |
+| [`examples/tutorials/`](examples/tutorials/) | The models the tutorials build, checked in CI |
+| [`skills/convert-spec/`](skills/convert-spec/SKILL.md) | The instructions an agent follows to turn a spec in prose into a model |
+| [`eval/`](eval/) | A corpus with planted contradictions that measures that skill; see [how](docs/conversion-eval.md) |
+| [`Dockerfile`](Dockerfile) | An image with Node, a pinned Maude and the command |
 
-Every list item of the spec is a statement: one with no tag and no skip is reported, so a conversion that leaves part of the spec out does not pass. `spec-proof links --json` prints, per statement, the spec line, the model line, what kind of thing states it (rule, invariant, promise, saying, effect), and the rule labels and operators, which is what a traceability graph stores.
+**Not there yet:** the package is not on npm and no image is published, so you build from source. Generating tests from a model is not built.
 
-## What the linter checks
-
-- **Format:** no tabs, no trailing spaces, lines up to 120 characters, two spaces for a statement and four or more for its continuation, comments as `*** `, one final newline, a first line saying what the file holds.
-- **Names:** modules in `CAPITALS-WITH-HYPHENS`, rule labels in `lower-case-with-hyphens`, operators in `camelCase`, variables as whole words in capitals, no operator with more than five arguments, no unused variable, every rule labelled.
-- **Duplicates:** an operator, a rule label, a whole statement, an equation's left side, a phrase or a statement tag written twice.
-- **Stories:** every fact, rule and statement has its phrase, and every `holds` answers in every state.
-- **Maude itself:** with `--load`, any warning or advisory Maude prints while loading.
-
-Rules that look across files (phrases, duplicates) need all the files in one run.
-
-## The image
+## In a container
 
 ```sh
 docker build -t spec-proof:local .
-docker run --rm -v "$PWD":/work spec-proof:local story examples/library/check.maude LIBRARY-CHECK library lending:L3
+docker run --rm -v "$PWD":/work spec-proof:local check examples/library/check.maude LIBRARY-CHECK
 ```
 
-`.github/workflows/ci.yml` runs the tests and the linter on every pull request. `.github/workflows/image.yml` builds and pushes the image on a `v*` tag. Neither has run on GitHub yet.
+---
+
+<div align="center">
+
+Built at [re:cinq](https://re-cinq.com) on [Maude](https://maude.cs.illinois.edu/).
+
+</div>

@@ -10,7 +10,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "docs:dev": "npm run dev --prefix website",
+    "docs:build": "npm run build --prefix website"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -1,0 +1,57 @@
+*** A gate lets in the visitors who paid. The model the tutorials write, step by step.
+*** @spec gate spec.md
+mod GATE is
+  including SOUP .
+  protecting SCREEN .
+  protecting SERVICE .
+  including PROMISE .
+
+  sorts Visitor Gate .
+  ops anna ben : -> Visitor [ctor] .
+  op shut : -> Gate [ctor] .
+  op openFor : Visitor -> Gate [ctor] .
+
+  op outside : Visitor -> Fact [ctor] .
+  op inside : Visitor -> Fact [ctor] .
+  op paid : Visitor -> Fact [ctor] .
+  op gate : Gate -> Fact [ctor] .
+
+  vars VISITOR : Visitor .
+  vars SOUP : Soup .
+
+  op called : Visitor -> String .
+  eq called(anna) = "Anna" .
+  eq called(ben) = "Ben" .
+
+  *** @stmt G1 @c06f06e7 a visitor outside pays at a shut gate, and the gate opens for that visitor
+  rl [visitor-pays] : { outside(VISITOR) gate(shut) SOUP } =>
+    { outside(VISITOR) paid(VISITOR) gate(openFor(VISITOR)) SOUP } .
+
+  *** @stmt G2 @03c9e15e a visitor walks in through the open gate, and the gate shuts
+  rl [visitor-walks-in] : { outside(VISITOR) gate(openFor(VISITOR)) SOUP } => { inside(VISITOR) gate(shut) SOUP } .
+
+  *** @stmt G3 @f453ea2f nobody is inside without having paid
+  eq holds("gate:G3", inside(VISITOR) SOUP) = has(paid(VISITOR), SOUP) .
+  eq holds("gate:G3", SOUP) = true [owise] .
+
+  *** @stmt G6 @a65bd34b a visitor who paid is inside in the end
+  eq promise("gate:G6") = [] (there(paid(anna)) -> <> there(inside(anna))) .
+
+  *** @stmt G4 @a63eb3d8 the display shows Go while the gate is open, and Pay otherwise
+  *** @stmt G5 @d3105076 paying answers 200 at a shut gate, and 409 otherwise
+  op gateSaid : Soup -> Sayings .
+  eq gateSaid(gate(shut) SOUP) =
+    shows("gate:G4", "display", "label", "Pay") ;; answers("gate:G5", "POST /payments", "status", "200") .
+  eq gateSaid(SOUP) =
+    shows("gate:G4", "display", "label", "Go") ;; answers("gate:G5", "POST /payments", "status", "409") [owise] .
+
+  eq say(outside(VISITOR)) = called(VISITOR) + " is outside." .
+  eq say(inside(VISITOR)) = called(VISITOR) + " is inside." .
+  eq say(paid(VISITOR)) = called(VISITOR) + " has paid." .
+  eq say(gate(shut)) = "The gate is shut." .
+  eq say(gate(openFor(VISITOR))) = "The gate is open for " + called(VISITOR) + "." .
+  eq act('visitor-pays) = "A visitor pays." .
+  eq act('visitor-walks-in) = "A visitor walks in." .
+  eq claim("gate:G3") = "nobody is inside without having paid." .
+  eq claim("gate:G6") = "a visitor who paid is inside in the end." .
+endm
