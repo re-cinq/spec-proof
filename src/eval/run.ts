@@ -39,6 +39,9 @@ interface AgentAnswer {
 
 const TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Bash(spec-proof *)", "Bash(ls *)", "Bash(cat *)"];
 
+/** what would let a converter hand its work to other agents, whose cost and context the run would not see */
+const NO_TOOLS = ["Agent", "Workflow", "ScheduleWakeup", "Artifact", "Skill"];
+
 export const instruction = (task: string): string =>
   `Read skills/convert-spec/SKILL.md and follow it to convert specs/${task}/spec.md into specs/${task}/spec.maude and specs/${task}/check.maude. The command spec-proof is on the path. Work only inside this folder.`;
 
@@ -60,6 +63,8 @@ export const agentCommand = (model: string, task: string): string[] => [
   "none",
   "--allowedTools",
   ...TOOLS,
+  "--disallowedTools",
+  ...NO_TOOLS,
 ];
 
 const tokensOf = (usage: AgentAnswer["usage"]): number | null =>
