@@ -43,14 +43,38 @@ Never change `spec.md`, the kernel, or another spec's model. If the spec looks w
 | something happens in the end | a promise | `eq promise("reservations:R9") = [] (there(...) -> <> ~ there(...)) .` |
 | what a screen shows in some state | a saying | `shows("lending:L5", "<part>", "<property>", "<value>")` |
 | what a service answers in some state | a saying | `answers("lending:L6", "<request>", "<property>", "<value>")` |
-| an example ("when X, then Y") | a scenario in the check file | `eq scenario("...") = ... == ... .` |
+| an example ("when X, then Y") | a scenario named after the statement, in `spec.maude` under its tag | `eq scenario("reservations:R10") = ... == ... .` |
 | something the model cannot walk (an email is sent, a log line) | left out, with the reason | `*** @skip @L16 sending email is outside what the model walks` |
 
 Skip only what truly cannot be a fact, a rule or a saying. A skipped statement is never checked.
 
 **A statement that forbids something needs a way to see it happen.** "A member who asks for a free book gets it" can only be broken if being turned away leaves a fact behind. The library example adds `refused(MEMBER)` for this, marked as bookkeeping in a comment. Without such a fact the invariant can never fail and checks nothing.
 
-**When your spec changes what an older spec says**, do not edit the older model. Override its effect operator with a conditional equation, guarded by `not withdrawn("<older>:<id>", SOUP)`, and declare which of your statements does it: `eq amendedBy("lending:L4") = "reservations:R3" .` Also write an invariant for your own statement, so the check can show the amendment is needed. If your spec does not mean to change the older one, declare nothing: the check must be allowed to report the break.
+**When your spec changes what an older spec says**, do not edit the older model. Declare which of your statements does it: `eq amendedBy("lending:L4") = "reservations:R3" .` The check then asks whether the declaration is needed, in one of two ways:
+
+- **The older statement is behaviour.** Override its effect operator with a conditional equation guarded by `not withdrawn("<older>:<id>", SOUP)`, and write an invariant for your own statement. The check leaves your override out and must see your invariant break.
+- **The older statement is a saying** (what a screen shows, what a service answers). Your statement's saying gives the same subject another value. The check sees the two disagree, and the declaration settles exactly that pair.
+
+Declare an amendment only where the spec's words say it changes or replaces something ("instead of", "no longer", "moves to"). If your spec does not mean to change the older one, declare nothing: the check must be allowed to report the break.
+
+**One statement that states two things** (two rules, or a rule and an invariant) gets one tag over all of them, with no blank line in between.
+
+**Several things of one kind on a screen.** A slot holds one element in the whole world. When the page of each job has a toolbar, name the part and the slot per thing (`"toolbar of " + called(JOB)`), or two jobs will conflict with each other.
+
+## Promises
+
+A promise is a formula over propositions, checked on every path from every start.
+
+- `there(fact)` is true when exactly that fact is in the state, and `kept("<spec>:<id>")` when that invariant holds.
+- When the fact carries something that varies (a count, a person), declare your own proposition and say when it holds: `op settled : Job -> Prop [ctor] .` with `eq { SOUP } |= settled(JOB) = isSettled(JOB, SOUP) .`
+- "In the end X, for good" is `<> [] x`. "Whenever X, later Y" is `[] (x -> <> y)`. Join with `/\` and `\/`, negate with `~`.
+- A state where nothing more can happen counts as lasting forever, so `<> [] settled(job)` holds for a job that ends and stays ended.
+
+The model checker assumes nothing about fairness: if any rule can repeat forever, a path exists where the promised thing never happens, and the promise comes back `HOLE`. So before writing a promise, look for rules that can fire without end (select a tab, file again, requeue). If the spec bounds them ("once", "at most twice"), model the bound with a bookkeeping fact. If the spec does not bound them and the promise is only broken by such a loop, the finding is real as far as the spec's words go: leave it.
+
+## Time
+
+A spec that speaks of time ("after 2 steps", "expires") uses the kernel's clock: include `CLOCK`, put `now(0)` in the start soup, and compare against `now(TIME)` in your rules. The clock's own rule `time-passes` moves time forward and stops at `horizon`, which is 6 unless your check module states `eq horizon = 4 .` Keep the horizon just past the longest wait the spec names.
 
 ## Tags: the link to the spec
 
@@ -83,13 +107,13 @@ mod RESERVATIONS-CHECK is
   eq checked = "reservations" .
   eq start("library") = member(anna) member(ben) book(onShelf) .
   eq said(SOUP) = lendingSaid(SOUP) ;; reservationsSaid(SOUP) .
-  eq scenario("a borrowed book is with its borrower") = ... == ... .
 endm
 ```
 
 - `checked` is your spec's name.
 - `start("<name>")` is a soup the search starts from. Choose the smallest world in which every rule can fire: two of each kind of thing is usually enough, since one cannot show a conflict between two. Add a second start only when one world cannot reach everything.
 - `said(SOUP)` joins the sayings of every loaded spec, the older ones included.
+- Examples do not go here: each is a `scenario` in `spec.maude`, under the tag of the statement that gives it.
 - Keep the world finite. A counter must stop (`upTo`), and a fact that is added twice must collapse (`eq refused(MEMBER) refused(MEMBER) = refused(MEMBER) .`). A check that does not end within a minute means the world grows without bound.
 
 ## Words
@@ -97,13 +121,15 @@ endm
 Every fact, rule and statement gets a phrase, at the bottom of the module, so a finding can be told as a story:
 
 - `eq say(book(onShelf)) = "The book is on the shelf." .` Use `""` for a fact not worth saying.
+- `eq unsay(reserved(MEMBER), SOUP) = "..." .` when a fact going away is worth saying ("Ben no longer has a reservation.").
+- A number becomes text with `string(COUNT, 10)`.
 - `eq act('member-borrows) = "A member borrows the book." .`
 - `eq claim("lending:L4") = "the book is on the shelf or with a member, nowhere else." .` Lower case, ends with a full stop: it follows "Broken: lending:L4, ".
 
 ## What the linter insists on
 
 - Variables are whole words in capitals, three letters or more: `MEMBER`, `SOUP`, `OTHER`. Never `M` or `S`.
-- Rule labels in `lower-case-with-hyphens`, operators in `camelCase`, modules in `CAPITALS`.
+- Rule labels in `lower-case-with-hyphens`, operators in `camelCase` with three letters or more (`jobOne`, `enabled`; never `j1` or `on`), modules in `CAPITALS`.
 - Two spaces before a statement, four or more before its continuation, lines up to 120 characters.
 - Comments start with `*** `. The file's first line is a comment saying what it holds.
 - Every `holds("<id>", ...)` has an equation that answers for any soup, usually `eq holds("<id>", SOUP) = true [owise] .`

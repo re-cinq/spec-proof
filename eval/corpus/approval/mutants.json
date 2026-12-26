@@ -1,0 +1,37 @@
+[
+  {
+    "name": "approve-own-expired",
+    "kind": "flow against an older spec",
+    "replace": "- An expired request cannot be approved.",
+    "with": ["- An expired request cannot be approved by anyone but its requester."],
+    "expect": ["Nobody approves their own request.", "An expired request cannot be approved by anyone but its requester."]
+  },
+  {
+    "name": "expire-early",
+    "kind": "against itself",
+    "replace": "- A request that waits for approval expires after 2 steps of the clock.",
+    "with": ["- A request that waits for approval expires after 1 step of the clock."],
+    "expect": ["A request never expires before it has waited 2 steps of the clock.", "A request that waits for approval expires after 1 step of the clock."]
+  },
+  {
+    "name": "renew-over-approve",
+    "kind": "screen",
+    "replace": "- The request page shows a Renew button in the decision slot while the request is expired.",
+    "with": ["- The request page shows a Renew button in the decision slot once the request has waited 2 steps of the clock."],
+    "expect": ["The request page shows an Approve button in the decision slot while the request waits.", "The request page shows a Renew button in the decision slot once the request has waited 2 steps of the clock."]
+  },
+  {
+    "name": "gone-while-waiting",
+    "kind": "service",
+    "replace": "- Approving an expired request answers 410.",
+    "with": ["- Approving a request that has waited 2 steps of the clock answers 410."],
+    "expect": ["Approving a request answers 200 while it waits and 409 once it is decided.", "Approving a request that has waited 2 steps of the clock answers 410."]
+  },
+  {
+    "name": "file-again-any-time",
+    "kind": "promise",
+    "replace": "- The requester files an expired request again, and it waits for approval anew.",
+    "with": ["- The requester files a request again at any time, whether it waits or has expired, and it waits for approval anew."],
+    "expect": ["A request that waits for approval is in the end carried out, closed or expired.", "The requester files a request again at any time, whether it waits or has expired, and it waits for approval anew."]
+  }
+]

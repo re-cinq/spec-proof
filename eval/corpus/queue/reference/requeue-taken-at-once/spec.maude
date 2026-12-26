@@ -1,0 +1,68 @@
+*** Jobs that use up their tries are kept for an operator. The newer of the two queue specs.
+*** @spec deadletter spec.md
+mod DEADLETTER is
+  including JOBS .
+  including PROMISE .
+
+  ops dead discarded : -> JobState [ctor] .
+  *** bookkeeping for D2: a dead job is requeued once, so the job remembers it was
+  op requeued : JobId -> Fact [ctor] .
+  *** a job that will not change any more
+  op settled : JobId -> Prop [ctor] .
+
+  vars JOB : JobId .
+  vars TRIES : Nat .
+  vars SOUP : Soup .
+
+  op isSettled : JobId Soup -> Bool .
+  eq isSettled(JOB, job(JOB, done, TRIES) SOUP) = true .
+  eq isSettled(JOB, job(JOB, dead, TRIES) SOUP) = true .
+  eq isSettled(JOB, job(JOB, discarded, TRIES) SOUP) = true .
+  eq isSettled(JOB, SOUP) = false [owise] .
+  eq { SOUP } |= settled(JOB) = isSettled(JOB, SOUP) .
+
+  *** @stmt D1 @9bac658a a running job that fails with no tries left moves to the dead-letter list, not failed
+  *** @stmt D9 @abbb742a a job that fails on its second try is dead with two tries used
+  ceq exhaust(JOB, job(JOB, running, TRIES) SOUP) = job(JOB, dead, TRIES) SOUP
+    if not withdrawn("jobs:J5", SOUP) .
+  eq amendedBy("jobs:J5") = "deadletter:D1" .
+  eq holds("deadletter:D1", job(JOB, failed, TRIES) SOUP) = false .
+  eq holds("deadletter:D1", SOUP) = true [owise] .
+
+  *** @stmt D2 @719c03d2 an operator can requeue a dead job once, and a worker takes it again at once
+  crl [operator-requeues] : { job(JOB, dead, TRIES) SOUP } => { job(JOB, running, s TRIES) requeued(JOB) SOUP }
+    if not has(requeued(JOB), SOUP) .
+
+  *** @stmt D3 @75b60180 an operator can discard a dead job
+  rl [operator-discards] : { job(JOB, dead, TRIES) SOUP } => { job(JOB, discarded, TRIES) SOUP } .
+
+  *** @stmt D4 @81d5cda0 a job on the dead-letter list has used all its tries
+  ceq holds("deadletter:D4", job(JOB, dead, TRIES) SOUP) = false if TRIES < triesAllowed .
+  eq holds("deadletter:D4", SOUP) = true [owise] .
+
+  *** @stmt D8 @ce4c16b8 every submitted job ends done, dead or discarded in the end
+  eq promise("deadletter:D8") = <> [] settled(jobOne) .
+
+  *** @stmt D5 @5cc20c62 requeueing a dead job answers 202
+  *** @stmt D6 @7266b6a9 reading a job on the dead-letter list answers 200
+  *** @stmt D7 @1c43270d the job page shows a Dead badge in the header for a dead job
+  op deadletterSaid : Soup -> Sayings .
+  eq deadletterSaid(job(JOB, dead, TRIES) SOUP) =
+    answers("deadletter:D5", "POST /dead/{id}/requeue", "status", "202") ;;
+    answers("deadletter:D6", "GET /jobs/{id}", "status", "200") ;;
+    shows("deadletter:D7", "badge of " + called(JOB), "slot", "header of " + called(JOB)) ;;
+    shows("deadletter:D7", "badge of " + called(JOB), "label", "Dead") ;;
+    deadletterSaid(SOUP) .
+  eq deadletterSaid(SOUP) = nothingSaid [owise] .
+
+  *** @skip @a0348cda telling the operator by email is outside what the model walks
+
+  eq say(job(JOB, dead, TRIES)) = "The " + called(JOB) + " is on the dead-letter list." .
+  eq say(job(JOB, discarded, TRIES)) = "The " + called(JOB) + " is discarded." .
+  eq say(requeued(JOB)) = "" .
+  eq act('operator-requeues) = "An operator requeues the dead job." .
+  eq act('operator-discards) = "An operator discards the dead job." .
+  eq claim("deadletter:D1") = "no job stays failed: one with no tries left is dead." .
+  eq claim("deadletter:D4") = "a job on the dead-letter list has used all its tries." .
+  eq claim("deadletter:D8") = "every submitted job ends done, dead or discarded in the end." .
+endm

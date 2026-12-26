@@ -1,0 +1,108 @@
+*** A person files a request and an approver decides it. The older of the two specs of the approval pair.
+*** @spec requests spec.md
+mod REQUESTS is
+  including SOUP .
+  protecting SCREEN .
+  protecting SERVICE .
+  protecting PHRASES .
+
+  sorts Person Status .
+  ops anna ben : -> Person [ctor] .
+  ops waiting approved rejected carriedOut closed : -> Status [ctor] .
+
+  op person : Person -> Fact [ctor] .
+  op request : Person Status -> Fact [ctor] .
+  *** bookkeeping for R4 and R5: who approved the request
+  op approvedBy : Person -> Fact [ctor] .
+
+  vars OWNER APPROVER : Person .
+  vars STATUS : Status .
+  vars SOUP : Soup .
+
+  op called : Person -> String .
+  eq called(anna) = "Anna" .
+  eq called(ben) = "Ben" .
+
+  op anyRequest : Soup -> Bool .
+  eq anyRequest(request(OWNER, STATUS) SOUP) = true .
+  eq anyRequest(SOUP) = false [owise] .
+
+  op anyApproval : Soup -> Bool .
+  eq anyApproval(approvedBy(APPROVER) SOUP) = true .
+  eq anyApproval(SOUP) = false [owise] .
+
+  *** @stmt R1 @664933a3 a person files a request, which then waits for approval
+  op file : Person Soup -> Soup .
+  eq file(OWNER, SOUP) = request(OWNER, waiting) SOUP [owise] .
+  crl [person-files] : { person(OWNER) SOUP } => { file(OWNER, person(OWNER) SOUP) } if not anyRequest(SOUP) .
+
+  *** @stmt R2 @b1f842e5 an approver approves or rejects a request that waits for approval
+  crl [approver-approves] : { person(APPROVER) request(OWNER, waiting) SOUP } =>
+    { person(APPROVER) request(OWNER, approved) approvedBy(APPROVER) SOUP } if APPROVER =/= OWNER .
+  crl [approver-rejects] : { person(APPROVER) request(OWNER, waiting) SOUP } =>
+    { person(APPROVER) request(OWNER, rejected) SOUP } if APPROVER =/= OWNER .
+
+  *** @stmt R3 @0cfce913 an approved request is carried out and a rejected request is closed
+  rl [approved-is-carried-out] : { request(OWNER, approved) SOUP } => { request(OWNER, carriedOut) SOUP } .
+  rl [rejected-is-closed] : { request(OWNER, rejected) SOUP } => { request(OWNER, closed) SOUP } .
+
+  *** @stmt R4 @5a533b49 a request is never carried out without an approval
+  eq holds("requests:R4", request(OWNER, carriedOut) SOUP) = anyApproval(SOUP) .
+  eq holds("requests:R4", SOUP) = true [owise] .
+
+  *** @stmt R5 @2a25bd43 nobody approves their own request
+  eq holds("requests:R5", request(OWNER, STATUS) approvedBy(OWNER) SOUP) = false .
+  eq holds("requests:R5", SOUP) = true [owise] .
+
+  op stateWord : Status -> String .
+  eq stateWord(waiting) = "Waiting" .
+  eq stateWord(approved) = "Approved" .
+  eq stateWord(rejected) = "Rejected" .
+  eq stateWord(carriedOut) = "Done" .
+  eq stateWord(closed) = "Closed" .
+  eq stateWord(STATUS) = "" [owise] .
+
+  op answerCode : Status -> String .
+  eq answerCode(waiting) = "200" .
+  eq answerCode(approved) = "409" .
+  eq answerCode(rejected) = "409" .
+  eq answerCode(carriedOut) = "409" .
+  eq answerCode(closed) = "409" .
+  eq answerCode(STATUS) = "" [owise] .
+
+  op approveButton : Status -> Sayings .
+  eq approveButton(waiting) =
+    shows("requests:R6", "approve", "slot", "page.decision") ;; shows("requests:R6", "approve", "label", "Approve") .
+  eq approveButton(STATUS) = nothingSaid [owise] .
+
+  op stateShown : Status -> Sayings .
+  eq stateShown(STATUS) = shows("requests:R7", "state", "slot", "page.status") ;;
+    (if stateWord(STATUS) == "" then nothingSaid else shows("requests:R7", "state", "label", stateWord(STATUS)) fi) .
+
+  op approveAnswer : Status -> Sayings .
+  eq approveAnswer(STATUS) =
+    if answerCode(STATUS) == "" then nothingSaid
+    else answers("requests:R8", "POST /requests/approve", "status", answerCode(STATUS)) fi .
+
+  *** @stmt R6 @b0d99929 the page shows an Approve button in the decision slot while the request waits
+  *** @stmt R7 @c1b7b29b the page shows the state of the request in the status slot
+  *** @stmt R8 @7bb05541 approving answers 200 while the request waits and 409 once it is decided
+  op requestsSaid : Soup -> Sayings .
+  eq requestsSaid(request(OWNER, STATUS) SOUP) = approveButton(STATUS) ;; stateShown(STATUS) ;; approveAnswer(STATUS) .
+  eq requestsSaid(SOUP) = nothingSaid [owise] .
+
+  eq say(person(OWNER)) = called(OWNER) + " is a person." .
+  eq say(request(OWNER, waiting)) = called(OWNER) + "'s request waits for approval." .
+  eq say(request(OWNER, approved)) = called(OWNER) + "'s request is approved." .
+  eq say(request(OWNER, rejected)) = called(OWNER) + "'s request is rejected." .
+  eq say(request(OWNER, carriedOut)) = called(OWNER) + "'s request is carried out." .
+  eq say(request(OWNER, closed)) = called(OWNER) + "'s request is closed." .
+  eq say(approvedBy(APPROVER)) = called(APPROVER) + " approved the request." .
+  eq act('person-files) = "A person files a request." .
+  eq act('approver-approves) = "An approver approves the request." .
+  eq act('approver-rejects) = "An approver rejects the request." .
+  eq act('approved-is-carried-out) = "The approved request is carried out." .
+  eq act('rejected-is-closed) = "The rejected request is closed." .
+  eq claim("requests:R4") = "a request is never carried out without an approval." .
+  eq claim("requests:R5") = "nobody approves their own request." .
+endm

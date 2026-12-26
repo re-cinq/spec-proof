@@ -11,12 +11,13 @@ export interface Link {
   model: { file: string; line: number; kinds: Kind[]; rules: string[]; operators: string[] };
 }
 
-export type Kind = "rule" | "invariant" | "promise" | "saying" | "effect";
+export type Kind = "rule" | "invariant" | "promise" | "example" | "saying" | "effect";
 
 const KINDS: Array<[Kind, RegExp]> = [
   ["rule", /^c?rl\b/],
   ["invariant", /^c?eq holds\("/],
   ["promise", /^c?eq promise\("/],
+  ["example", /^c?eq scenario\("/],
   ["saying", /\b(?:says|shows|answers)\("/],
   ["effect", /^(?:op|ceq|eq)\b/],
 ];

@@ -1,0 +1,80 @@
+*** A Notifications tab with a switch and a mute, on top of the settings tabs. The task spec of the settings pair.
+*** @spec notifications spec.md
+mod NOTIFICATIONS is
+  including TABS .
+
+  sort Switch .
+  ops enabled disabled : -> Switch [ctor] .
+  op notifications : -> Tab [ctor] .
+
+  op switch : Switch -> Fact [ctor] .
+  op mutedUntilTomorrow : -> Fact [ctor] .
+
+  vars SOUP : Soup .
+
+  eq called(notifications) = "Notifications" .
+
+  *** @stmt N1 @b2d8e4f1 the notifications tab sits third in the tab bar and billing moves to the fourth slot
+  *** @stmt N2 @3338a170 while notifications is selected, the content slot shows the notifications switch
+  *** @stmt N3 @a14d859b while notifications is selected, the switch has a link, account details, to the account tab
+  *** @stmt N10 @bf1eb2f6 while notifications are muted, every tab shows the banner in the banner slot
+  *** @stmt N11 @dab2332b asking for the tab list answers 200 whether or not notifications are muted
+  op notificationsSaid : Soup -> Sayings .
+  eq notificationsSaid(SOUP) =
+    shows("notifications:N1", "tab-notifications", "slot", "tabs.3") ;;
+    shows("notifications:N1", "tab-notifications", "label", "Notifications") ;;
+    shows("notifications:N1", "tab-billing", "slot", "tabs.4") ;;
+    answers("notifications:N11", "GET /settings/tabs", "status", "200") ;;
+    selectedSaid(SOUP) ;; mutedSaid(SOUP) .
+  eq amendedBy("tabs:T4") = "notifications:N1" .
+
+  op selectedSaid : Soup -> Sayings .
+  eq selectedSaid(selected(notifications) SOUP) =
+    shows("notifications:N2", "notifications-switch", "slot", "content") ;;
+    shows("notifications:N3", "account-link", "link", "tab account") ;;
+    shows("notifications:N3", "account-link", "label", "Account details") .
+  eq selectedSaid(SOUP) = nothingSaid [owise] .
+
+  op mutedSaid : Soup -> Sayings .
+  eq mutedSaid(mutedUntilTomorrow SOUP) =
+    shows("notifications:N10", "muted-banner", "slot", "banner") ;;
+    shows("notifications:N10", "muted-banner", "label", "Muted until tomorrow") .
+  eq mutedSaid(SOUP) = nothingSaid [owise] .
+  eq defined("tab notifications") = true .
+
+  *** @stmt N4 @3d0db29b someone turns the notifications switch on or off while the notifications tab is selected
+  rl [switch-turns-on] : { selected(notifications) switch(disabled) SOUP } =>
+    { selected(notifications) switch(enabled) SOUP } .
+  rl [switch-turns-off] : { selected(notifications) switch(enabled) SOUP } =>
+    { selected(notifications) switchOff(switch(enabled) SOUP) } .
+
+  *** @stmt N5 @193b7dc8 turning the switch off leaves any mute as it is
+  op switchOff : Soup -> Soup .
+  eq switchOff(switch(enabled) SOUP) = switch(disabled) SOUP .
+
+  *** @stmt N6 @b0c5d529 someone mutes notifications until tomorrow while the switch is on, and the switch stays on
+  *** @stmt N7 @734ef0aa example: with the switch on and the notifications tab selected, muting leaves the switch on
+  op mute : Soup -> Soup .
+  eq mute(switch(enabled) SOUP) = switch(enabled) mutedUntilTomorrow SOUP .
+  crl [notifications-muted] : { selected(notifications) switch(enabled) SOUP } =>
+    { selected(notifications) mute(switch(enabled) SOUP) } if not has(mutedUntilTomorrow, SOUP) .
+
+  *** @stmt N8 @893b73a3 when tomorrow comes, a mute ends
+  rl [mute-ends] : { mutedUntilTomorrow SOUP } => { SOUP } .
+
+  *** @stmt N9 @bccc3130 notifications are never muted while the switch is off
+  eq holds("notifications:N9", switch(disabled) mutedUntilTomorrow SOUP) = false .
+  eq holds("notifications:N9", SOUP) = true [owise] .
+
+  *** @skip @642c0d2b an email is outside what the model walks
+
+  eq say(switch(enabled)) = "The notifications switch is on." .
+  eq say(switch(disabled)) = "The notifications switch is off." .
+  eq say(mutedUntilTomorrow) = "Notifications are muted until tomorrow." .
+  eq unsay(mutedUntilTomorrow, SOUP) = "Notifications are no longer muted." .
+  eq act('switch-turns-on) = "Someone turns the notifications switch on." .
+  eq act('switch-turns-off) = "Someone turns the notifications switch off." .
+  eq act('notifications-muted) = "Someone mutes notifications until tomorrow." .
+  eq act('mute-ends) = "Tomorrow comes." .
+  eq claim("notifications:N9") = "notifications are never muted while the switch is off." .
+endm

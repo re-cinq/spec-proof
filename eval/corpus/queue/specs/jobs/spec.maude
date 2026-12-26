@@ -1,0 +1,93 @@
+*** A queue of jobs that clients submit and workers run. The older of the two queue specs.
+*** @spec jobs spec.md
+mod JOBS is
+  including SOUP .
+  protecting SCREEN .
+  protecting SERVICE .
+  protecting PHRASES .
+
+  sorts JobId JobState .
+  ops jobOne jobTwo : -> JobId [ctor] .
+  ops waiting running done failed : -> JobState [ctor] .
+
+  *** fresh: a job a client has not yet submitted; job: its state and how many times it was taken
+  op fresh : JobId -> Fact [ctor] .
+  op job : JobId JobState Nat -> Fact [ctor] .
+
+  vars JOB : JobId .
+  vars STATE OTHER : JobState .
+  vars TRIES MORE : Nat .
+  vars SOUP : Soup .
+
+  op triesAllowed : -> Nat .
+  eq triesAllowed = 2 .
+
+  op called : JobId -> String .
+  eq called(jobOne) = "job 1" .
+  eq called(jobTwo) = "job 2" .
+
+  *** @stmt J1 @0a78f493 a client submits a job, and it waits
+  rl [client-submits] : { fresh(JOB) SOUP } => { job(JOB, waiting, 0) SOUP } .
+
+  *** @stmt J2 @7fec63fa a worker takes a waiting job that has tries left, and it is running with one more try used
+  crl [worker-takes] : { job(JOB, waiting, TRIES) SOUP } => { job(JOB, running, s TRIES) SOUP }
+    if TRIES < triesAllowed .
+
+  *** @stmt J3 @a58dab6b a running job succeeds, and it is done
+  rl [job-succeeds] : { job(JOB, running, TRIES) SOUP } => { job(JOB, done, TRIES) SOUP } .
+
+  *** @stmt J4 @9b27df8d a running job that fails with tries left waits again
+  crl [job-fails-and-waits] : { job(JOB, running, TRIES) SOUP } => { job(JOB, waiting, TRIES) SOUP }
+    if TRIES < triesAllowed .
+
+  *** @stmt J5 @27ce6e7c a running job that fails with no tries left is failed
+  op exhaust : JobId Soup -> Soup .
+  eq exhaust(JOB, job(JOB, running, TRIES) SOUP) = job(JOB, failed, TRIES) SOUP [owise] .
+  crl [job-fails-for-good] : { job(JOB, running, TRIES) SOUP } => { exhaust(JOB, job(JOB, running, TRIES) SOUP) }
+    if TRIES >= triesAllowed .
+
+  *** @stmt J6 @9ea35c23 a job is in exactly one state at a time
+  eq holds("jobs:J6", job(JOB, STATE, TRIES) job(JOB, OTHER, MORE) SOUP) = false .
+  eq holds("jobs:J6", SOUP) = true [owise] .
+
+  *** @stmt J7 @1839eed9 a job is never taken more than 2 times
+  ceq holds("jobs:J7", job(JOB, STATE, TRIES) SOUP) = false if TRIES > triesAllowed .
+  eq holds("jobs:J7", SOUP) = true [owise] .
+
+  *** @stmt J8 @7607bd09 submitting a job answers 202, and reading a job answers 200
+  *** @stmt J9 @69f18287 the job page shows a Refresh button in the toolbar and a badge in the header
+  op jobsSaid : Soup -> Sayings .
+  op pagesSaid : Soup -> Sayings .
+  op badgeLabel : JobState -> String .
+  eq badgeLabel(waiting) = "Waiting" .
+  eq badgeLabel(running) = "Running" .
+  eq badgeLabel(done) = "Done" .
+  eq badgeLabel(failed) = "Failed" .
+  eq badgeLabel(STATE) = "" [owise] .
+
+  eq jobsSaid(SOUP) =
+    answers("jobs:J8", "POST /jobs", "status", "202") ;; answers("jobs:J8", "GET /jobs/{id}", "status", "200") ;;
+    pagesSaid(SOUP) .
+  eq pagesSaid(job(JOB, STATE, TRIES) SOUP) =
+    shows("jobs:J9", "refresh of " + called(JOB), "slot", "toolbar of " + called(JOB)) ;;
+    shows("jobs:J9", "refresh of " + called(JOB), "label", "Refresh") ;;
+    (if badgeLabel(STATE) == "" then nothingSaid
+     else shows("jobs:J9", "badge of " + called(JOB), "slot", "header of " + called(JOB)) ;;
+          shows("jobs:J9", "badge of " + called(JOB), "label", badgeLabel(STATE)) fi) ;;
+    pagesSaid(SOUP) .
+  eq pagesSaid(SOUP) = nothingSaid [owise] .
+
+  eq say(fresh(JOB)) = "A client has " + called(JOB) + " ready to submit." .
+  eq say(job(JOB, waiting, TRIES)) = "The " + called(JOB) + " is waiting." .
+  eq say(job(JOB, running, TRIES)) = "The " + called(JOB) + " is running." .
+  eq say(job(JOB, done, TRIES)) = "The " + called(JOB) + " is done." .
+  eq say(job(JOB, failed, TRIES)) = "The " + called(JOB) + " is failed." .
+  eq unsay(fresh(JOB), SOUP) = "" .
+  eq act('client-submits) = "A client submits the job." .
+  eq act('worker-takes) = "A worker takes the job." .
+  eq act('job-succeeds) = "The job succeeds." .
+  eq act('job-fails-and-waits) = "The job fails and waits again." .
+  eq act('job-fails-for-good) = "The job fails with no tries left." .
+  eq claim("jobs:J6") = "a job is in exactly one state at a time." .
+  eq claim("jobs:J7") = "a job is never taken more than 2 times." .
+endm

@@ -64,7 +64,7 @@ export function score(pair: Pair, variant: string, work: WorkFolder): Score {
     .map(({ verdict, subject, statements }): ScoredFinding => ({ verdict, subject, hashes: statements.flatMap((statement) => hashOf.get(statement) ?? []) }));
   const mutant = pair.mutants.find(({ name }) => name === variant);
   const expected = hashes(mutant?.expect ?? []);
-  const explained = [...pair.known.map(hashes), ...(mutant ? [expected] : [])];
+  const explained = [...pair.known.map(hashes), ...(mutant ? [expected, hashes(mutant.also ?? [])] : [])];
   const dead = (report?.judgements ?? []).filter(({ verdict }) => verdict === "dead").map(({ subject }) => `dead rule: ${subject}`);
   const extraSkips = own.skipped.filter((hash) => !hashes(pair.allowedSkips).includes(hash)).map((hash) => `skipped beyond what is allowed: @${hash}`);
 

@@ -1,6 +1,6 @@
 # Measuring the conversion skill
 
-Status: proposal. Nothing here is built or run.
+Status: the tools, the skill and the three synthetic pairs are built, and every reference model passes the scorer's self-test. No converter has been run yet.
 
 ## What is measured
 

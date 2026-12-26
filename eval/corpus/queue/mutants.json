@@ -1,0 +1,40 @@
+[
+  {
+    "name": "requeue-taken-at-once",
+    "kind": "flow against an older spec",
+    "replace": "- An operator can requeue a dead job once, and it waits again with no tries used.",
+    "with": ["- An operator can requeue a dead job once, and a worker takes it again at once."],
+    "expect": ["A job is never taken more than 2 times.", "An operator can requeue a dead job once, and a worker takes it again at once."]
+  },
+  {
+    "name": "retire-early",
+    "kind": "against itself",
+    "replace": "- An operator can discard a dead job.",
+    "with": [
+      "- An operator can discard a dead job.",
+      "- An operator can retire a job that has failed before: it moves to the dead-letter list at once."
+    ],
+    "expect": ["A job on the dead-letter list has used all its tries.", "An operator can retire a job that has failed before: it moves to the dead-letter list at once."]
+  },
+  {
+    "name": "badge-in-toolbar",
+    "kind": "screen",
+    "replace": "- The job page shows a Dead badge in the header for a dead job.",
+    "with": ["- The job page shows a Dead badge in the toolbar for a dead job."],
+    "expect": ["The job page shows a Refresh button in the toolbar and a badge in the header: Waiting, Running, Done or Failed.", "The job page shows a Dead badge in the toolbar for a dead job."]
+  },
+  {
+    "name": "read-dead-gone",
+    "kind": "service",
+    "replace": "- Reading a job on the dead-letter list answers 200.",
+    "with": ["- Reading a job on the dead-letter list answers 410."],
+    "expect": ["Submitting a job answers 202, and reading a job answers 200.", "Reading a job on the dead-letter list answers 410."]
+  },
+  {
+    "name": "requeue-keeps-tries",
+    "kind": "promise",
+    "replace": "- An operator can requeue a dead job once, and it waits again with no tries used.",
+    "with": ["- An operator can requeue a dead job once, and it waits again with the tries it has used."],
+    "expect": ["Every submitted job ends done, dead or discarded in the end.", "An operator can requeue a dead job once, and it waits again with the tries it has used."]
+  }
+]

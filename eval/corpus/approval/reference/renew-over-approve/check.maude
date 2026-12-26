@@ -1,0 +1,18 @@
+*** What the check of the expiry spec runs: the kernel, the requests spec it leans on, where a search starts.
+load ../../kernel/all.maude
+load ../requests/spec.maude
+load spec.maude
+
+mod EXPIRY-CHECK is
+  including EXPIRY .
+  including STORY .
+
+  vars SOUP : Soup .
+
+  eq checked = "expiry" .
+  eq horizon = 4 .
+  eq start("approval") = now(0) person(anna) person(ben) .
+  eq said(SOUP) = requestsSaid(SOUP) ;; expirySaid(SOUP) .
+
+  eq scenario("a request filed at step 1 is expired at step 3") = due(1, 3) .
+endm

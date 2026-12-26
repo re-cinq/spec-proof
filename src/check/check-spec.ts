@@ -136,7 +136,7 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
 
   const scenarioAnswers = ask(scenarios.map((name) => `red scenario("${name}") .`));
   const scenarioJudgements = scenarios.map(
-    (subject, index): Judgement => ({ pass: "scenarios", verdict: isTrue(scenarioAnswers[index]) ? "ok" : "fails", subject, statements: [] }),
+    (subject, index): Judgement => ({ pass: "scenarios", verdict: isTrue(scenarioAnswers[index]) ? "ok" : "fails", subject, statements: [subject] }),
   );
 
   const deadAnswers = ask(starts.flatMap((start) => [`red labelsOf(getRls(upModule('${module}, true))) .`, `red deadRules('${module}, start("${start}")) .`]));
@@ -155,7 +155,7 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
       .map((conflict): [string, Conflict] => [conflictLine(conflict), conflict]),
   );
   const agreementJudgements = [...conflicts].map(([subject, { statements: sides }]): Judgement => {
-    const amender = sides.flatMap((side) => amendedBy.get(side) ?? [])[0];
+    const amender = sides.find((side) => sides.some((other) => amendedBy.get(other) === side));
 
     return amender
       ? { pass: "agreement", verdict: "amends", subject, statements: sides, by: amender }
@@ -181,7 +181,7 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
   const amendmentJudgements = [...amendedBy]
     .filter(([, amender]) => own(amender))
     .map(([subject, by]): Judgement => {
-      const said = [...conflicts.values()].some(({ statements: sides }) => sides.includes(subject));
+      const said = [...conflicts.values()].some(({ statements: sides }) => sides.includes(subject) && sides.includes(by));
 
       if (said) {
         return { pass: "amendments", verdict: "needed", subject, statements: [subject, by], by, detail: "as written it disagrees with what the spec says" };

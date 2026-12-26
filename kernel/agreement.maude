@@ -62,11 +62,11 @@ fmod AGREEMENT is
   eq conflictsIn(nothingSaid) = noConflicts .
   eq conflictsIn(SAYING ;; SAYINGS) = dangling(SAYING) || against(SAYING, SAYINGS) || conflictsIn(SAYINGS) .
 
-  *** the conflicts no spec declared: neither statement is one a later spec says it rewrites
+  *** the conflicts no spec declared: neither statement is one the other says it rewrites
   op undeclared : Conflicts -> Conflicts .
   eq undeclared(noConflicts) = noConflicts .
   eq undeclared(conflict(WHAT, PROPERTY, SUBJECT, STATEMENT, OTHER) || CONFLICTS) =
-    (if amended(STATEMENT) or amended(OTHER) then noConflicts
+    (if amendedBy(STATEMENT) == OTHER or amendedBy(OTHER) == STATEMENT then noConflicts
      else conflict(WHAT, PROPERTY, SUBJECT, STATEMENT, OTHER) fi) || undeclared(CONFLICTS) .
 
   *** said(soup): everything every loaded spec says in that state; a check module joins its specs' sayings

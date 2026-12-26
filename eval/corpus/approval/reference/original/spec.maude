@@ -1,0 +1,65 @@
+*** What happens to a request nobody answers. The newer of the two specs of the approval pair.
+*** @spec expiry spec.md
+mod EXPIRY is
+  including REQUESTS .
+  including CLOCK .
+  including PROMISE .
+
+  op expired : -> Status [ctor] .
+  *** bookkeeping for E1 and E2: the step a request was filed at
+  op filedAt : Nat -> Fact [ctor] .
+
+  *** @skip @fa5f4d43 sending email is outside what the model walks
+  vars OWNER APPROVER : Person .
+  vars TIME STAMP : Nat .
+  vars SOUP : Soup .
+
+  *** @stmt E1 @0de90f52 a request that waits for approval expires after 2 steps of the clock
+  eq file(OWNER, now(TIME) SOUP) = request(OWNER, waiting) filedAt(TIME) now(TIME) SOUP .
+  crl [request-expires] : { now(TIME) request(OWNER, waiting) filedAt(STAMP) SOUP } =>
+    { now(TIME) request(OWNER, expired) filedAt(STAMP) SOUP } if due(STAMP, TIME) .
+
+  *** @stmt E9 @3c06d857 a request filed at step 1 is expired at step 3
+  op due : Nat Nat -> Bool .
+  eq due(STAMP, TIME) = TIME >= STAMP + 2 .
+
+  *** @stmt E2 @02d6c238 a request never expires before it has waited 2 steps of the clock
+  eq holds("expiry:E2", request(OWNER, expired) filedAt(STAMP) now(TIME) SOUP) = TIME >= STAMP + 2 .
+  eq holds("expiry:E2", SOUP) = true [owise] .
+
+  *** @stmt E3 @d258e7ab an expired request cannot be approved
+  eq holds("expiry:E3", request(OWNER, expired) approvedBy(APPROVER) SOUP) = false .
+  eq holds("expiry:E3", SOUP) = true [owise] .
+
+  *** @stmt E4 @abf75484 the requester files an expired request again, and it waits for approval anew
+  rl [requester-files-again] : { now(TIME) request(OWNER, expired) filedAt(STAMP) SOUP } =>
+    { file(OWNER, now(TIME) SOUP) } .
+
+  *** @stmt E5 @2fbcfab2 once a request has waited 1 step the page shows its state as Expiring instead of Waiting
+  eq amendedBy("requests:R7") = "expiry:E5" .
+  *** @stmt E6 @68c82efa the page shows a Renew button in the decision slot while the request is expired
+  *** @stmt E7 @401c72db approving an expired request answers 410
+  op expirySaid : Soup -> Sayings .
+  eq expirySaid(now(TIME) request(OWNER, waiting) filedAt(STAMP) SOUP) =
+    if TIME >= STAMP + 1 then shows("expiry:E5", "state", "label", "Expiring") else nothingSaid fi .
+  eq expirySaid(request(OWNER, expired) SOUP) =
+    shows("expiry:E6", "renew", "slot", "page.decision") ;; shows("expiry:E6", "renew", "label", "Renew") ;;
+    answers("expiry:E7", "POST /requests/approve", "status", "410") .
+  eq expirySaid(SOUP) = nothingSaid [owise] .
+
+  op ended : Person -> Formula .
+  eq ended(OWNER) =
+    there(request(OWNER, carriedOut)) \/ there(request(OWNER, closed)) \/ there(request(OWNER, expired)) .
+
+  *** @stmt E8 @9265f6e9 a request that waits for approval is in the end carried out, closed or expired
+  eq promise("expiry:E8") =
+    [] ((there(request(anna, waiting)) -> <> ended(anna)) /\ (there(request(ben, waiting)) -> <> ended(ben))) .
+
+  eq say(request(OWNER, expired)) = called(OWNER) + "'s request has expired." .
+  eq say(filedAt(TIME)) = "" .
+  eq act('request-expires) = "A request that waited long enough expires." .
+  eq act('requester-files-again) = "The requester files the expired request again." .
+  eq claim("expiry:E2") = "a request never expires before it has waited 2 steps of the clock." .
+  eq claim("expiry:E3") = "an expired request cannot be approved." .
+  eq claim("expiry:E8") = "a request that waits for approval is in the end carried out, closed or expired." .
+endm

@@ -2,6 +2,7 @@
 fmod PHRASES is
   protecting SOUP .
   protecting QID .
+  protecting CONVERSION .
 
   vars FACT : Fact .
   vars SOUP : Soup .

@@ -1,0 +1,65 @@
+*** A settings page with tabs: which tab is selected, what its slot shows, where a link leads, what the page answers.
+*** @spec tabs spec.md
+mod TABS is
+  including SOUP .
+  protecting SCREEN .
+  protecting SERVICE .
+  protecting PHRASES .
+
+  sort Tab .
+  ops general account billing : -> Tab [ctor] .
+
+  op tab : Tab -> Fact [ctor] .
+  op selected : Tab -> Fact [ctor] .
+
+  vars TAB NEW OLD : Tab .
+  vars SOUP : Soup .
+
+  op called : Tab -> String .
+  eq called(general) = "General" .
+  eq called(account) = "Account" .
+  eq called(billing) = "Billing" .
+
+  op selectedCount : Soup -> Nat .
+  eq selectedCount(selected(TAB) SOUP) = s selectedCount(SOUP) .
+  eq selectedCount(SOUP) = 0 [owise] .
+
+  *** @stmt T1 @99b7cd56 the page has three tabs: general, account and billing
+  eq holds("tabs:T1", tab(general) tab(account) tab(billing) SOUP) = true .
+  eq holds("tabs:T1", SOUP) = false [owise] .
+
+  *** @stmt T2 @79a001ac exactly one tab is selected
+  eq holds("tabs:T2", SOUP) = selectedCount(SOUP) == 1 .
+
+  *** @stmt T3 @c55f59b8 someone selects a tab that is not selected, and it becomes the selected tab
+  crl [tab-selected] : { tab(NEW) selected(OLD) SOUP } => { tab(NEW) selected(NEW) SOUP } if NEW =/= OLD .
+
+  *** @stmt T4 @c2011cf6 the tab bar shows general first, account second and billing third
+  *** @stmt T5 @bccbe8df while general is selected, the content slot shows the language field
+  *** @stmt T6 @39e42d3b while general is selected, the language field has a link, plan details, to the billing tab
+  *** @stmt T7 @39c5a145 asking for the tab list answers 200
+  *** @stmt T8 @5eecf733 asking for a tab that does not exist answers 404
+  op tabsSaid : Soup -> Sayings .
+  eq tabsSaid(SOUP) =
+    shows("tabs:T4", "tab-general", "slot", "tabs.1") ;; shows("tabs:T4", "tab-general", "label", "General") ;;
+    shows("tabs:T4", "tab-account", "slot", "tabs.2") ;; shows("tabs:T4", "tab-account", "label", "Account") ;;
+    shows("tabs:T4", "tab-billing", "slot", "tabs.3") ;; shows("tabs:T4", "tab-billing", "label", "Billing") ;;
+    answers("tabs:T7", "GET /settings/tabs", "status", "200") ;;
+    answers("tabs:T8", "GET /settings/tabs/missing", "status", "404") ;; generalSaid(SOUP) .
+
+  op generalSaid : Soup -> Sayings .
+  eq generalSaid(selected(general) SOUP) =
+    shows("tabs:T5", "language-field", "slot", "content") ;;
+    shows("tabs:T6", "plan-link", "link", "tab billing") ;; shows("tabs:T6", "plan-link", "label", "Plan details") .
+  eq generalSaid(SOUP) = nothingSaid [owise] .
+  eq defined("tab general") = true .
+  eq defined("tab account") = true .
+  eq defined("tab billing") = true .
+
+  eq say(tab(TAB)) = "" .
+  eq say(selected(TAB)) = "The " + called(TAB) + " tab is selected." .
+  eq unsay(selected(TAB), SOUP) = "The " + called(TAB) + " tab is no longer selected." .
+  eq act('tab-selected) = "Someone selects another tab." .
+  eq claim("tabs:T1") = "the page always has the general, account and billing tabs." .
+  eq claim("tabs:T2") = "exactly one tab is selected." .
+endm

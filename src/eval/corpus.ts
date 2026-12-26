@@ -13,6 +13,8 @@ export interface Mutant {
   with: string[];
   /** the statements, by their words, any one of which must carry a finding */
   expect: string[];
+  /** other statements the change may also break, such as an example it contradicts */
+  also?: string[];
 }
 
 export interface Pair {
