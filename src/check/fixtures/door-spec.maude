@@ -1,0 +1,19 @@
+*** A door that opens: the spec the two door checks lean on.
+mod DOOR is
+  including PROMISE .
+
+  op door : Bool -> Fact [ctor] .
+
+  vars SOUP : Soup .
+
+  rl [door-opens] : { door(false) SOUP } => { door(true) SOUP } .
+
+  eq holds("door:D1", SOUP) = true .
+  eq amendedBy("hall:H1") = "door:D1" .
+  eq promise("door:D2") = <> there(door(true)) .
+
+  eq say(door(true)) = "The door is open." .
+  eq say(door(false)) = "The door is shut." .
+  eq act('door-opens) = "Someone opens the door." .
+  eq claim("door:D1") = "the door is a door." .
+endm

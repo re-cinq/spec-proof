@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+import { checkSpec } from "./check/check-spec.js";
+import { reportText } from "./check/report-text.js";
 import { enforce } from "./enforce.js";
 import { lintFiles } from "./lint/lint.js";
 import { tellStory } from "./story/tell-story.js";
 
 const USAGE = `usage:
   spec-proof lint [--load <check.maude>] <file.maude>...
+  spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>`;
 
 function lint(parameters: string[]): number {
@@ -30,7 +33,18 @@ function story(parameters: string[]): number {
   return 0;
 }
 
-const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story };
+function check(parameters: string[]): number {
+  const [checkFile, module] = parameters.filter((parameter) => parameter !== "--json");
+
+  enforce(checkFile && module, USAGE);
+  const report = checkSpec({ checkFile, module });
+
+  console.log(parameters.includes("--json") ? JSON.stringify(report, null, 2) : reportText(report).join("\n"));
+
+  return report.toSettle === 0 ? 0 : 1;
+}
+
+const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story, check };
 const [command = "", ...parameters] = process.argv.slice(2);
 
 enforce(COMMANDS[command], USAGE);

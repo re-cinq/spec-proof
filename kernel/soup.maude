@@ -41,9 +41,14 @@ fmod SOUP is
   *** holds(<statement>, soup): the rule that statement states is kept in this state
   op holds : String Soup -> Bool .
 
-  *** amended(<statement>): a later spec declares that it rewrites that statement
+  *** amendedBy(<statement>): the later statement that declares it rewrites this one; "" when none does
+  op amendedBy : String -> String .
+  eq amendedBy(NAME) = "" [owise] .
   op amended : String -> Bool .
-  eq amended(NAME) = false [owise] .
+  eq amended(NAME) = amendedBy(NAME) =/= "" .
+
+  *** checked: the spec a check file is the check of; its statements are named "<checked>:<id>"
+  op checked : -> String .
 
   *** scenario(<name>): an example a spec gives, true when the model agrees
   op scenario : String -> Bool .

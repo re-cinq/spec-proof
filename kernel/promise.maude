@@ -1,0 +1,19 @@
+*** What a spec promises will happen in the end, as a temporal formula the model checker walks.
+mod PROMISE is
+  including PHRASES .
+  including MODEL-CHECKER .
+
+  *** kept(<statement>): the statement holds in this state; there(fact): the fact is in this state
+  op kept : String -> Prop [ctor] .
+  op there : Fact -> Prop [ctor] .
+
+  *** promise(<statement>): the formula that statement promises, checked from every start
+  op promise : String -> Formula .
+
+  vars FACT : Fact .
+  vars SOUP : Soup .
+  vars NAME : String .
+
+  eq { SOUP } |= kept(NAME) = holds(NAME, SOUP) .
+  eq { SOUP } |= there(FACT) = has(FACT, SOUP) .
+endm

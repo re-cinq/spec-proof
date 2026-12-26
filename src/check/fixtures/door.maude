@@ -1,0 +1,12 @@
+*** A check that must report a failing example and an amendment that changes nothing.
+load ../../../kernel/all.maude
+load door-spec.maude
+
+mod DOOR-CHECK is
+  including DOOR .
+  including STORY .
+
+  eq checked = "door" .
+  eq start("shut") = door(false) .
+  eq scenario("an open door is shut") = door(true) == door(false) .
+endm

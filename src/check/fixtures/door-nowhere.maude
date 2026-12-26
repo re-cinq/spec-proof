@@ -1,0 +1,10 @@
+*** A check that names no start, which the command must refuse.
+load ../../../kernel/all.maude
+load door-spec.maude
+
+mod DOOR-NOWHERE is
+  including DOOR .
+  including STORY .
+
+  eq checked = "door" .
+endm

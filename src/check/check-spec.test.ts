@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import { checkSpec } from "./check-spec.js";
+import { reportText } from "./report-text.js";
+
+const report = checkSpec({ checkFile: "examples/library/check.maude", module: "LIBRARY-CHECK" });
+const judged = (subject: string, pass: string) =>
+  report.judgements.find((judgement) => judgement.subject === subject && judgement.pass === pass);
+
+describe("checkSpec on the library example", () => {
+  it("gives every scenario, saying, statement, amendment and promise of reservations one verdict", () => {
+    expect(report.judgements.map(({ pass, verdict, subject }) => `${pass} ${verdict} ${subject}`)).toEqual([
+      "scenarios ok a borrowed book is with its borrower",
+      "scenarios ok a returned book with a reservation is held",
+      "agreement amends taken twice for slot book.action of screen borrow: lending:L5 against reservations:R7",
+      "agreement conflict two values for status of request POST /loans: lending:L6 against reservations:R8",
+      "holes breaks lending:L3",
+      "holes amends lending:L4",
+      "holes ok reservations:R3",
+      "holes hole reservations:R6",
+      "amendments needed lending:L4",
+      "amendments needed lending:L5",
+      "promises hole reservations:R9",
+    ]);
+  });
+
+  it("counts 4 to settle: the conflict on POST /loans, lending:L3 broken, and the holes in R6 and R9", () => {
+    expect(report).toMatchObject({ checked: "reservations", toSettle: 4, walked: [{ start: "library", states: 36 }] });
+  });
+
+  it("names reservations:R3 as what amends lending:L4, with the three rules that reach a held book", () => {
+    expect(judged("lending:L4", "holes")).toMatchObject({
+      by: "reservations:R3",
+      start: "library",
+      path: ["member-borrows", "member-reserves", "member-returns"],
+      reaches: "member(anna) member(ben) book(heldFor(ben)) reserved(ben)",
+    });
+  });
+
+  it("tells the hole in reservations:R6 as a story ending with the broken statement", () => {
+    expect(judged("reservations:R6", "holes")?.story?.at(-1)).toBe(
+      "Broken: reservations:R6, a held book is held for a member who still has a reservation.",
+    );
+  });
+
+  it("finds lending:L4 needed because the return as written puts a reserved book back on the shelf", () => {
+    expect(judged("lending:L4", "amendments")).toMatchObject({
+      detail: "as written it breaks reservations:R3",
+      reaches: 'without("lending:L4") member(anna) member(ben) book(onShelf) reserved(ben)',
+    });
+  });
+
+  it("shows the promise reservations:R9 stuck in a deadlock after the reservation is given up", () => {
+    expect(judged("reservations:R9", "promises")).toMatchObject({
+      path: ["member-borrows", "member-reserves", "member-returns", "member-cancels", "member-asks-for-held-book", "deadlock"],
+      reaches: "member(anna) member(ben) book(heldFor(ben)) refused(anna)",
+    });
+  });
+
+  it("prints the report ending with 4 to settle", () => {
+    expect(reportText(report).at(-1)).toBe("4 to settle");
+  });
+});
+
+describe("checkSpec on the door fixture", () => {
+  const door = checkSpec({ checkFile: "src/check/fixtures/door.maude", module: "DOOR-CHECK" });
+
+  it("fails the example, calls the amendment of hall:H1 unneeded, and keeps door:D1 and the promise door:D2", () => {
+    expect(door.judgements.map(({ pass, verdict, subject }) => `${pass} ${verdict} ${subject}`)).toEqual([
+      "scenarios fails an open door is shut",
+      "holes ok door:D1",
+      "amendments unneeded hall:H1",
+      "promises ok door:D2",
+    ]);
+  });
+
+  it("counts 2 to settle", () => {
+    expect(door.toSettle).toBe(2);
+  });
+
+  it("refuses DOOR-NOWHERE, a check module with no start", () => {
+    expect(() => checkSpec({ checkFile: "src/check/fixtures/door-nowhere.maude", module: "DOOR-NOWHERE" })).toThrow(
+      new Error('DOOR-NOWHERE states no start("<name>") to search from'),
+    );
+  });
+});

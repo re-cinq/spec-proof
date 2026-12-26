@@ -1,0 +1,30 @@
+*** Looks at every state a model reaches from a starting soup, through Maude's own view of the model.
+mod REACH is
+  including PHRASES .
+  including AGREEMENT .
+  protecting META-LEVEL .
+
+  vars SOUP : Soup .
+  vars MODEL : Module .
+  vars MODULE : Qid .
+  vars STATE LAST : Term .
+  vars TYPE : Type .
+  vars BINDINGS : Substitution .
+  vars FOUND : Conflicts .
+  vars NEXT : Nat .
+
+  op soupOf : Term -> Soup .
+  op soupIn : State -> Soup .
+  eq soupOf(STATE) = soupIn(downTerm(STATE, { none })) .
+  eq soupIn({ SOUP }) = SOUP .
+
+  *** every conflict between sayings, in any state reached from the soup
+  op conflictsReached : Qid Soup -> Conflicts .
+  eq conflictsReached(MODULE, SOUP) = gathered(upModule(MODULE, false), upTerm({ SOUP }), 0, noConflicts) .
+
+  op gathered : Module Term Nat Conflicts -> Conflicts .
+  ceq gathered(MODEL, STATE, NEXT, FOUND) =
+    gathered(MODEL, STATE, s NEXT, FOUND || conflictsIn(said(soupOf(LAST))))
+    if { LAST, TYPE, BINDINGS } := metaSearch(MODEL, STATE, '`{_`}['SOUP:Soup], nil, '*, unbounded, NEXT) .
+  eq gathered(MODEL, STATE, NEXT, FOUND) = FOUND [owise] .
+endm

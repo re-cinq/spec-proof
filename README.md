@@ -10,11 +10,12 @@ Nothing in the kernel names a product, a language or a framework. A model descri
 |---|---|
 | `kernel/` | The shared Maude modules: state, clock, agreement between statements, screen, service, phrases, story |
 | `spec-proof lint` | Checks that Maude files are formatted, readable and free of duplicates, and that Maude loads them without a warning |
+| `spec-proof check` | Checks one spec's model against the specs it includes and gives every example, statement, amendment and promise a verdict, as text or `--json` |
 | `spec-proof story` | Finds the shortest way a model breaks one statement and tells it in the specs' own phrases |
 | `examples/library/` | Two specs of a lending library, the second written on top of the first, with planted findings |
 | `Dockerfile` | An image with Node, a pinned Maude and the command, for a pipeline station |
 
-Not built yet: the full check (holes, undeclared breaks, declared amendments in one report), the link from a spec's statements to its model, test generation, and the skills that convert a spec with their success measurements.
+Not built yet: the link from a spec's statements to its model, test generation, and the skills that convert a spec with their success measurements.
 
 ## Try it
 
@@ -51,11 +52,29 @@ Broken: reservations:R6, a held book is held for a member who still has a reserv
 - **State** is a soup of facts in braces: `{ member(anna) book(onShelf) }`.
 - **A rule** says what can happen and carries a label: `rl [member-borrows] : ... => ... .`
 - **A statement that must always hold** is `holds("<spec>:<id>", soup)`, with an equation for any soup.
-- **A later spec changes an older one** without editing it: the older effect is an `[owise]` equation, the later one overrides it and declares `eq amended("<spec>:<id>") = true .`
+- **A later spec changes an older one** without editing it: the older effect is an `[owise]` equation, the later one overrides it unless `withdrawn("<spec>:<id>", soup)`, and declares which of its statements does so: `eq amendedBy("<older>:<id>") = "<newer>:<id>" .`
+- **What must happen in the end** is `promise("<spec>:<id>")`, a temporal formula over `there(fact)` and `kept("<spec>:<id>")`.
 - **What a screen shows and a service answers** are sayings: `shows(statement, part, property, value)` and `answers(statement, request, property, value)`. Two statements that give one subject two values break the statement `agreement`.
 - **Words** sit beside what they describe: `say(fact)`, `act('rule-label)`, `claim("<spec>:<id>")`. A missing phrase is printed in the story as missing, and the linter reports it.
 
 Library files carry no `load` lines. One `check.maude` per spec loads the kernel and the specs it leans on, and states where a search starts with `start("<name>")`.
+
+## What the check reports
+
+`spec-proof check <check.maude> <CHECK-MODULE>` exits 1 when anything is left to settle. The check module says which spec it checks with `eq checked = "<spec>" .`
+
+| Verdict | Meaning | Settled |
+|---|---|---|
+| `ok` | an example agrees, a statement holds in every reachable state, a promise is kept | yes |
+| `AMENDS` | an older statement is broken, and the spec declares which of its statements rewrites it | yes |
+| `needed` | a declared amendment, left out, breaks one of the spec's own statements | yes |
+| `FAILS` | an example of the spec does not agree with its model | no |
+| `CONFLICT` | two statements say different things about one subject, undeclared | no |
+| `BREAKS` | an older statement is broken and the spec does not say so | no |
+| `HOLE` | the spec breaks its own statement, or a promise is never kept | no |
+| `UNNEEDED` | a declared amendment changes nothing | no |
+
+Every broken statement comes with the rules that lead to it, the state reached, and the story in plain words.
 
 ## What the linter checks
 

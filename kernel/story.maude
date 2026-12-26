@@ -1,8 +1,7 @@
 *** Tells, in the specs' own phrases, the shortest way a model reaches a state that breaks a statement.
 *** story('<CHECK-MODULE>, <starting soup>, "<statement>") in a module that includes this one and the model.
 mod STORY is
-  including PHRASES .
-  protecting META-LEVEL .
+  including REACH .
   protecting CONVERSION .
 
   sort Lines .
@@ -43,11 +42,6 @@ mod STORY is
   eq untell(none, AFTER, MODEL) = noLine .
   eq untell(FACT SOUP, AFTER, MODEL) =
     worded(unsay(FACT, AFTER), "the fact", upTerm(FACT), MODEL) untell(SOUP, AFTER, MODEL) .
-
-  op soupOf : Term -> Soup .
-  op soupIn : State -> Soup .
-  eq soupOf(STATE) = soupIn(downTerm(STATE, { none })) .
-  eq soupIn({ SOUP }) = SOUP .
 
   op labelOf : Rule -> Qid .
   eq labelOf(rl LEFT => RIGHT [label(LABEL) ATTRIBUTES] .) = LABEL .
