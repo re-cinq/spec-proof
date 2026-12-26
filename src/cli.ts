@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 import { checkSpec } from "./check/check-spec.js";
 import { reportText } from "./check/report-text.js";
+import { writeFileSync } from "node:fs";
 import { enforce } from "./enforce.js";
+import { linkSpec, stampedModel } from "./links/link-spec.js";
 import { lintFiles } from "./lint/lint.js";
 import { tellStory } from "./story/tell-story.js";
 
 const USAGE = `usage:
   spec-proof lint [--load <check.maude>] <file.maude>...
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
+  spec-proof links [--fix] [--json] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>`;
 
 function lint(parameters: string[]): number {
@@ -44,7 +47,32 @@ function check(parameters: string[]): number {
   return report.toSettle === 0 ? 0 : 1;
 }
 
-const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story, check };
+function links(parameters: string[]): number {
+  const files = parameters.filter((parameter) => !parameter.startsWith("--"));
+
+  enforce(files.length > 0, USAGE);
+  if (parameters.includes("--fix")) {
+    files.forEach((file) => writeFileSync(file, stampedModel(file)));
+  }
+  const reports = files.map(linkSpec);
+  const report = { links: reports.flatMap((each) => each.links), problems: reports.flatMap((each) => each.problems) };
+
+  if (parameters.includes("--json")) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    for (const { statement, spec, model } of report.links) {
+      console.log(`${statement}  ${spec.file}:${spec.line}  ${model.file}:${model.line}  ${[...model.rules, ...model.operators].join(" ")}`);
+    }
+    for (const { file, line, rule, message } of report.problems) {
+      console.log(`${file}:${line}  ${rule}  ${message}`);
+    }
+    console.log(report.problems.length === 0 ? `${report.links.length} statements linked` : `${report.problems.length} to fix`);
+  }
+
+  return report.problems.length === 0 ? 0 : 1;
+}
+
+const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story, check, links };
 const [command = "", ...parameters] = process.argv.slice(2);
 
 enforce(COMMANDS[command], USAGE);

@@ -1,4 +1,5 @@
 *** A member reserves the book while another has it. The newer spec, written on top of lending.
+*** @spec reservations spec.md
 mod RESERVATIONS is
   including LENDING .
   including PROMISE .
@@ -6,6 +7,7 @@ mod RESERVATIONS is
   op heldFor : Member -> Shelf [ctor] .
   op reserved : Member -> Fact [ctor] .
 
+  *** @skip @e645e441 sending email is outside what the model walks
   vars MEMBER OTHER : Member .
   vars SOUP : Soup .
 
@@ -13,38 +15,38 @@ mod RESERVATIONS is
   eq anyReserved(reserved(MEMBER) SOUP) = true .
   eq anyReserved(SOUP) = false [owise] .
 
-  *** @stmt R1 a member reserves the book while another member has it; one reservation at a time
+  *** @stmt R1 @cef7d415 a member reserves the book while another member has it; one reservation at a time
   crl [member-reserves] : { member(MEMBER) book(lentTo(OTHER)) SOUP } =>
     { reserved(MEMBER) member(MEMBER) book(lentTo(OTHER)) SOUP }
     if MEMBER =/= OTHER /\ not anyReserved(SOUP) .
 
-  *** @stmt R2 a member gives a reservation up
+  *** @stmt R2 @546a410b a member gives a reservation up
   rl [member-cancels] : { reserved(MEMBER) SOUP } => { SOUP } .
 
-  *** @stmt R3 a returned book with a reservation is held for the member who reserved it
+  *** @stmt R3 @3b81245d a returned book with a reservation is held for the member who reserved it
   ceq giveBack(MEMBER, book(lentTo(MEMBER)) reserved(OTHER) SOUP) = book(heldFor(OTHER)) reserved(OTHER) SOUP
     if not withdrawn("lending:L4", SOUP) .
   eq amendedBy("lending:L4") = "reservations:R3" .
   eq holds("reservations:R3", book(onShelf) reserved(MEMBER) SOUP) = false .
   eq holds("reservations:R3", SOUP) = true [owise] .
 
-  *** @stmt R4 the member the book is held for collects it
+  *** @stmt R4 @1035f0f2 the member the book is held for collects it
   rl [holder-collects] : { book(heldFor(MEMBER)) reserved(MEMBER) SOUP } => { book(lentTo(MEMBER)) SOUP } .
 
-  *** @stmt R5 another member who asks for a held book is turned away
+  *** @stmt R5 @3ecbf962 another member who asks for a held book is turned away
   crl [member-asks-for-held-book] : { member(MEMBER) book(heldFor(OTHER)) SOUP } =>
     { refused(MEMBER) member(MEMBER) book(heldFor(OTHER)) SOUP }
     if MEMBER =/= OTHER /\ not has(refused(MEMBER), SOUP) .
 
-  *** @stmt R9 a held book is collected in the end
+  *** @stmt R9 @cf48dadb a held book is collected in the end
   eq promise("reservations:R9") = [] (there(book(heldFor(ben))) -> <> ~ there(book(heldFor(ben)))) .
 
-  *** @stmt R6 a held book is held for a member who still has a reservation
+  *** @stmt R6 @f98e031c a held book is held for a member who still has a reservation
   eq holds("reservations:R6", book(heldFor(MEMBER)) SOUP) = has(reserved(MEMBER), SOUP) .
   eq holds("reservations:R6", SOUP) = true [owise] .
 
-  *** @stmt R7 the book page shows Held while the book is held
-  *** @stmt R8 asking for a held book answers 409
+  *** @stmt R7 @facccfe5 the book page shows Held while the book is held
+  *** @stmt R8 @c16df6b0 asking for a held book answers 409
   op reservationsSaid : Soup -> Sayings .
   eq reservationsSaid(book(heldFor(MEMBER)) SOUP) =
     shows("reservations:R7", "held", "slot", "book.action") ;; shows("reservations:R7", "held", "label", "Held") ;;

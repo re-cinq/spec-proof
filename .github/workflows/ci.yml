@@ -27,3 +27,5 @@ jobs:
       - run: npm run build
       - name: Lint the kernel and the examples with the built command
         run: node dist/cli.js lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/*/spec.maude
+      - name: Link the examples to their specs
+        run: node dist/cli.js links examples/library/*/spec.maude

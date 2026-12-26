@@ -11,11 +11,12 @@ Nothing in the kernel names a product, a language or a framework. A model descri
 | `kernel/` | The shared Maude modules: state, clock, agreement between statements, screen, service, phrases, story |
 | `spec-proof lint` | Checks that Maude files are formatted, readable and free of duplicates, and that Maude loads them without a warning |
 | `spec-proof check` | Checks one spec's model against the specs it includes and gives every example, statement, amendment and promise a verdict, as text or `--json` |
+| `spec-proof links` | Links every statement of a spec to the part of the model that states it, and reports a statement with no model, a tag with no statement and a link gone stale |
 | `spec-proof story` | Finds the shortest way a model breaks one statement and tells it in the specs' own phrases |
 | `examples/library/` | Two specs of a lending library, the second written on top of the first, with planted findings |
 | `Dockerfile` | An image with Node, a pinned Maude and the command, for a pipeline station |
 
-Not built yet: the link from a spec's statements to its model, test generation, and the skills that convert a spec with their success measurements.
+Not built yet: test generation with the bindings from model names to code, and the skills that convert a spec with their success measurements.
 
 ## Try it
 
@@ -75,6 +76,24 @@ Library files carry no `load` lines. One `check.maude` per spec loads the kernel
 | `UNNEEDED` | a declared amendment changes nothing | no |
 
 Every broken statement comes with the rules that lead to it, the state reached, and the story in plain words.
+
+## How a model is linked to its spec
+
+The link is written once, in the model, and the spec stays prose.
+
+```
+*** @spec reservations spec.md
+  *** @stmt R6 @f98e031c a held book is held for a member who still has a reservation
+  eq holds("reservations:R6", book(heldFor(MEMBER)) SOUP) = has(reserved(MEMBER), SOUP) .
+  *** @skip @e645e441 sending email is outside what the model walks
+```
+
+- `@spec <name> <path>` names the spec and where its text is, once per model file.
+- `@stmt <id> @<hash> <words>` sits directly above what states the statement. The hash is of the statement's own words (lowercased, letters and digits only, without its list marker and closing links), so the link follows the line when the spec is reordered and breaks when the statement is reworded.
+- `@skip @<hash> <why>` leaves a statement out on purpose.
+- A writer cites a line number, `@stmt R6 @L12 ...`, and `spec-proof links --fix` replaces it with the hash.
+
+Every list item of the spec is a statement: one with no tag and no skip is reported, so a conversion that leaves part of the spec out does not pass. `spec-proof links --json` prints, per statement, the spec line, the model line, what kind of thing states it (rule, invariant, promise, saying, effect), and the rule labels and operators, which is what a traceability graph stores.
 
 ## What the linter checks
 
