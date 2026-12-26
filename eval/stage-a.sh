@@ -2,6 +2,8 @@
 # Stage A: two pairs, each as the original and three mutants, three runs each, one at a time.
 # usage: eval/stage-a.sh <model> <results.jsonl>
 set -u
+# a model whose world grows without bound must not hold the stage: each Maude run gets two minutes
+export SPEC_PROOF_MAUDE_TIMEOUT_MS="${SPEC_PROOF_MAUDE_TIMEOUT_MS:-120000}"
 MODEL="$1"
 RESULTS="$2"
 cd "$(dirname "$0")/.."
