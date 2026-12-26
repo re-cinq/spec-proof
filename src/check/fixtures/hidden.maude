@@ -1,0 +1,27 @@
+*** A check that must report a part one statement hides while another shows its label.
+load ../../../kernel/all.maude
+
+mod HIDDEN is
+  including SOUP .
+  protecting SCREEN .
+
+  op page : -> Fact [ctor] .
+
+  vars SOUP : Soup .
+
+  op pageSaid : Soup -> Sayings .
+  eq pageSaid(SOUP) = hides("page:P1", "save") ;; shows("page:P2", "save", "label", "Save") .
+
+  eq say(page) = "The page is open." .
+endm
+
+mod HIDDEN-CHECK is
+  including HIDDEN .
+  including STORY .
+
+  vars SOUP : Soup .
+
+  eq checked = "page" .
+  eq start("open page") = page .
+  eq said(SOUP) = pageSaid(SOUP) .
+endm

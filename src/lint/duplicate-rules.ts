@@ -1,12 +1,10 @@
 import { equationsOf, operatorsOf, rulesOf, statementsOf } from "./declarations.js";
-import { finding, type Finding, type MaudeSource } from "./parse-maude.js";
+import { finding, where, type Finding, type MaudeSource } from "./parse-maude.js";
 
 interface Keyed {
   key: string;
   at: { file: string; line: number };
 }
-
-const where = ({ file, line }: { file: string; line: number }): string => `${file}:${line}`;
 
 function repeats(rule: string, entries: Keyed[], message: (key: string) => string): Finding[] {
   const first = new Map<string, Keyed>();

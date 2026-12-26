@@ -57,6 +57,8 @@ Which properties are special:
 | `link` | refers to a page some spec must define | `SCREEN` |
 | `redirect` | refers to a request some spec must define | `SERVICE` |
 
+A part is either there or not. Every `shows` also says that its part is there, and `hides("settings:S4", "save")` says that it is not. When one statement hides a part and another shows anything of it in the same state, the check reports `two values for presence of screen save`.
+
 A model adds its own with `eq exclusive("address") = true .` or `eq refers("opens") = true .`, and says what exists with `eq defined("tab billing") = true .`, where `"tab billing"` is the value a link gives: `shows("tabs:T6", "plan-link", "link", "tab billing")`.
 
 ## Verdicts

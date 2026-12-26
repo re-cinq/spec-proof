@@ -91,3 +91,13 @@ describe("checkSpec on the door fixture", () => {
     );
   });
 });
+
+describe("checkSpec on the hidden fixture", () => {
+  it("reports a conflict when page:P1 hides the part save and page:P2 shows its label", () => {
+    const hidden = checkSpec({ checkFile: "src/check/fixtures/hidden.maude", module: "HIDDEN-CHECK" });
+
+    expect(hidden.judgements.map(({ pass, verdict, subject }) => `${pass} ${verdict} ${subject}`)).toEqual([
+      "agreement conflict two values for presence of screen save: page:P1 against page:P2",
+    ]);
+  });
+});

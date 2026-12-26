@@ -95,3 +95,5 @@ export const finding = (at: { file: string; line: number }, rule: string, messag
   rule,
   message,
 });
+
+export const where = ({ file, line }: { file: string; line: number }): string => `${file}:${line}`;

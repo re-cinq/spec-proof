@@ -52,6 +52,17 @@ sidebar:
 | `statement-phrase` | a `holds` statement with no `claim("...")` |
 | `holds-everywhere` | a `holds` statement with no equation for a plain soup, so it answers only in some states |
 
+## Requests
+
+The check compares requests as they are written. One request spelled two ways is two requests to it, and their answers are never compared.
+
+| Rule | Reports |
+|---|---|
+| `route-trailing-slash` | a request in `answers(...)` that ends with a slash: `POST /loans/` |
+| `route-spelling` | a request that another `answers(...)` writes differently: `GET /loans/42` beside `GET /loans/{id}`, or `GET /loans/{loan}` beside `GET /loans/{id}` |
+
+Both rules read only requests written as one string. A request joined from pieces, such as `"GET /jobs/" + called(JOB)`, is left alone.
+
 ## Maude itself
 
 | Rule | Reports |

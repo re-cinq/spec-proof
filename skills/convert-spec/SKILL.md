@@ -42,6 +42,7 @@ Never change `spec.md`, the kernel, or another spec's model. If the spec looks w
 | something is always true, or never happens | an invariant | `eq holds("lending:L4", SOUP) = ... .` |
 | something happens in the end | a promise | `eq promise("reservations:R9") = [] (there(...) -> <> ~ there(...)) .` |
 | what a screen shows in some state | a saying | `shows("lending:L5", "<part>", "<property>", "<value>")` |
+| a screen part that is not there in some state | a saying | `hides("reservations:R7", "<part>")` |
 | what a service answers in some state | a saying | `answers("lending:L6", "<request>", "<property>", "<value>")` |
 | an example ("when X, then Y") | a scenario named after the statement, in `spec.maude` under its tag | `eq scenario("reservations:R10") = ... == ... .` |
 | something the model cannot walk (an email is sent, a log line) | left out, with the reason | `*** @skip @L16 sending email is outside what the model walks` |
@@ -58,6 +59,10 @@ Skip only what truly cannot be a fact, a rule or a saying. A skipped statement i
 Declare an amendment only where the spec's words say it changes or replaces something ("instead of", "no longer", "moves to"). If your spec does not mean to change the older one, declare nothing: the check must be allowed to report the break.
 
 **One statement that states two things** (two rules, or a rule and an invariant) gets one tag over all of them, with no blank line in between.
+
+**A part that is hidden.** Every `shows` also says its part is there, so `hides` conflicts with any statement that shows the same part in the same state. Use `hides` when the spec says a part disappears, not a made-up property such as `"hidden"`, which nothing compares.
+
+**One spelling per request.** Write a request exactly as the older model writes it: no slash at the end, and `GET /jobs/{id}` rather than `GET /jobs/42`. Two spellings are two requests to the check, and the linter reports them.
 
 **Several things of one kind on a screen.** A slot holds one element in the whole world. When the page of each job has a toolbar, name the part and the slot per thing (`"toolbar of " + called(JOB)`), or two jobs will conflict with each other.
 

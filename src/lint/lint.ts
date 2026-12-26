@@ -6,6 +6,7 @@ import { formatFindings } from "./format-rules.js";
 import { namingFindings } from "./naming-rules.js";
 import { finding, parseMaude, type Finding, type MaudeSource } from "./parse-maude.js";
 import { phraseFindings } from "./phrase-rules.js";
+import { routeFindings } from "./route-rules.js";
 
 export function lintSources(sources: MaudeSource[]): Finding[] {
   return [
@@ -13,6 +14,7 @@ export function lintSources(sources: MaudeSource[]): Finding[] {
     ...sources.flatMap(namingFindings),
     ...duplicateFindings(sources),
     ...phraseFindings(sources),
+    ...routeFindings(sources),
   ];
 }
 

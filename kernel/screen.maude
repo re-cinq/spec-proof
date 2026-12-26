@@ -5,8 +5,14 @@ fmod SCREEN is
   vars STATEMENT PART PROPERTY VALUE : String .
 
   *** statement, part, property, value: shows("FR5", "resume", "label", "Resume")
-  op shows : String String String String -> Saying .
-  eq shows(STATEMENT, PART, PROPERTY, VALUE) = says(STATEMENT, "screen " + PART, PROPERTY, VALUE) .
+  *** a part a statement shows anything of is there, so the saying brings its presence with it
+  op shows : String String String String -> Sayings .
+  eq shows(STATEMENT, PART, PROPERTY, VALUE) =
+    says(STATEMENT, "screen " + PART, PROPERTY, VALUE) ;; says(STATEMENT, "screen " + PART, "presence", "shown") .
+
+  *** statement, part: hides("FR6", "resume"); it conflicts with any statement that shows the part in the same state
+  op hides : String String -> Saying .
+  eq hides(STATEMENT, PART) = says(STATEMENT, "screen " + PART, "presence", "hidden") .
 
   *** two parts cannot sit in one slot, and a link must lead to a page some spec defines
   eq exclusive("slot") = true .

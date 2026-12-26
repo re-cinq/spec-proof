@@ -74,7 +74,8 @@ A model includes what it uses: `SOUP` always, `SCREEN` and `SERVICE` for sayings
 
 | Declared | Meaning |
 |---|---|
-| `shows(statement, part, property, value)` | a saying about the subject `"screen " + part` |
+| `shows(statement, part, property, value)` | a saying about the subject `"screen " + part`, which also says the part is there |
+| `hides(statement, part)` | a saying that the part is not there; it conflicts with any `shows` of the same part in the same state |
 | `answers(statement, request, property, value)` | a saying about the subject `"request " + request` |
 | `exclusive("slot")` | two parts cannot sit in one slot |
 | `refers("link")` | a link must lead to a page some spec defines |

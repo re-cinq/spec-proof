@@ -66,8 +66,54 @@ describe("lint", () => {
     { rule: "rule-phrase", text: inModule("vars REST : Soup .", "rl [door-opens] : { REST } => { REST } .") },
     { rule: "statement-phrase", text: inModule("vars REST : Soup .", 'eq holds("doors:D1", REST) = true .') },
     { rule: "holds-everywhere", text: inModule("vars REST : Soup .", 'eq holds("doors:D1", door(true) REST) = false .') },
+    { rule: "route-trailing-slash", text: inModule('eq loansSaid = answers("loans:L1", "POST /loans/", "status", "201") .') },
+    {
+      rule: "route-spelling",
+      text: inModule(
+        'eq loansSaid = answers("loans:L1", "GET /loans/{id}", "status", "404") ;;',
+        '    answers("loans:L2", "GET /loans/42", "status", "200") .',
+      ),
+    },
+    {
+      rule: "route-spelling",
+      text: inModule(
+        'eq loansSaid = answers("loans:L1", "GET /loans/{id}", "status", "404") ;;',
+        '    answers("loans:L2", "GET /loans/{loan}", "status", "200") .',
+      ),
+    },
   ])("reports $rule", ({ rule, text }) => {
     expect(rulesIn(text)).toContain(rule);
+  });
+
+  it("finds nothing to fix in GET /loans/{id} beside GET /loans and POST /loans/{id}/return", () => {
+    expect(
+      rulesIn(
+        inModule(
+          'eq loansSaid = answers("loans:L1", "GET /loans/{id}", "status", "200") ;;',
+          '    answers("loans:L2", "GET /loans", "status", "200") ;;',
+          '    answers("loans:L3", "POST /loans/{id}/return", "status", "204") .',
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("names where GET /loans/{id} was written when it reports GET /loans/42", () => {
+    const source = parseMaude(
+      "model.maude",
+      inModule(
+        'eq loansSaid = answers("loans:L1", "GET /loans/{id}", "status", "404") ;;',
+        '    answers("loans:L2", "GET /loans/42", "status", "200") .',
+      ),
+    );
+
+    expect(lintSources([source]).filter(({ rule }) => rule === "route-spelling")).toEqual([
+      {
+        file: "model.maude",
+        line: 3,
+        rule: "route-spelling",
+        message: "GET /loans/42 is also written GET /loans/{id} at model.maude:3; write a request one way, or the check never compares the two",
+      },
+    ]);
   });
 
   it("reports the warning Maude gives for an operator used with a sort it was not declared for", () => {
