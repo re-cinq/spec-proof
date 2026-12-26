@@ -1,7 +1,7 @@
 import type { Judgement, Pass, Report } from "./check-spec.js";
 
-const PASSES: Pass[] = ["scenarios", "agreement", "holes", "amendments", "promises"];
-const LOUD = new Set(["fails", "conflict", "amends", "breaks", "hole", "unneeded"]);
+const PASSES: Pass[] = ["scenarios", "rules", "agreement", "holes", "amendments", "promises"];
+const LOUD = new Set(["fails", "conflict", "amends", "breaks", "hole", "unneeded", "dead"]);
 
 function judgementLines({ verdict, subject, by, detail, start, path, reaches, story }: Judgement): string[] {
   const word = (LOUD.has(verdict) ? verdict.toUpperCase() : verdict).padEnd(9);

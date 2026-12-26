@@ -14,12 +14,10 @@ mod STORY is
   vars MODEL : Module .
   vars MODULE LABEL WORD : Qid .
   vars WORDS : QidList .
-  vars STATE NEXT LAST LEFT RIGHT : Term .
+  vars STATE NEXT LAST : Term .
   vars TYPE TYPE' : Type .
   vars RULE RULE' : Rule .
   vars TRACE : Trace .
-  vars ATTRIBUTES : AttrSet .
-  vars CONDITION : Condition .
   vars NAME PHRASE : String .
   vars STEP : Nat .
 
@@ -42,10 +40,6 @@ mod STORY is
   eq untell(none, AFTER, MODEL) = noLine .
   eq untell(FACT SOUP, AFTER, MODEL) =
     worded(unsay(FACT, AFTER), "the fact", upTerm(FACT), MODEL) untell(SOUP, AFTER, MODEL) .
-
-  op labelOf : Rule -> Qid .
-  eq labelOf(rl LEFT => RIGHT [label(LABEL) ATTRIBUTES] .) = LABEL .
-  eq labelOf(crl LEFT => RIGHT if CONDITION [label(LABEL) ATTRIBUTES] .) = LABEL .
 
   op heading : Nat String Qid -> String .
   eq heading(STEP, "?", LABEL) = string(STEP, 10) + ". [no phrase for the rule " + string(LABEL) + "]" .

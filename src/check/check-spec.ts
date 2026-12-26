@@ -4,13 +4,15 @@ import { loadedSources } from "../maude/loaded-sources.js";
 import { runMaude } from "../maude/run-maude.js";
 import { tellStory } from "../story/tell-story.js";
 
-export type Pass = "scenarios" | "agreement" | "holes" | "amendments" | "promises";
-export type Verdict = "ok" | "fails" | "conflict" | "amends" | "breaks" | "hole" | "needed" | "unneeded";
+export type Pass = "scenarios" | "rules" | "agreement" | "holes" | "amendments" | "promises";
+export type Verdict = "ok" | "fails" | "conflict" | "amends" | "breaks" | "hole" | "needed" | "unneeded" | "dead";
 
 export interface Judgement {
   pass: Pass;
   verdict: Verdict;
   subject: string;
+  /** the statements the judgement is about, by name: what a link turns into lines of a spec */
+  statements: string[];
   detail?: string;
   by?: string;
   start?: string;
@@ -134,8 +136,18 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
 
   const scenarioAnswers = ask(scenarios.map((name) => `red scenario("${name}") .`));
   const scenarioJudgements = scenarios.map(
-    (subject, index): Judgement => ({ pass: "scenarios", verdict: isTrue(scenarioAnswers[index]) ? "ok" : "fails", subject }),
+    (subject, index): Judgement => ({ pass: "scenarios", verdict: isTrue(scenarioAnswers[index]) ? "ok" : "fails", subject, statements: [] }),
   );
+
+  const deadAnswers = ask(starts.flatMap((start) => [`red labelsOf(getRls(upModule('${module}, true))) .`, `red deadRules('${module}, start("${start}")) .`]));
+  const labelsIn = (answer: string | undefined): string[] => [...(answer?.split("result ")[1] ?? "").matchAll(/'([a-z][a-z0-9-]*)/g)].map(([, label = ""]) => label);
+  const ruleJudgements = labelsIn(deadAnswers[0]).map((subject): Judgement => {
+    const fires = starts.some((_, index) => !labelsIn(deadAnswers[index * 2 + 1]).includes(subject));
+
+    return fires
+      ? { pass: "rules", verdict: "ok", subject, statements: [] }
+      : { pass: "rules", verdict: "dead", subject, statements: [], detail: "fires in no state the model reaches" };
+  });
 
   const conflicts = new Map(
     ask(starts.map((start) => `red conflictsReached('${module}, start("${start}")) .`))
@@ -145,7 +157,9 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
   const agreementJudgements = [...conflicts].map(([subject, { statements: sides }]): Judgement => {
     const amender = sides.flatMap((side) => amendedBy.get(side) ?? [])[0];
 
-    return amender ? { pass: "agreement", verdict: "amends", subject, by: amender } : { pass: "agreement", verdict: "conflict", subject };
+    return amender
+      ? { pass: "agreement", verdict: "amends", subject, statements: sides, by: amender }
+      : { pass: "agreement", verdict: "conflict", subject, statements: sides };
   });
 
   const swept = starts.map((start) => ({ start, ...sweep(start, statements) }));
@@ -154,13 +168,13 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
     const hit = hits.find(({ statement }) => statement === subject);
 
     if (!hit) {
-      return { pass: "holes", verdict: "ok", subject };
+      return { pass: "holes", verdict: "ok", subject, statements: [subject] };
     }
     const by = amendedBy.get(subject);
     const verdict: Verdict = own(subject) ? "hole" : by ? "amends" : "breaks";
     const story = tellStory({ checkFile, module, start: hit.start, statement: subject });
 
-    return { pass: "holes", verdict, subject, ...(by ? { by } : {}), start: hit.start, path: hit.path, reaches: hit.reaches, story };
+    return { pass: "holes", verdict, subject, statements: by ? [subject, by] : [subject], ...(by ? { by } : {}), start: hit.start, path: hit.path, reaches: hit.reaches, story };
   });
 
   const broken = new Set(hits.map(({ start, statement }) => `${start} ${statement}`));
@@ -170,7 +184,7 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
       const said = [...conflicts.values()].some(({ statements: sides }) => sides.includes(subject));
 
       if (said) {
-        return { pass: "amendments", verdict: "needed", subject, by, detail: "as written it disagrees with what the spec says" };
+        return { pass: "amendments", verdict: "needed", subject, statements: [subject, by], by, detail: "as written it disagrees with what the spec says" };
       }
       const [hit] = starts.flatMap(
         (start) =>
@@ -182,8 +196,8 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
       );
 
       return hit
-        ? { pass: "amendments", verdict: "needed", subject, by, detail: `as written it breaks ${hit.statement}`, start: hit.start, path: hit.path, reaches: hit.reaches }
-        : { pass: "amendments", verdict: "unneeded", subject, by, detail: "nothing changes when it is left as written" };
+        ? { pass: "amendments", verdict: "needed", subject, statements: [subject, by], by, detail: `as written it breaks ${hit.statement}`, start: hit.start, path: hit.path, reaches: hit.reaches }
+        : { pass: "amendments", verdict: "unneeded", subject, statements: [subject, by], by, detail: "nothing changes when it is left as written" };
     });
 
   const promised = starts.flatMap((start) => promises.map((subject) => ({ start, subject })));
@@ -192,14 +206,14 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
     const answer = promiseAnswers[index] ?? "";
 
     if (isTrue(answer)) {
-      return { pass: "promises", verdict: "ok", subject, start };
+      return { pass: "promises", verdict: "ok", subject, statements: [subject], start };
     }
     return /counterexample/.test(answer)
-      ? { pass: "promises", verdict: "hole", subject, start, ...stuckTrace(answer) }
-      : { pass: "promises", verdict: "fails", subject, start, detail: answer.split("\n").at(-1) ?? "" };
+      ? { pass: "promises", verdict: "hole", subject, statements: [subject], start, ...stuckTrace(answer) }
+      : { pass: "promises", verdict: "fails", subject, statements: [subject], start, detail: answer.split("\n").at(-1) ?? "" };
   });
 
-  const judgements = [...scenarioJudgements, ...agreementJudgements, ...holeJudgements, ...amendmentJudgements, ...promiseJudgements];
+  const judgements = [...scenarioJudgements, ...ruleJudgements, ...agreementJudgements, ...holeJudgements, ...amendmentJudgements, ...promiseJudgements];
 
   return {
     checked,

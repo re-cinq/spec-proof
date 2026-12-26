@@ -11,6 +11,12 @@ describe("checkSpec on the library example", () => {
     expect(report.judgements.map(({ pass, verdict, subject }) => `${pass} ${verdict} ${subject}`)).toEqual([
       "scenarios ok a borrowed book is with its borrower",
       "scenarios ok a returned book with a reservation is held",
+      "rules ok holder-collects",
+      "rules ok member-asks-for-held-book",
+      "rules ok member-borrows",
+      "rules ok member-cancels",
+      "rules ok member-reserves",
+      "rules ok member-returns",
       "agreement amends taken twice for slot book.action of screen borrow: lending:L5 against reservations:R7",
       "agreement conflict two values for status of request POST /loans: lending:L6 against reservations:R8",
       "holes breaks lending:L3",
@@ -64,17 +70,19 @@ describe("checkSpec on the library example", () => {
 describe("checkSpec on the door fixture", () => {
   const door = checkSpec({ checkFile: "src/check/fixtures/door.maude", module: "DOOR-CHECK" });
 
-  it("fails the example, calls the amendment of hall:H1 unneeded, and keeps door:D1 and the promise door:D2", () => {
+  it("fails the example, calls door-locks dead and the amendment of hall:H1 unneeded, and keeps door:D1 and the promise door:D2", () => {
     expect(door.judgements.map(({ pass, verdict, subject }) => `${pass} ${verdict} ${subject}`)).toEqual([
       "scenarios fails an open door is shut",
+      "rules dead door-locks",
+      "rules ok door-opens",
       "holes ok door:D1",
       "amendments unneeded hall:H1",
       "promises ok door:D2",
     ]);
   });
 
-  it("counts 2 to settle", () => {
-    expect(door.toSettle).toBe(2);
+  it("counts 3 to settle", () => {
+    expect(door.toSettle).toBe(3);
   });
 
   it("refuses DOOR-NOWHERE, a check module with no start", () => {

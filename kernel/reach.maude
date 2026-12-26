@@ -12,6 +12,13 @@ mod REACH is
   vars BINDINGS : Substitution .
   vars FOUND : Conflicts .
   vars NEXT : Nat .
+  vars LABEL : Qid .
+  vars LABELS : QidSet .
+  vars LEFT RIGHT : Term .
+  vars RULES : RuleSet .
+  vars ATTRIBUTES : AttrSet .
+  vars CONDITION : Condition .
+  vars RULE : Rule .
 
   op soupOf : Term -> Soup .
   op soupIn : State -> Soup .
@@ -27,4 +34,29 @@ mod REACH is
     gathered(MODEL, STATE, s NEXT, FOUND || conflictsIn(said(soupOf(LAST))))
     if { LAST, TYPE, BINDINGS } := metaSearch(MODEL, STATE, '`{_`}['SOUP:Soup], nil, '*, unbounded, NEXT) .
   eq gathered(MODEL, STATE, NEXT, FOUND) = FOUND [owise] .
+
+  op labelOf : Rule -> Qid .
+  eq labelOf(rl LEFT => RIGHT [label(LABEL) ATTRIBUTES] .) = LABEL .
+  eq labelOf(crl LEFT => RIGHT if CONDITION [label(LABEL) ATTRIBUTES] .) = LABEL .
+
+  op labelsOf : RuleSet -> QidSet .
+  eq labelsOf(none) = none .
+  eq labelsOf(RULE RULES) = labelOf(RULE) ; labelsOf(RULES) .
+
+  *** the rules of the model that fire in no state reached from the soup
+  op deadRules : Qid Soup -> QidSet .
+  eq deadRules(MODULE, SOUP) =
+    unfired(upModule(MODULE, false), upTerm({ SOUP }), 0, labelsOf(getRls(upModule(MODULE, true)))) .
+
+  op unfired : Module Term Nat QidSet -> QidSet .
+  eq unfired(MODEL, STATE, NEXT, none) = none .
+  ceq unfired(MODEL, STATE, NEXT, LABELS) = unfired(MODEL, STATE, s NEXT, stillDead(MODEL, LAST, LABELS))
+    if { LAST, TYPE, BINDINGS } := metaSearch(MODEL, STATE, '`{_`}['SOUP:Soup], nil, '*, unbounded, NEXT) .
+  eq unfired(MODEL, STATE, NEXT, LABELS) = LABELS [owise] .
+
+  op stillDead : Module Term QidSet -> QidSet .
+  eq stillDead(MODEL, LAST, none) = none .
+  eq stillDead(MODEL, LAST, LABEL ; LABELS) =
+    (if metaApply(MODEL, LAST, LABEL, none, 0) :: ResultTriple then none else LABEL fi) ;
+    stillDead(MODEL, LAST, LABELS) .
 endm
