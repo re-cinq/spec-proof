@@ -4,7 +4,7 @@
     "kind": "flow against an older spec",
     "replace": "- An operator can requeue a dead job once, and it waits again with no tries used.",
     "with": ["- An operator can requeue a dead job once, and a worker takes it again at once."],
-    "expect": ["A job is never taken more than 2 times.", "An operator can requeue a dead job once, and a worker takes it again at once."]
+    "expect": ["A job never has more than 2 tries used.", "An operator can requeue a dead job once, and a worker takes it again at once."]
   },
   {
     "name": "retire-early",

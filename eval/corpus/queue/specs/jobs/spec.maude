@@ -50,7 +50,7 @@ mod JOBS is
   eq holds("jobs:J6", job(JOB, STATE, TRIES) job(JOB, OTHER, MORE) SOUP) = false .
   eq holds("jobs:J6", SOUP) = true [owise] .
 
-  *** @stmt J7 @1839eed9 a job is never taken more than 2 times
+  *** @stmt J7 @8fb7d27d a job never has more than 2 tries used
   ceq holds("jobs:J7", job(JOB, STATE, TRIES) SOUP) = false if TRIES > triesAllowed .
   eq holds("jobs:J7", SOUP) = true [owise] .
 
@@ -89,5 +89,5 @@ mod JOBS is
   eq act('job-fails-and-waits) = "The job fails and waits again." .
   eq act('job-fails-for-good) = "The job fails with no tries left." .
   eq claim("jobs:J6") = "a job is in exactly one state at a time." .
-  eq claim("jobs:J7") = "a job is never taken more than 2 times." .
+  eq claim("jobs:J7") = "a job never has more than 2 tries used." .
 endm

@@ -20,7 +20,7 @@ export function runMaude(file: string, commands: string[]): MaudeAnswers {
     input: [...commands, "quit"].join("\n"),
     encoding: "utf8",
     maxBuffer: 1 << 28,
-    timeout: Number(process.env.SPEC_PROOF_MAUDE_TIMEOUT_MS ?? 0) || undefined,
+    timeout: Number(process.env.SPEC_PROOF_MAUDE_TIMEOUT_MS ?? 120_000) || undefined,
   });
 
   enforce(run.signal !== "SIGTERM", `Maude did not finish ${basename(path)} in time: the model's world may grow without bound`);

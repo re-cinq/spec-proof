@@ -24,13 +24,15 @@ Two files beside the spec, and nothing else:
 
 Never change `spec.md`, the kernel, or another spec's model. If the spec looks wrong, that is a finding, and the check will show it.
 
+An older spec's statements belong to its model. Never write an equation for an older statement's name in your module (`holds("jobs:J7", ...)`, a saying under `"jobs:J8"`): that changes what the older spec says without anyone having decided it. When you read an older statement's words differently from how its model states them, keep the model as it is and say so in your closing list, with both readings.
+
 ## How to work
 
 1. **Read the spec and list its statements.** Every list item is a statement. Give each a short id with a letter and a number, in order (`R1`, `R2`).
 2. **Read the older models.** Note the facts, rules and effect operators they already define. Reuse them. Defining a second fact for something an older spec already has makes the two specs talk past each other, and no contradiction between them can then be found.
 3. **Decide what each statement is.** See the table below. Write it, with its tag directly above.
 4. **Write the check file.**
-5. **Run the tools and fix the model until they pass**, in this order: `lint`, then `links --fix`, then `check`.
+5. **Run the tools and fix the model until they pass**, in this order: `lint`, then `links --fix`, then `check`. After any edit to the model, however small, run all three again: the last thing you do before you finish is see all three pass on the files as they are.
 6. **Read every finding of the check** and decide what it is, as described under "Reading the check".
 
 ## What a statement becomes
@@ -126,7 +128,7 @@ endm
 - `start("<name>")` is a soup the search starts from. Choose the smallest world in which every rule can fire: two of each kind of thing is usually enough, since one cannot show a conflict between two. Add a second start only when one world cannot reach everything.
 - `said(SOUP)` joins the sayings of every loaded spec, the older ones included.
 - Examples do not go here: each is a `scenario` in `spec.maude`, under the tag of the statement that gives it.
-- Keep the world finite. A counter must stop (`upTo`), and a fact that is added twice must collapse (`eq refused(MEMBER) refused(MEMBER) = refused(MEMBER) .`). A check that does not end within a minute means the world grows without bound.
+- Keep the world finite. A counter must stop (`upTo`), and a fact that is added twice must collapse (`eq refused(MEMBER) refused(MEMBER) = refused(MEMBER) .`). A rule that adds a fact fires only while the fact is not there: `crl [switch-turned-on] : { SOUP } => { switchOn SOUP } if not has(switchOn, SOUP) .` Without the condition the rule fires again in the state it made, forever. A check that does not end within two minutes is stopped and means the world grows without bound: find the rule that can fire again on its own result.
 
 ## Words
 
@@ -177,4 +179,4 @@ You are done when all of these hold:
 - `check` ends, no rule is `dead`, nothing `FAILS`, nothing is `UNNEEDED`.
 - Every remaining `CONFLICT`, `BREAKS` and `HOLE` is one you read and judged real.
 
-End by listing the remaining findings, one line each: the statement, and in plain words why it is real.
+End by listing the remaining findings, one line each: the statement, and in plain words why it is real. Then list every older statement whose words you read differently from its model, if any.

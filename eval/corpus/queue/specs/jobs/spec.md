@@ -1,6 +1,6 @@
 # Jobs
 
-A queue of jobs that clients submit and workers run. A job may be taken twice at most.
+A queue of jobs that clients submit and workers run. A job has 2 tries.
 
 ## J: Running jobs
 
@@ -10,6 +10,6 @@ A queue of jobs that clients submit and workers run. A job may be taken twice at
 - A running job that fails with tries left waits again.
 - A running job that fails with no tries left is failed.
 - A job is in exactly one state at a time.
-- A job is never taken more than 2 times.
+- A job never has more than 2 tries used.
 - Submitting a job answers 202, and reading a job answers 200.
 - The job page shows a Refresh button in the toolbar and a badge in the header: Waiting, Running, Done or Failed.
