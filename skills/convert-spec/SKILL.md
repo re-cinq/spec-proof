@@ -1,0 +1,142 @@
+---
+name: convert-spec
+description: Convert a spec written in prose into a Maude model on the spec-proof kernel, linked statement by statement to the spec, and check it against the models of the specs it builds on. Use when asked to model, convert or formally check a spec.
+---
+
+# Convert a spec into a model
+
+You turn one spec, written as prose, into a small Maude model. A machine then walks every state the model can reach and reports where the spec contradicts an older spec or itself. The value of your work is that the model says what the spec says: no more, no less. A model that is tidy but says something else produces findings nobody can trust.
+
+## What you are given
+
+- `kernel/`: the shared modules. Read `kernel/soup.maude`, `kernel/agreement.maude`, `kernel/screen.maude`, `kernel/service.maude`, `kernel/phrases.maude` and `kernel/promise.maude` before writing. They are short.
+- `examples/library/`: a worked example, two specs with their models and one check file. Read it whole. Copy its shape.
+- `specs/<name>/spec.md`: the spec to convert.
+- `specs/<other>/spec.md` and `spec.maude`: the specs yours builds on, already modelled. Read them, never edit them.
+- The command `spec-proof`, with `lint`, `links`, `check` and `story`.
+
+## What you write
+
+Two files beside the spec, and nothing else:
+
+- `specs/<name>/spec.maude`: one module named after the spec in capitals (`RESERVATIONS`), no `load` lines.
+- `specs/<name>/check.maude`: loads `../../kernel/all.maude`, each spec yours builds on, then `spec.maude`, and holds one module named `<NAME>-CHECK`.
+
+Never change `spec.md`, the kernel, or another spec's model. If the spec looks wrong, that is a finding, and the check will show it.
+
+## How to work
+
+1. **Read the spec and list its statements.** Every list item is a statement. Give each a short id with a letter and a number, in order (`R1`, `R2`).
+2. **Read the older models.** Note the facts, rules and effect operators they already define. Reuse them. Defining a second fact for something an older spec already has makes the two specs talk past each other, and no contradiction between them can then be found.
+3. **Decide what each statement is.** See the table below. Write it, with its tag directly above.
+4. **Write the check file.**
+5. **Run the tools and fix the model until they pass**, in this order: `lint`, then `links --fix`, then `check`.
+6. **Read every finding of the check** and decide what it is, as described under "Reading the check".
+
+## What a statement becomes
+
+| The statement says | It becomes | Shape |
+|---|---|---|
+| something can happen | a rule with a label | `rl [member-borrows] : { ... } => { ... } .` |
+| what an action does, where a later spec may change it | an effect operator the rule calls, with an `[owise]` equation | `eq lend(MEMBER, book(onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .` |
+| something is always true, or never happens | an invariant | `eq holds("lending:L4", SOUP) = ... .` |
+| something happens in the end | a promise | `eq promise("reservations:R9") = [] (there(...) -> <> ~ there(...)) .` |
+| what a screen shows in some state | a saying | `shows("lending:L5", "<part>", "<property>", "<value>")` |
+| what a service answers in some state | a saying | `answers("lending:L6", "<request>", "<property>", "<value>")` |
+| an example ("when X, then Y") | a scenario in the check file | `eq scenario("...") = ... == ... .` |
+| something the model cannot walk (an email is sent, a log line) | left out, with the reason | `*** @skip @L16 sending email is outside what the model walks` |
+
+Skip only what truly cannot be a fact, a rule or a saying. A skipped statement is never checked.
+
+**A statement that forbids something needs a way to see it happen.** "A member who asks for a free book gets it" can only be broken if being turned away leaves a fact behind. The library example adds `refused(MEMBER)` for this, marked as bookkeeping in a comment. Without such a fact the invariant can never fail and checks nothing.
+
+**When your spec changes what an older spec says**, do not edit the older model. Override its effect operator with a conditional equation, guarded by `not withdrawn("<older>:<id>", SOUP)`, and declare which of your statements does it: `eq amendedBy("lending:L4") = "reservations:R3" .` Also write an invariant for your own statement, so the check can show the amendment is needed. If your spec does not mean to change the older one, declare nothing: the check must be allowed to report the break.
+
+## Tags: the link to the spec
+
+```
+*** @spec reservations spec.md
+  *** @stmt R6 @L12 a held book is held for a member who still has a reservation
+  eq holds("reservations:R6", book(heldFor(MEMBER)) SOUP) = has(reserved(MEMBER), SOUP) .
+```
+
+- `*** @spec <name> spec.md` goes on the second line of `spec.maude`, above the module.
+- `*** @stmt <id> @L<line> <the statement in a few words>` goes directly above what states it, with no blank line between. `<line>` is the statement's line number in `spec.md`.
+- Two statements stated by one block get two tag lines, one under the other.
+- Run `spec-proof links --fix specs/<name>/spec.maude`. It replaces each `@L<line>` with a hash of the statement's words. Do not write hashes yourself.
+- Every statement name you use, such as `"reservations:R6"`, needs its tag.
+
+## The check file
+
+```
+*** What the check of the reservations spec runs: the kernel, the specs it leans on, where a search starts.
+load ../../kernel/all.maude
+load ../lending/spec.maude
+load spec.maude
+
+mod RESERVATIONS-CHECK is
+  including RESERVATIONS .
+  including STORY .
+
+  vars SOUP : Soup .
+
+  eq checked = "reservations" .
+  eq start("library") = member(anna) member(ben) book(onShelf) .
+  eq said(SOUP) = lendingSaid(SOUP) ;; reservationsSaid(SOUP) .
+  eq scenario("a borrowed book is with its borrower") = ... == ... .
+endm
+```
+
+- `checked` is your spec's name.
+- `start("<name>")` is a soup the search starts from. Choose the smallest world in which every rule can fire: two of each kind of thing is usually enough, since one cannot show a conflict between two. Add a second start only when one world cannot reach everything.
+- `said(SOUP)` joins the sayings of every loaded spec, the older ones included.
+- Keep the world finite. A counter must stop (`upTo`), and a fact that is added twice must collapse (`eq refused(MEMBER) refused(MEMBER) = refused(MEMBER) .`). A check that does not end within a minute means the world grows without bound.
+
+## Words
+
+Every fact, rule and statement gets a phrase, at the bottom of the module, so a finding can be told as a story:
+
+- `eq say(book(onShelf)) = "The book is on the shelf." .` Use `""` for a fact not worth saying.
+- `eq act('member-borrows) = "A member borrows the book." .`
+- `eq claim("lending:L4") = "the book is on the shelf or with a member, nowhere else." .` Lower case, ends with a full stop: it follows "Broken: lending:L4, ".
+
+## What the linter insists on
+
+- Variables are whole words in capitals, three letters or more: `MEMBER`, `SOUP`, `OTHER`. Never `M` or `S`.
+- Rule labels in `lower-case-with-hyphens`, operators in `camelCase`, modules in `CAPITALS`.
+- Two spaces before a statement, four or more before its continuation, lines up to 120 characters.
+- Comments start with `*** `. The file's first line is a comment saying what it holds.
+- Every `holds("<id>", ...)` has an equation that answers for any soup, usually `eq holds("<id>", SOUP) = true [owise] .`
+- No variable declared and unused, nothing written twice.
+
+Run `spec-proof lint --load specs/<name>/check.maude kernel/*.maude specs/*/spec.maude specs/<name>/check.maude`. Give it all the files in one run: some rules look across files.
+
+## Reading the check
+
+Run `spec-proof check specs/<name>/check.maude <NAME>-CHECK`.
+
+| Verdict | What it means | What you do |
+|---|---|---|
+| `ok`, `AMENDS`, `needed` | settled | nothing |
+| `dead` | a rule fires in no reachable state | the model is wrong or the start is too small: fix it until every rule fires |
+| `FAILS` | an example of the spec disagrees with your model | reread the statement; one of the two is modelled wrong |
+| `UNNEEDED` | you declared an amendment that changes nothing | remove the declaration, or add the invariant that shows why it is needed |
+| `CONFLICT`, `BREAKS`, `HOLE` | the specs disagree, or the spec breaks its own rule | read the story under it, then decide (below) |
+
+For each `CONFLICT`, `BREAKS` and `HOLE`, read the story and compare each step with the spec's words:
+
+- **A step the spec does not allow, or a missing step the spec requires:** your model is wrong. Fix the model.
+- **Every step is what the specs say:** the finding is real. Leave it. Do not add a guard, a declaration or a skip to make it disappear. Finding these is the purpose of the work.
+
+Never silence a finding by weakening an invariant, declaring an amendment the spec does not make, or skipping the statement.
+
+## Done
+
+You are done when all of these hold:
+
+- `lint` reports nothing to fix.
+- `links` reports every statement linked, with skips only for what cannot be modelled.
+- `check` ends, no rule is `dead`, nothing `FAILS`, nothing is `UNNEEDED`.
+- Every remaining `CONFLICT`, `BREAKS` and `HOLE` is one you read and judged real.
+
+End by listing the remaining findings, one line each: the statement, and in plain words why it is real.
