@@ -30,6 +30,8 @@ export interface LinkProblem {
 
 export interface LinkReport {
   links: Link[];
+  /** the hashes of the statements the model leaves out on purpose */
+  skipped: string[];
   problems: LinkProblem[];
 }
 
@@ -84,12 +86,12 @@ export function linkSpec(modelFile: string): LinkReport {
   })[0];
 
   if (!specTag) {
-    return { links: [], problems: [problem(modelFile, 1, "spec-tag", "name the spec this model states: *** @spec <name> <path to the spec>")] };
+    return { links: [], skipped: [], problems: [problem(modelFile, 1, "spec-tag", "name the spec this model states: *** @spec <name> <path to the spec>")] };
   }
   const specFile = relative(process.cwd(), resolve(dirname(modelFile), specTag.path));
 
   if (!existsSync(specFile)) {
-    return { links: [], problems: [problem(modelFile, 1, "spec-missing", `the spec ${specFile} does not exist`)] };
+    return { links: [], skipped: [], problems: [problem(modelFile, 1, "spec-missing", `the spec ${specFile} does not exist`)] };
   }
   const specLines = readFileSync(specFile, "utf8").split("\n");
   const linesByHash = new Map<string, number[]>();
@@ -156,7 +158,7 @@ export function linkSpec(modelFile: string): LinkReport {
     }
   });
 
-  return { links, problems };
+  return { links, skipped: [...skipped], problems };
 }
 
 /** The model with every @L<line> anchor replaced by the hash of that line of its spec. */

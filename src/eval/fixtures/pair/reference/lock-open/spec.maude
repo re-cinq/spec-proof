@@ -1,0 +1,22 @@
+*** What someone can do with the door of the hall. The newer fixture spec.
+*** @spec door spec.md
+mod DOOR is
+  including HALL .
+
+  vars SOUP : Soup .
+  *** @skip @db0aa8b9 a sound is outside what the model walks
+
+  *** @stmt D1 @e84ec095 someone shuts an open door
+  rl [door-shuts] : { door(true) SOUP } => { door(false) SOUP } .
+
+  *** @stmt D2 @45a80304 someone locks a door, open or shut
+  crl [door-locks] : { SOUP } => { locked SOUP } if not has(locked, SOUP) .
+
+  *** @stmt D3 @4bc8e1c2 someone unlocks a locked door
+  rl [door-unlocks] : { locked SOUP } => { SOUP } .
+
+  eq act('door-shuts) = "Someone shuts the door." .
+  eq act('door-locks) = "Someone locks the door." .
+  eq act('door-unlocks) = "Someone unlocks the door." .
+  eq unsay(locked, SOUP) = "The door is no longer locked." .
+endm

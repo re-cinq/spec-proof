@@ -1,0 +1,23 @@
+*** A hall with one door. The older of the two fixture specs.
+*** @spec hall spec.md
+mod HALL is
+  including PHRASES .
+
+  op door : Bool -> Fact [ctor] .
+  op locked : -> Fact [ctor] .
+
+  vars SOUP : Soup .
+
+  *** @stmt H1 @42a25747 someone opens a shut door that is not locked
+  crl [door-opens] : { door(false) SOUP } => { door(true) SOUP } if not has(locked, SOUP) .
+
+  *** @stmt H2 @d55f648e an open door is never locked
+  eq holds("hall:H2", door(true) locked SOUP) = false .
+  eq holds("hall:H2", SOUP) = true [owise] .
+
+  eq say(door(true)) = "The door is open." .
+  eq say(door(false)) = "The door is shut." .
+  eq say(locked) = "The door is locked." .
+  eq act('door-opens) = "Someone opens the door." .
+  eq claim("hall:H2") = "an open door is never locked." .
+endm

@@ -55,7 +55,7 @@ function links(parameters: string[]): number {
     files.forEach((file) => writeFileSync(file, stampedModel(file)));
   }
   const reports = files.map(linkSpec);
-  const report = { links: reports.flatMap((each) => each.links), problems: reports.flatMap((each) => each.problems) };
+  const report = { links: reports.flatMap((each) => each.links), skipped: reports.flatMap((each) => each.skipped), problems: reports.flatMap((each) => each.problems) };
 
   if (parameters.includes("--json")) {
     console.log(JSON.stringify(report, null, 2));

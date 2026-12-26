@@ -1,0 +1,13 @@
+*** What the check of the door spec runs: the kernel, the hall it leans on, where a search starts.
+load ../../kernel/all.maude
+load ../hall/spec.maude
+load spec.maude
+
+mod DOOR-CHECK is
+  including DOOR .
+  including STORY .
+
+  eq checked = "door" .
+  eq start("hall") = door(false) .
+  eq scenario("a shut door that is locked stays shut") = has(door(false), door(false) locked) .
+endm

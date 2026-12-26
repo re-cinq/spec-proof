@@ -1,0 +1,9 @@
+[
+  {
+    "name": "lock-open",
+    "kind": "flow against an older spec",
+    "replace": "- Someone locks a shut door.",
+    "with": ["- Someone locks a door, open or shut."],
+    "expect": ["An open door is never locked.", "Someone locks a door, open or shut."]
+  }
+]
