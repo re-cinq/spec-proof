@@ -68,6 +68,10 @@ describe("lint", () => {
     { rule: "holds-everywhere", text: inModule("vars REST : Soup .", 'eq holds("doors:D1", door(true) REST) = false .') },
     { rule: "route-trailing-slash", text: inModule('eq loansSaid = answers("loans:L1", "POST /loans/", "status", "201") .') },
     {
+      rule: "route-trailing-slash",
+      text: inModule('eq loansSaid = answersTo("loans:L1", "guest", "POST /loans/", "status", "403") .'),
+    },
+    {
       rule: "route-spelling",
       text: inModule(
         'eq loansSaid = answers("loans:L1", "GET /loans/{id}", "status", "404") ;;',

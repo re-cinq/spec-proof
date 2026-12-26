@@ -101,17 +101,18 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
   enforce(starts.length > 0, `${module} states no start("<name>") to search from`);
 
   const own = (statement: string): boolean => statement.startsWith(`${checked}:`);
-  const searchFor = (start: string, standing: string[], extra: string): string =>
-    `search [1] { ${extra} start("${start}") } =>* { S:Soup } such that (${standing
-      .map((statement) => `holds("${statement}", S:Soup)`)
-      .join(" and ")}) = false .`;
+  const searchFor = (start: string, standing: string[], extra: string): string => {
+    const allHold = ["true", ...standing.map((statement) => `holds("${statement}", S:Soup)`)].join(" and ");
+
+    return `search [1] { ${extra} start("${start}") } =>* { S:Soup } such that (${allHold}) = false .`;
+  };
 
   function sweep(start: string, wanted: string[], extra = ""): { hits: Hit[]; states: number } {
     const hits: Hit[] = [];
     let standing = wanted;
     let states = 0;
 
-    while (standing.length > 0) {
+    do {
       const search = searchFor(start, standing, extra);
       const [found = ""] = ask([search]);
       const state = /Solution 1 \(state (\d+)\)/.exec(found)?.[1];
@@ -129,7 +130,7 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
       enforce(brokenHere.length > 0, `Maude found a broken state for ${start} but no statement fails in it:\n${found}`);
       hits.push(...brokenHere.map((statement) => ({ start, statement, path, reaches })));
       standing = standing.filter((statement) => !brokenHere.includes(statement));
-    }
+    } while (standing.length > 0);
 
     return { hits, states };
   }

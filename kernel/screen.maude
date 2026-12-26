@@ -8,7 +8,13 @@ fmod SCREEN is
   *** a part a statement shows anything of is there, so the saying brings its presence with it
   op shows : String String String String -> Sayings .
   eq shows(STATEMENT, PART, PROPERTY, VALUE) =
-    says(STATEMENT, "screen " + PART, PROPERTY, VALUE) ;; says(STATEMENT, "screen " + PART, "presence", "shown") .
+    says(STATEMENT, "screen " + PART, PROPERTY, VALUE) ;;
+    says(STATEMENT, "screen " + PART, "presence", "shown") [owise] .
+
+  *** a part within another: shows("FR7", "save", "within", "toolbar"); the part it sits in is there as well
+  eq shows(STATEMENT, PART, "within", VALUE) =
+    says(STATEMENT, "screen " + PART, "within", VALUE) ;; says(STATEMENT, "screen " + PART, "presence", "shown") ;;
+    says(STATEMENT, "screen " + VALUE, "presence", "shown") .
 
   *** statement, part: hides("FR6", "resume"); it conflicts with any statement that shows the part in the same state
   op hides : String String -> Saying .

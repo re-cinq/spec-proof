@@ -67,6 +67,7 @@ A model includes what it uses: `SOUP` always, `SCREEN` and `SERVICE` for sayings
 | `exclusive("<property>")` | only one subject may hold a given value of it |
 | `refers("<property>")` | its value names a subject some spec must define |
 | `defined("<subject>")` | that subject exists |
+| `covers("<subject>", "<narrower subject>")` | the first subject takes in the second, so their values must agree |
 | `conflictsIn(sayings)` | the conflicts among them: `two values`, `taken twice`, `leads nowhere` |
 | `holds("agreement", soup)` | no undeclared conflict in what is said in this state |
 
@@ -76,7 +77,9 @@ A model includes what it uses: `SOUP` always, `SCREEN` and `SERVICE` for sayings
 |---|---|
 | `shows(statement, part, property, value)` | a saying about the subject `"screen " + part`, which also says the part is there |
 | `hides(statement, part)` | a saying that the part is not there; it conflicts with any `shows` of the same part in the same state |
-| `answers(statement, request, property, value)` | a saying about the subject `"request " + request` |
+| `shows(statement, part, "within", container)` | the part sits in the container, and the container is there as well |
+| `answers(statement, request, property, value)` | a saying about the subject `"request " + request`, for every caller |
+| `answersTo(statement, caller, request, property, value)` | a saying about the subject `"request " + request + " as " + caller`; it must agree with what `answers` says of the request |
 | `exclusive("slot")` | two parts cannot sit in one slot |
 | `refers("link")` | a link must lead to a page some spec defines |
 | `refers("redirect")` | a redirect must lead to a request some spec defines |
@@ -97,7 +100,7 @@ The command calls these; a model seldom does.
 
 | Declared | Meaning |
 |---|---|
-| `conflictsReached('MODULE, soup)` | every conflict between sayings in any state reached from the soup |
+| `conflictsReached('MODULE, soup)` | every conflict between sayings in any state reached from the soup, and every `action` that `cannot happen` there |
 | `deadRules('MODULE, soup)` | the rules that fire in no state reached from the soup |
 | `story('MODULE, soup, "<statement>")` | the story of the shortest way to break the statement, or one line saying it is kept |
 

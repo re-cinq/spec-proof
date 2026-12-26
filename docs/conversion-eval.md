@@ -33,7 +33,7 @@ A finding is matched to a spec line through the link hash, not through names. Th
 
 The real specs stay out of the repository because it may become public.
 
-Per synthetic spec: 5 mutants, one of each kind.
+Per synthetic spec: 5 mutants, one of each of the first five kinds. The settings pair has one more, for a hidden part.
 
 | Kind | Example of the change |
 |---|---|
@@ -42,6 +42,7 @@ Per synthetic spec: 5 mutants, one of each kind.
 | Screen | a second element in a slot the base already fills |
 | Service | a different status for a request the base already answers |
 | Leads nowhere | a link to a tab no spec defines |
+| Hidden part (settings pair only) | a part hidden in a state where the base shows it |
 
 A sixth variant per spec checks the other direction: an amendment declared for a statement the spec does not change must come back `UNNEEDED`.
 

@@ -8,7 +8,7 @@ interface Route {
   at: Statement;
 }
 
-const ANSWERED = /\banswers\([^,]+,\s*"([^"]*)"\s*,/g;
+const ANSWERED = /\banswers(?:To\([^,]+,|\()[^,]+,\s*"([^"]*)"\s*,/g;
 
 const isPlaceholder = (segment: string): boolean => /^\{[^{}]*\}$/.test(segment);
 

@@ -43,6 +43,9 @@ Never change `spec.md`, the kernel, or another spec's model. If the spec looks w
 | something happens in the end | a promise | `eq promise("reservations:R9") = [] (there(...) -> <> ~ there(...)) .` |
 | what a screen shows in some state | a saying | `shows("lending:L5", "<part>", "<property>", "<value>")` |
 | a screen part that is not there in some state | a saying | `hides("reservations:R7", "<part>")` |
+| a part that sits in another part | a saying | `shows("editor:E2", "<part>", "within", "<container>")` |
+| what a button or a request does | a saying, with the label of the rule | `shows("lending:L5", "<part>", "action", "member-borrows")` |
+| what a service answers one kind of caller | a saying | `answersTo("guests:G2", "<caller>", "<request>", "<property>", "<value>")` |
 | what a service answers in some state | a saying | `answers("lending:L6", "<request>", "<property>", "<value>")` |
 | an example ("when X, then Y") | a scenario named after the statement, in `spec.maude` under its tag | `eq scenario("reservations:R10") = ... == ... .` |
 | something the model cannot walk (an email is sent, a log line) | left out, with the reason | `*** @skip @L16 sending email is outside what the model walks` |
@@ -61,6 +64,10 @@ Declare an amendment only where the spec's words say it changes or replaces some
 **One statement that states two things** (two rules, or a rule and an invariant) gets one tag over all of them, with no blank line in between.
 
 **A part that is hidden.** Every `shows` also says its part is there, so `hides` conflicts with any statement that shows the same part in the same state. Use `hides` when the spec says a part disappears, not a made-up property such as `"hidden"`, which nothing compares.
+
+**An action is said only where the spec offers it.** `"action"` names the rule a button or a request sets off, and the check reports `cannot happen` for every reachable state where it is said and the rule cannot fire. Put it in the same branch as the label or the status of the state that offers it, never in the sayings of every state.
+
+**A caller with an answer of their own.** `answers` speaks for every caller, so it disagrees with an `answersTo` that gives one caller another value. When the spec gives callers different answers, say each with `answersTo`.
 
 **One spelling per request.** Write a request exactly as the older model writes it: no slash at the end, and `GET /jobs/{id}` rather than `GET /jobs/42`. Two spellings are two requests to the check, and the linter reports them.
 

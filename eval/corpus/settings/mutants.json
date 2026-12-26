@@ -36,6 +36,18 @@
     ]
   },
   {
+    "name": "field-hidden",
+    "kind": "hidden part",
+    "replace": "- While notifications are muted, every tab shows the banner Muted until tomorrow in the banner slot.",
+    "with": [
+      "- While notifications are muted, every tab shows the banner Muted until tomorrow in the banner slot, and the language field is hidden."
+    ],
+    "expect": [
+      "While General is selected, the content slot shows the language field.",
+      "While notifications are muted, every tab shows the banner Muted until tomorrow in the banner slot, and the language field is hidden."
+    ]
+  },
+  {
     "name": "list-204",
     "kind": "service",
     "replace": "- Asking for the tab list answers 200 whether or not notifications are muted.",

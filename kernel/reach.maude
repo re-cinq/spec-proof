@@ -19,6 +19,9 @@ mod REACH is
   vars ATTRIBUTES : AttrSet .
   vars CONDITION : Condition .
   vars RULE : Rule .
+  vars STATEMENT SUBJECT VALUE : String .
+  vars SAYING : Saying .
+  vars SAYINGS : Sayings .
 
   op soupOf : Term -> Soup .
   op soupIn : State -> Soup .
@@ -31,9 +34,18 @@ mod REACH is
 
   op gathered : Module Term Nat Conflicts -> Conflicts .
   ceq gathered(MODEL, STATE, NEXT, FOUND) =
-    gathered(MODEL, STATE, s NEXT, FOUND || conflictsIn(said(soupOf(LAST))))
+    gathered(MODEL, STATE, s NEXT, FOUND || conflictsIn(said(soupOf(LAST))) || idle(MODEL, LAST, said(soupOf(LAST))))
     if { LAST, TYPE, BINDINGS } := metaSearch(MODEL, STATE, '`{_`}['SOUP:Soup], nil, '*, unbounded, NEXT) .
   eq gathered(MODEL, STATE, NEXT, FOUND) = FOUND [owise] .
+
+  *** an action a screen part or a request offers in a state must be a rule that can fire in that state
+  op idle : Module Term Sayings -> Conflicts .
+  eq idle(MODEL, STATE, nothingSaid) = noConflicts .
+  eq idle(MODEL, STATE, says(STATEMENT, SUBJECT, "action", VALUE) ;; SAYINGS) =
+    (if metaApply(MODEL, STATE, qid(VALUE), none, 0) :: ResultTriple then noConflicts
+     else conflict("cannot happen", "action " + VALUE, SUBJECT, STATEMENT, STATEMENT) fi) ||
+    idle(MODEL, STATE, SAYINGS) .
+  eq idle(MODEL, STATE, SAYING ;; SAYINGS) = idle(MODEL, STATE, SAYINGS) [owise] .
 
   op labelOf : Rule -> Qid .
   eq labelOf(rl LEFT => RIGHT [label(LABEL) ATTRIBUTES] .) = LABEL .

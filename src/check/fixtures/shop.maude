@@ -1,0 +1,37 @@
+*** A check that must report a part put in a hidden container, an answer for one caller against the answer for all,
+*** and a button whose action cannot happen.
+load ../../../kernel/all.maude
+
+mod SHOP is
+  including SOUP .
+  protecting SCREEN .
+  protecting SERVICE .
+
+  ops open closed : -> Fact [ctor] .
+
+  vars SOUP : Soup .
+
+  rl [shop-closes] : { open SOUP } => { closed SOUP } .
+
+  op shopSaid : Soup -> Sayings .
+  eq shopSaid(SOUP) =
+    hides("shop:S1", "toolbar") ;; shows("shop:S2", "save", "within", "toolbar") ;;
+    answers("shop:S3", "GET /orders", "status", "200") ;;
+    answersTo("shop:S4", "guest", "GET /orders", "status", "403") ;;
+    shows("shop:S5", "close", "action", "shop-closes") .
+
+  eq say(open) = "The shop is open." .
+  eq say(closed) = "The shop is closed." .
+  eq act('shop-closes) = "The shop closes." .
+endm
+
+mod SHOP-CHECK is
+  including SHOP .
+  including STORY .
+
+  vars SOUP : Soup .
+
+  eq checked = "shop" .
+  eq start("open shop") = open .
+  eq said(SOUP) = shopSaid(SOUP) .
+endm

@@ -59,7 +59,7 @@ Two problems for one change. The tag cites words that are gone, and the new word
 Add a line to the spec: `- A guard is told by radio when the gate opens.`
 
 ```
-gate/spec.md:13  unmodelled-statement  no @stmt tag of gate/spec.maude cites this statement (@b16ceaf4); model it, or *** @skip @b16ceaf4 <why>
+gate/spec.md:14  unmodelled-statement  no @stmt tag of gate/spec.maude cites this statement (@b16ceaf4); model it, or *** @skip @b16ceaf4 <why>
 1 to fix
 ```
 

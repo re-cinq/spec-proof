@@ -9,4 +9,5 @@ A gate lets in the visitors who paid.
 - Nobody is inside without having paid.
 - The display shows Go while the gate is open, and Pay otherwise.
 - Paying answers 200 at a shut gate, and 409 otherwise.
+- The pay button shows Pay now at a shut gate, and is hidden otherwise.
 - A visitor who paid is inside in the end.

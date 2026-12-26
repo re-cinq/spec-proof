@@ -101,3 +101,22 @@ describe("checkSpec on the hidden fixture", () => {
     ]);
   });
 });
+
+describe("checkSpec on the shop fixture", () => {
+  const shop = checkSpec({ checkFile: "src/check/fixtures/shop.maude", module: "SHOP-CHECK" });
+
+  it("walks the 2 states of a shop that has no statement to hold", () => {
+    expect(shop.walked).toEqual([{ start: "open shop", states: 2 }]);
+  });
+
+  it("reports a part within a hidden toolbar, 403 for a guest against 200 for all, and a close button in a closed shop", () => {
+
+    expect(shop.judgements.map(({ pass, verdict, subject }) => `${pass} ${verdict} ${subject}`)).toEqual([
+      "rules ok shop-closes",
+      "agreement conflict cannot happen for action shop-closes of screen close: shop:S5",
+      "agreement conflict two values for presence of screen toolbar: shop:S1 against shop:S2",
+      "agreement conflict two values for status of request GET /orders as guest: shop:S3 against shop:S4",
+    ]);
+  });
+});
+

@@ -22,12 +22,12 @@ No single state breaks this. A path breaks it: one where the visitor has paid an
 Swap `protecting PHRASES` for `including PROMISE` at the top of `GATE`, and add:
 
 ```maude
-  *** @stmt G6 @L12 a visitor who paid is inside in the end
-  eq promise("gate:G6") = [] (there(paid(anna)) -> <> there(inside(anna))) .
+  *** @stmt G7 @L13 a visitor who paid is inside in the end
+  eq promise("gate:G7") = [] (there(paid(anna)) -> <> there(inside(anna))) .
 ```
 
 ```maude
-  eq claim("gate:G6") = "a visitor who paid is inside in the end." .
+  eq claim("gate:G7") = "a visitor who paid is inside in the end." .
 ```
 
 Read the formula from the outside in:
@@ -49,7 +49,7 @@ spec-proof check examples/tutorials/my-gate/check.maude GATE-CHECK
 
 ```
 promises
-  ok        gate:G6
+  ok        gate:G7
 nothing to settle
 ```
 
@@ -62,7 +62,7 @@ Add a statement that sounds harmless:
 ```
 
 ```maude
-  *** @stmt G7 @L13 an open gate that nobody walks through shuts again
+  *** @stmt G8 @L14 an open gate that nobody walks through shuts again
   rl [gate-shuts-again] : { gate(openFor(VISITOR)) SOUP } => { gate(shut) SOUP } .
   eq paid(VISITOR) paid(VISITOR) = paid(VISITOR) .
 ```
@@ -83,7 +83,7 @@ rules
 holes
   ok        gate:G3
 promises
-  HOLE      gate:G6 (from two visitors)
+  HOLE      gate:G7 (from two visitors)
       visitor-pays > gate-shuts-again > visitor-pays > visitor-walks-in > visitor-pays > gate-shuts-again
       reaches: outside(anna) inside(ben) paid(anna) paid(ben) gate(openFor(anna))
 1 to settle
@@ -98,7 +98,7 @@ The checker assumes nothing about fairness. If any rule can repeat forever, ther
 - **The spec bounds the loop** ("shuts again once", "at most twice"). Then the model is missing the bound. Add a bookkeeping fact that counts, and the promise holds.
 - **The spec does not bound it.** Then the finding is real as far as the words go. Here it is: a visitor who paid and was too slow has to pay again, and nothing says how often.
 
-A person has to decide which it is. For this tutorial the decision is that the gate waits: remove G7 from the spec and the model.
+A person has to decide which it is. For this tutorial the decision is that the gate waits: remove G8 from the spec and the model.
 
 ```
 check of gate
@@ -109,7 +109,7 @@ rules
 holes
   ok        gate:G3
 promises
-  ok        gate:G6
+  ok        gate:G7
 nothing to settle
 ```
 

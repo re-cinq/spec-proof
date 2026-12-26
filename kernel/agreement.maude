@@ -40,11 +40,22 @@ fmod AGREEMENT is
   op defined : String -> Bool .
   eq defined(SUBJECT) = false [owise] .
 
+  *** a subject that takes in a narrower one: a request, and the same request from one caller
+  op covers : String String -> Bool .
+  eq covers(SUBJECT, SUBJECT') = false [owise] .
+
+  op overlap : String String -> Bool .
+  eq overlap(SUBJECT, SUBJECT') = SUBJECT == SUBJECT' or covers(SUBJECT, SUBJECT') or covers(SUBJECT', SUBJECT) .
+
+  op narrower : String String -> String .
+  eq narrower(SUBJECT, SUBJECT') = if covers(SUBJECT, SUBJECT') then SUBJECT' else SUBJECT fi .
+
   op between : Saying Saying -> Conflicts .
   eq between(says(STATEMENT, SUBJECT, PROPERTY, VALUE), says(OTHER, SUBJECT', PROPERTY', VALUE')) =
     if PROPERTY =/= PROPERTY' then noConflicts
-    else if SUBJECT == SUBJECT' and VALUE =/= VALUE' then conflict("two values", PROPERTY, SUBJECT, STATEMENT, OTHER)
-    else if SUBJECT =/= SUBJECT' and VALUE == VALUE' and exclusive(PROPERTY)
+    else if overlap(SUBJECT, SUBJECT') and VALUE =/= VALUE'
+      then conflict("two values", PROPERTY, narrower(SUBJECT, SUBJECT'), STATEMENT, OTHER)
+    else if not overlap(SUBJECT, SUBJECT') and VALUE == VALUE' and exclusive(PROPERTY)
       then conflict("taken twice", PROPERTY + " " + VALUE, SUBJECT, STATEMENT, OTHER)
     else noConflicts fi fi fi .
 

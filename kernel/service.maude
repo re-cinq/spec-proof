@@ -2,11 +2,20 @@
 fmod SERVICE is
   protecting AGREEMENT .
 
-  vars STATEMENT REQUEST PROPERTY VALUE : String .
+  vars STATEMENT CALLER REQUEST PROPERTY VALUE SUBJECT NARROWED : String .
 
   *** statement, request, property, value: answers("FR2", "POST /loans", "status", "409")
   op answers : String String String String -> Saying .
   eq answers(STATEMENT, REQUEST, PROPERTY, VALUE) = says(STATEMENT, "request " + REQUEST, PROPERTY, VALUE) .
+
+  *** statement, caller, request, property, value: answersTo("FR3", "guest", "POST /loans", "status", "403")
+  op answersTo : String String String String String -> Saying .
+  eq answersTo(STATEMENT, CALLER, REQUEST, PROPERTY, VALUE) =
+    says(STATEMENT, "request " + REQUEST + " as " + CALLER, PROPERTY, VALUE) .
+
+  *** what a request answers takes in what it answers to each caller, so the two must agree
+  ceq covers(SUBJECT, NARROWED) = true
+    if substr(SUBJECT, 0, 8) == "request " /\ substr(NARROWED, 0, length(SUBJECT) + 4) == SUBJECT + " as " .
 
   *** a redirect must lead to a request some spec defines
   eq refers("redirect") = true .

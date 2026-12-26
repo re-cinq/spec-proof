@@ -1,0 +1,18 @@
+*** What the check of the notifications spec runs: the kernel, the tabs it leans on, where a search starts.
+load ../../kernel/all.maude
+load ../tabs/spec.maude
+load spec.maude
+
+mod NOTIFICATIONS-CHECK is
+  including NOTIFICATIONS .
+  including STORY .
+
+  vars SOUP : Soup .
+
+  eq checked = "notifications" .
+  eq start("settings") =
+    tab(general) tab(account) tab(billing) tab(notifications) selected(general) switch(enabled) .
+  eq said(SOUP) = tabsSaid(SOUP) ;; notificationsSaid(SOUP) .
+  eq scenario("muting with the switch on leaves the switch on") =
+    has(switch(enabled), mute(switch(enabled) selected(notifications))) .
+endm

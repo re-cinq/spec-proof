@@ -34,16 +34,19 @@ mod GATE is
   eq holds("gate:G3", inside(VISITOR) SOUP) = has(paid(VISITOR), SOUP) .
   eq holds("gate:G3", SOUP) = true [owise] .
 
-  *** @stmt G6 @a65bd34b a visitor who paid is inside in the end
-  eq promise("gate:G6") = [] (there(paid(anna)) -> <> there(inside(anna))) .
+  *** @stmt G7 @a65bd34b a visitor who paid is inside in the end
+  eq promise("gate:G7") = [] (there(paid(anna)) -> <> there(inside(anna))) .
 
   *** @stmt G4 @a63eb3d8 the display shows Go while the gate is open, and Pay otherwise
   *** @stmt G5 @d3105076 paying answers 200 at a shut gate, and 409 otherwise
+  *** @stmt G6 @c935340b the pay button shows Pay now at a shut gate, and is hidden otherwise
   op gateSaid : Soup -> Sayings .
   eq gateSaid(gate(shut) SOUP) =
-    shows("gate:G4", "display", "label", "Pay") ;; answers("gate:G5", "POST /payments", "status", "200") .
+    shows("gate:G4", "display", "label", "Pay") ;; answers("gate:G5", "POST /payments", "status", "200") ;;
+    shows("gate:G6", "pay-button", "label", "Pay now") .
   eq gateSaid(SOUP) =
-    shows("gate:G4", "display", "label", "Go") ;; answers("gate:G5", "POST /payments", "status", "409") [owise] .
+    shows("gate:G4", "display", "label", "Go") ;; answers("gate:G5", "POST /payments", "status", "409") ;;
+    hides("gate:G6", "pay-button") [owise] .
 
   eq say(outside(VISITOR)) = called(VISITOR) + " is outside." .
   eq say(inside(VISITOR)) = called(VISITOR) + " is inside." .
@@ -53,5 +56,5 @@ mod GATE is
   eq act('visitor-pays) = "A visitor pays." .
   eq act('visitor-walks-in) = "A visitor walks in." .
   eq claim("gate:G3") = "nobody is inside without having paid." .
-  eq claim("gate:G6") = "a visitor who paid is inside in the end." .
+  eq claim("gate:G7") = "a visitor who paid is inside in the end." .
 endm
