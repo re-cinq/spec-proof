@@ -98,7 +98,7 @@ The checker assumes nothing about fairness. If any rule can repeat forever, ther
 - **The spec bounds the loop** ("shuts again once", "at most twice"). Then the model is missing the bound. Add a bookkeeping fact that counts, and the promise holds.
 - **The spec does not bound it.** Then the finding is real as far as the words go. Here it is: a visitor who paid and was too slow has to pay again, and nothing says how often.
 
-Somebody has to decide. For this tutorial the decision is that the gate waits: remove G7 from the spec and the model.
+A person has to decide which it is. For this tutorial the decision is that the gate waits: remove G7 from the spec and the model.
 
 ```
 check of gate

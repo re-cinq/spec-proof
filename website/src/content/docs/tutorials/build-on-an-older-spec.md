@@ -48,10 +48,10 @@ Reservations says: a returned book with a reservation is held for the member who
 
 Four lines, four jobs:
 
-1. The override. When somebody has a reservation, the book is held, not shelved.
-2. The guard `not withdrawn("lending:L4", SOUP)`. It lets the check switch the override off.
-3. The declaration: R3 rewrites L4. L4 says the book is on the shelf or with a member, nowhere else, and "held" is a third place.
-4. R3's own statement, which can break: a book on the shelf while somebody has a reservation.
+1. The first line is the override: when somebody has a reservation, the book is held, not shelved.
+2. The guard `not withdrawn("lending:L4", SOUP)` lets the check switch the override off.
+3. The third line is the declaration that R3 rewrites L4. L4 says the book is on the shelf or with a member, nowhere else, and "held" is a third place.
+4. The last two lines are R3's own statement, which breaks when a book is on the shelf while somebody has a reservation.
 
 ## 4. What the check does with it
 
@@ -71,7 +71,7 @@ In the `amendments` section, the check asks whether the declaration is true. It 
       reaches: without("lending:L4") member(anna) member(ben) book(onShelf) reserved(ben)
 ```
 
-With lending as written, the returned book goes to the shelf while Ben has a reservation. R3 breaks. So the change is `needed`.
+With lending as written, the returned book goes to the shelf while Ben has a reservation, which breaks R3. So the change is `needed`.
 
 ## 5. The other kind: a saying
 

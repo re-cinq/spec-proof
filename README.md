@@ -9,7 +9,7 @@
 
 ### Find where your specs contradict each other, before the code does.
 
-**Every reachable state walked. Every finding told as a story in plain words. No product, language or framework in the kernel.**
+**A machine walks every state your specs allow and tells each contradiction as a short story in plain words.**
 
 [![ci](https://img.shields.io/github/actions/workflow/status/re-cinq/spec-proof/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/re-cinq/spec-proof/actions/workflows/ci.yml)
 [![docs](https://img.shields.io/badge/docs-re--cinq.github.io-4a55cc?style=flat-square)](https://re-cinq.github.io/spec-proof/)
@@ -87,7 +87,7 @@ promises
 4 to settle
 ```
 
-That is the report cut to its findings; the full one also lists scenarios, rules and amendments. The spec lets a member give a reservation up, and never says what happens to the book held for that member. Found before a line of code.
+That is the report cut to its findings; the full one also lists scenarios, rules and amendments. The spec lets a member give a reservation up, and never says what happens to the book held for that member. The check found that before a line of code was written.
 
 ## How it works
 
@@ -137,21 +137,34 @@ and what states them in [`spec.maude`](examples/library/lending/spec.maude):
 
 A state is a soup of facts in braces. A rule says what can happen. `holds` says what must be true in every state. `say`, `act` and `claim` are the words a story is told in.
 
-## Verdicts
+## Reading the report
 
-`check` exits 1 while anything is left to settle.
+Every line of the report starts with one word, the verdict. It answers a single question: is this line fine, or does somebody have to do something?
 
-| Verdict | Meaning | Settled |
+In the library example the older spec, lending, says how a book is borrowed and returned. The newer spec, reservations, adds that a returned book can be held for the member who reserved it.
+
+The first three verdicts mean the line is fine and nobody has to do anything.
+
+| Word | In plain words | In the library |
 |---|---|---|
-| `ok` | an example agrees, a rule fires, a statement holds in every reachable state, a promise is kept | yes |
-| `AMENDS` | an older statement is broken or contradicted, and the spec declares which of its statements rewrites it | yes |
-| `needed` | a declared amendment, left out, breaks one of the spec's own statements | yes |
-| `FAILS` | an example of the spec does not agree with its model | no |
-| `DEAD` | a rule fires in no state the model reaches | no |
-| `CONFLICT` | two statements say different things about one subject, undeclared | no |
-| `BREAKS` | an older statement is broken and the spec does not say so | no |
-| `HOLE` | the spec breaks its own statement, or a promise is never kept | no |
-| `UNNEEDED` | a declared amendment changes nothing | no |
+| `ok` | Checked, and it holds everywhere. | No path leads to a book on the shelf while somebody has a reservation. |
+| `AMENDS` | The new spec contradicts the old one, and it says so. A change made on purpose. | Lending says the book is on the shelf or with a member. Reservations adds a third place, "held", and declares that it rewrites that sentence. |
+| `needed` | The tool tested that claim: with the old sentence left as it was, something does go wrong. The declared change is real. | With lending as written, a returned book goes to the shelf while Ben still has a reservation. |
+
+The other six mean somebody has to act. Each of them counts towards the last line of the report, `4 to settle`, and makes the command exit 1.
+
+| Word | In plain words | In the library |
+|---|---|---|
+| `BREAKS` | The new spec contradicts the old one and does **not** say so. Probably nobody noticed. | Lending says a member who asks for a book nobody has gets it. Reservations turns Anna away from a held book. |
+| `CONFLICT` | Two sentences give one screen or one request two different answers at the same moment. | For a held book, lending answers `POST /loans` with 201 and reservations with 409. |
+| `HOLE` | The new spec contradicts **itself**, or promises something that never happens. | Ben gives his reservation up, and the book stays held for him for ever. |
+| `FAILS` | The spec gives an example, and the model of that same spec disagrees with it. One of the two is written wrong. | (none in the library) |
+| `DEAD` | Something the spec says can happen never can, from where the check starts. Nothing about it was checked. | (none in the library) |
+| `UNNEEDED` | The spec says it changes an old sentence, but nothing is different with the old sentence left alone. A change claimed and not made. | (none in the library) |
+
+So `AMENDS` and `BREAKS` are the same event, an old sentence no longer true. The only difference is whether the new spec owns up to it.
+
+Under each line that needs you, the report gives the steps that lead there and tells them as a story. More in [the verdicts reference](https://re-cinq.github.io/spec-proof/reference/verdicts/).
 
 ## Docs
 

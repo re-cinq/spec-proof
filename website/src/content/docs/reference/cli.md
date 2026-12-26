@@ -67,7 +67,7 @@ Prints the story, or `Kept: <statement> holds in every state the model reaches.`
 spec-proof links [--fix] [--json] <spec.maude>...
 ```
 
-Links every statement of each spec to the part of its model that states it. Needs no Maude.
+Links every statement of each spec to the part of its model that states it. This command does not run Maude.
 
 | Argument | Meaning |
 |---|---|

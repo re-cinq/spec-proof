@@ -53,7 +53,7 @@ Then write one operator that gives everything the spec says in a state:
 
 Sayings are joined with `;;`. Three statements stated by one block get three tag lines, one under the other.
 
-A screen here is structure only: a part named `display` with a property `label`. No pixels, no framework.
+A screen here is structure only: a part named `display` with a property `label`, without pixels and without a framework.
 
 ## 3. Tell the check what is said
 

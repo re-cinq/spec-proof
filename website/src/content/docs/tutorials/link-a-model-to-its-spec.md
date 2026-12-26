@@ -9,13 +9,13 @@ You will see what `spec-proof links` reports when a spec is reworded, when a sta
 
 ## 1. The three tags
 
-The link is written once, in the model. The spec stays prose.
+The link is written once, in the model, and the spec stays prose.
 
 ```maude
 *** @spec gate spec.md
 ```
 
-names the spec and where its text is, relative to the model. Once per model file.
+names the spec and where its text is, relative to the model. It is written once per model file.
 
 ```maude
   *** @stmt G3 @f453ea2f nobody is inside without having paid

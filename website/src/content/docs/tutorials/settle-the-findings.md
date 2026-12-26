@@ -149,7 +149,7 @@ promises
 nothing to settle
 ```
 
-Exit code 0. The findings did not disappear: the four `AMENDS` lines are still there, with their stories. They are now changes the spec says it makes, and each is shown to be `needed`.
+The command now exits with code 0. The findings did not disappear: the four `AMENDS` lines are still there, with their stories. They are now changes the spec says it makes, and each is shown to be `needed`.
 
 ## What not to do
 
