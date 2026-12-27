@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { checkSpec } from "./check/check-spec.js";
 import { reportText } from "./check/report-text.js";
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { enforce } from "./enforce.js";
 import { linkSpecs, stampedModel } from "./links/link-spec.js";
 import { lintFiles } from "./lint/lint.js";
@@ -17,6 +17,9 @@ function lint(parameters: string[]): number {
   const loadAt = parameters.indexOf("--load");
   const entry = loadAt < 0 ? undefined : parameters[loadAt + 1];
   const files = parameters.filter((_, index) => loadAt < 0 || (index !== loadAt && index !== loadAt + 1));
+  const missing = [...files, ...(entry ? [entry] : [])].filter((file) => !existsSync(file));
+
+  enforce(missing.length === 0, `no such file: ${missing.join(", ")}`);
   const findings = lintFiles(files, entry);
 
   for (const { file, line, rule, message } of findings) {

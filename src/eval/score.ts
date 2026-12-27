@@ -1,8 +1,8 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { checkSpec, type Report, type Verdict } from "../check/check-spec.js";
 import { anchorHash } from "../links/anchor-hash.js";
-import { linkSpec } from "../links/link-spec.js";
+import { linkSpec, linkSpecs } from "../links/link-spec.js";
 import { lintFiles } from "../lint/lint.js";
 import { ORIGINAL, type Pair } from "./corpus.js";
 import type { WorkFolder } from "./assemble.js";
@@ -36,6 +36,14 @@ const FINDING: Verdict[] = ["fails", "conflict", "breaks", "hole", "unneeded"];
 const hashes = (words: string[]): string[] => words.flatMap((each) => anchorHash(each) ?? []);
 const meets = (left: string[], right: string[]): boolean => left.some((each) => right.includes(each));
 
+/** The model files of one spec folder: every Maude file but its check file. */
+const modelsIn = (folder: string): string[] =>
+  readdirSync(folder)
+    .filter((file) => file.endsWith(".maude") && file !== "check.maude")
+    .map((file) => join(folder, file));
+
+const statesSpec = (file: string): boolean => /^\*\*\* @spec /m.test(readFileSync(file, "utf8"));
+
 function checked(work: WorkFolder): { report: Report | null; problem: string | null } {
   try {
     return { report: checkSpec({ checkFile: work.check, module: work.module }), problem: null };
@@ -51,12 +59,16 @@ export function score(pair: Pair, variant: string, work: WorkFolder): Score {
   if (!existsSync(work.model) || !existsSync(work.check)) {
     return { ...empty, problems: ["the converter wrote no spec.maude or no check.maude"] };
   }
-  const models = readdirSync(join(work.folder, "specs")).map((spec) => join(work.folder, "specs", spec, "spec.maude"));
+  const models = readdirSync(join(work.folder, "specs")).flatMap((spec) => modelsIn(join(work.folder, "specs", spec)));
   const kernel = readdirSync(join(work.folder, "kernel")).map((file) => join(work.folder, "kernel", file));
   const lint = lintFiles([...kernel, ...models, work.check], work.check).map(({ file, line, rule }) => `lint: ${file}:${line} ${rule}`);
-  const linked = models.map(linkSpec);
-  const own = linkSpec(work.model);
-  const links = own.problems.map(({ file, line, rule }) => `links: ${file}:${line} ${rule}`);
+  const linked = models.filter(statesSpec).map(linkSpec);
+  const parts = modelsIn(work.taskFolder).filter(statesSpec);
+  const own = linkSpecs(parts.length === 0 ? [work.model] : parts);
+  const links = [
+    ...own.problems.map(({ file, line, rule }) => `links: ${file}:${line} ${rule}`),
+    ...(own.unclaimed ?? []).map(({ file, statements }) => `links: ${file} ${statements} statements in sections no part claims`),
+  ];
   const { report, problem } = lint.some((each) => each.endsWith(" maude")) ? { report: null, problem: "check: not run, Maude does not load the model cleanly" } : checked(work);
   const hashOf = new Map(linked.flatMap((each) => each.links).map(({ statement, spec }) => [statement, spec.hash]));
   const findings = (report?.judgements ?? [])

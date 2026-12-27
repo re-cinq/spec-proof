@@ -37,7 +37,5 @@ export function assemble(pair: Pair, variant: string, folder: string): WorkFolde
 
 /** Puts the reference model of a variant where a converter would have written its own. */
 export function placeReference(pair: Pair, variant: string, work: WorkFolder): void {
-  for (const file of ["spec.maude", "check.maude"]) {
-    cpSync(join(pair.folder, "reference", variant, file), join(work.taskFolder, file));
-  }
+  cpSync(join(pair.folder, "reference", variant), work.taskFolder, { recursive: true });
 }
