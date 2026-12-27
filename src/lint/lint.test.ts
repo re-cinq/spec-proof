@@ -168,6 +168,63 @@ describe("lint", () => {
     expect(lintSources([parseMaude("model.maude", linesOfComments(200))])).toEqual([]);
   });
 
+  it("reports the saying a reservations model files under lending:L5", () => {
+    const text = ["*** Reservations.", "*** @spec reservations spec.md", "mod RESERVATIONS is", '  eq reservedSaid = shows("lending:L5", "borrow", "label", "Reserve") .', "endm", ""].join("\n");
+
+    expect(lintSources([parseMaude("spec.maude", text)]).filter(({ rule }) => rule === "foreign-statement")).toEqual([
+      {
+        file: "spec.maude",
+        line: 4,
+        rule: "foreign-statement",
+        message:
+          "lending:L5 belongs to the spec lending, this file states reservations: state it under a statement of reservations, and declare amendedBy if it changes the older one",
+      },
+    ]);
+  });
+
+  it("finds nothing to fix in amendedBy and withdrawn naming lending:L4 from the reservations model", () => {
+    const text = [
+      "*** Reservations.",
+      "*** @spec reservations spec.md",
+      "mod RESERVATIONS is",
+      '  eq amendedBy("lending:L4") = "reservations:R3" .',
+      '  ceq lend(MEMBER, SOUP) = SOUP if not withdrawn("lending:L4", SOUP) .',
+      "endm",
+      "",
+    ].join("\n");
+
+    expect(lintSources([parseMaude("spec.maude", text)]).map(({ rule }) => rule)).not.toContain("foreign-statement");
+  });
+
+  it("reports noticeOf declared for a Loop in TAB and again in PAUSE", () => {
+    const sources = [
+      parseMaude("tab.maude", ["*** A tab.", "mod TAB is", "  op noticeOf : Loop -> String .", "endm", ""].join("\n")),
+      parseMaude("pause.maude", ["*** A pause.", "mod PAUSE is", "  op noticeOf : Loop -> String .", "endm", ""].join("\n")),
+    ];
+
+    expect(lintSources(sources).filter(({ rule }) => rule === "shared-operator-name")).toEqual([
+      {
+        file: "pause.maude",
+        line: 3,
+        rule: "shared-operator-name",
+        message:
+          "the operator noticeOf : Loop is also declared in TAB at tab.maude:3; loaded together they are one operator: rename this one, or include that module and drop the declaration",
+      },
+    ]);
+  });
+
+  it("reports switch-turned-on, which adds switchOn to any soup with no condition", () => {
+    expect(rulesIn(inModule("vars SOUP : Soup .", "rl [switch-turned-on] : { SOUP } => { switchOn SOUP } ."))).toContain("rule-grows");
+  });
+
+  it.each([
+    { name: "a rule with a condition", rule: "crl [switch-turned-on] : { SOUP } => { switchOn SOUP } if not has(switchOn, SOUP) ." },
+    { name: "a rule that hands its soup to an effect", rule: "rl [member-borrows] : { member(M) SOUP } => { lend(M, member(M) SOUP) } ." },
+    { name: "a rule that changes a fact", rule: "rl [door-opens] : { door(false) SOUP } => { door(true) SOUP } ." },
+  ])("finds no growing rule in $name", ({ rule }) => {
+    expect(rulesIn(inModule("vars SOUP : Soup .", rule))).not.toContain("rule-grows");
+  });
+
   it("reports the warning Maude gives for an operator used with a sort it was not declared for", () => {
     expect([...new Set(lintFiles([], "src/lint/fixtures/warned.maude").map(({ rule }) => rule))]).toEqual(["maude"]);
   });

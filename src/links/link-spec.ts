@@ -205,6 +205,10 @@ export function linkSpec(modelFile: string): LinkReport {
 
 const keyOf = ({ file, line, rule }: LinkProblem): string => `${file}:${line}:${rule}`;
 
+/** The statements a model states by an example alone. An example is computed by the model itself, so it shows what the model does and cannot be broken by another spec. */
+export const statedByExampleOnly = (links: Link[]): string[] =>
+  links.filter(({ model }) => model.kinds.length === 1 && model.kinds[0] === "example").map(({ statement }) => statement);
+
 /** Links the models given, where several files may each state a part of one spec: a statement is stated or skipped by exactly one of them. */
 export function linkSpecs(modelFiles: string[]): LinkReport {
   const reports = modelFiles.map(linkSpec);

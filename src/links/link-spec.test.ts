@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { anchorHash } from "./anchor-hash.js";
-import { linkSpec, linkSpecs, stampedModel } from "./link-spec.js";
+import { linkSpec, linkSpecs, statedByExampleOnly, stampedModel } from "./link-spec.js";
 
 const SPEC = ["# Door", "", "- The door opens when someone pushes it.", "- An open door is never locked.", ""].join("\n");
 
@@ -178,5 +178,13 @@ describe("a model of one section", () => {
 
   it("reports lines 5 and 9 for a model of spec.md#D1,D12 that states nothing", () => {
     expect(linkSpec(sectionModel("spec.md#D1,D12")).problems.map(({ line }) => line)).toEqual([5, 9]);
+  });
+});
+
+describe("statedByExampleOnly", () => {
+  it("names door:D2 when only a scenario states it, and not door:D1, which a rule states", () => {
+    const example = ["  *** @stmt D2 @d55f648e an open door is never locked", '  eq scenario("door:D2") = true .', ""];
+
+    expect(statedByExampleOnly(linkSpec(doorModel(...OPENS, ...example)).links)).toEqual(["door:D2"]);
   });
 });

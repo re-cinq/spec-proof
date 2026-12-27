@@ -64,6 +64,8 @@ An older spec's statements belong to its model. Never write an equation for an o
 
 Skip only what truly cannot be a fact, a rule or a saying. A skipped statement is never checked.
 
+**An example proves nothing about the rest of the model.** A scenario is computed by your own operators on a state you wrote, so it shows what your model does and nothing can break it. Use it for a statement that is an example ("a request filed at step 1 is expired at step 3"). A statement that says what always happens, what never happens, or what something is for ("since nothing else would start that item again") is an invariant or a promise over every state the model reaches, with a scenario beside it if you like. `links` lists the statements stated by an example alone: read that list and ask of each whether the spec meant more.
+
 **A statement that forbids something needs a way to see it happen.** "A member who asks for a free book gets it" can only be broken if being turned away leaves a fact behind. The library example adds `refused(MEMBER)` for this, marked as bookkeeping in a comment. Without such a fact the invariant can never fail and checks nothing.
 
 **When your spec changes what an older spec says**, do not edit the older model. Declare which of your statements does it: `eq amendedBy("lending:L4") = "reservations:R3" .` The check then asks whether the declaration is needed, in one of two ways:

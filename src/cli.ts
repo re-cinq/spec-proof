@@ -3,7 +3,7 @@ import { checkSpec } from "./check/check-spec.js";
 import { reportText } from "./check/report-text.js";
 import { existsSync, writeFileSync } from "node:fs";
 import { enforce } from "./enforce.js";
-import { linkSpecs, stampedModel } from "./links/link-spec.js";
+import { linkSpecs, statedByExampleOnly, stampedModel } from "./links/link-spec.js";
 import { lintFiles } from "./lint/lint.js";
 import { tellStory } from "./story/tell-story.js";
 
@@ -67,6 +67,11 @@ function links(parameters: string[]): number {
     }
     for (const { file, line, rule, message } of report.problems) {
       console.log(`${file}:${line}  ${rule}  ${message}`);
+    }
+    const examples = statedByExampleOnly(report.links);
+
+    if (examples.length > 0) {
+      console.log(`${examples.length} statements stated by an example alone, which no other spec can break: ${examples.join(" ")}`);
     }
     for (const { file, statements } of report.unclaimed ?? []) {
       console.log(`${file}  ${statements} statements in sections no model given claims`);
