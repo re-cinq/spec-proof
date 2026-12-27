@@ -1,6 +1,6 @@
 ---
 title: The command
-description: The four parts of spec-proof, their arguments and their exit codes.
+description: The commands of spec-proof, their arguments and their exit codes.
 sidebar:
   order: 1
 ---
@@ -11,9 +11,13 @@ usage:
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof links [--fix] [--json] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
+  spec-proof kernel
+  spec-proof version
 ```
 
 `check`, `story` and `lint --load` run Maude. The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a Maude run after that many milliseconds.
+
+`kernel` prints the folder of the kernel the command was installed with, and `version` prints the version of the command. Maude is told about that folder on every run, so a check file anywhere can start with `load spec-proof.maude`.
 
 ## check
 

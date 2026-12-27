@@ -1,14 +1,32 @@
 {
   "name": "@re-cinq/spec-proof",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Specs as Maude models: a generic kernel, a linter, and counterexamples told in plain words",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/re-cinq/spec-proof.git"
+  },
+  "homepage": "https://re-cinq.github.io/spec-proof/",
+  "bugs": "https://github.com/re-cinq/spec-proof/issues",
+  "keywords": [
+    "specification",
+    "maude",
+    "model-checking",
+    "rewriting-logic",
+    "requirements"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "bin": {
     "spec-proof": "dist/cli.js"
   },
   "files": [
     "dist",
+    "!dist/eval",
     "kernel",
     "skills",
     "agents"
@@ -18,6 +36,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "docs:dev": "npm run dev --prefix website",

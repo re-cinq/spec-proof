@@ -1,19 +1,18 @@
 ---
 title: Install
-description: Node 22, Maude 3.5.1, and the command built from source or run in a container.
+description: The npm package, the container image, and the build from source.
 sidebar:
   order: 2
 ---
 
-spec-proof is not on npm yet and no image has been published. You build it from the repository, or build the image yourself.
+spec-proof comes as an npm package and as a container image. The package needs Maude on your machine, and the image brings its own.
 
-## From source
+## From npm
 
 You need Node 22 or newer and Maude 3.5.1.
 
 ```sh
-git clone https://github.com/re-cinq/spec-proof.git && cd spec-proof
-npm ci && npm run build
+npm install -g @re-cinq/spec-proof
 ```
 
 Download Maude and check what you downloaded. This is the Linux build the project's own CI uses:
@@ -27,34 +26,43 @@ export MAUDE=~/.local/share/maude-3.5.1/maude
 
 Builds for other systems are on the [Maude releases page](https://github.com/maude-lang/Maude/releases). The command uses the binary `MAUDE` points at, or `maude` from the path when `MAUDE` is not set.
 
-The command is `node dist/cli.js`. The pages of this site write it as `spec-proof`; to have that name in your shell:
-
-```sh
-alias spec-proof="node $PWD/dist/cli.js"
-```
-
 Check that it works:
 
 ```sh
-spec-proof lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/*/spec.maude
+spec-proof version
 ```
 
-```
-13 files, nothing to fix
-```
+The package carries the kernel. A check file in any folder loads it by name, with `load spec-proof.maude` as its first line, and `spec-proof kernel` prints the folder it is in.
 
 ## In a container
 
 The image holds Node, the pinned Maude and the command. See [the image](/spec-proof/reference/image/).
 
 ```sh
-docker build -t spec-proof:local .
-docker run --rm -v "$PWD":/work spec-proof:local check examples/library/check.maude LIBRARY-CHECK
+docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:latest check check.maude GATE-CHECK
 ```
+
+## From source
+
+The examples and the tutorials' models are in the repository, not in the package. Clone it to follow the tutorials, or to change spec-proof itself:
+
+```sh
+git clone https://github.com/re-cinq/spec-proof.git && cd spec-proof
+npm ci && npm run build
+alias spec-proof="node $PWD/dist/cli.js"
+spec-proof lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/*/spec.maude
+```
+
+```
+14 files, nothing to fix
+```
+
+With the npm package installed you can skip the build and the alias, and run `spec-proof` on the cloned examples directly.
 
 ## Settings
 
 | Variable | What it does |
 |---|---|
 | `MAUDE` | The Maude binary. Default: `maude` on the path. |
+| `MAUDE_LIB` | Folders where Maude looks for a loaded file, after the folder of the check file. The command puts its own kernel in front of whatever is set. |
 | `SPEC_PROOF_MAUDE_TIMEOUT_MS` | Stops a Maude run after this many milliseconds. Not set: no limit. A check that does not end usually means the model's world grows without bound. |

@@ -13,6 +13,8 @@
 
 [![ci](https://img.shields.io/github/actions/workflow/status/re-cinq/spec-proof/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/re-cinq/spec-proof/actions/workflows/ci.yml)
 [![docs](https://img.shields.io/badge/docs-re--cinq.github.io-4a55cc?style=flat-square)](https://re-cinq.github.io/spec-proof/)
+[![npm](https://img.shields.io/npm/v/%40re-cinq%2Fspec-proof?style=flat-square&color=4a55cc)](https://www.npmjs.com/package/@re-cinq/spec-proof)
+[![license](https://img.shields.io/badge/license-MIT-1fc16b?style=flat-square)](LICENSE)
 [![node](https://img.shields.io/badge/node-22%2B-1fc16b?style=flat-square)](https://nodejs.org/)
 [![maude](https://img.shields.io/badge/maude-3.5.1-5664f4?style=flat-square)](https://github.com/maude-lang/Maude/releases)
 
@@ -47,12 +49,14 @@ Format, names, duplicates, a phrase for every fact and rule, and every warning M
 You need Node 22 or newer and [Maude 3.5.1](https://re-cinq.github.io/spec-proof/start/install/).
 
 ```sh
-git clone https://github.com/re-cinq/spec-proof.git && cd spec-proof
-npm ci && npm run build
+npm install -g @re-cinq/spec-proof
 export MAUDE=~/.local/share/maude-3.5.1/maude
 
-node dist/cli.js check examples/library/check.maude LIBRARY-CHECK
+git clone https://github.com/re-cinq/spec-proof.git && cd spec-proof
+spec-proof check examples/library/check.maude LIBRARY-CHECK
 ```
+
+The clone is only for the example. In a repository of your own, a check file starts with `load spec-proof.maude` and needs nothing else from here.
 
 Two specs of a lending library, the second written on top of the first, 15 statements between them. The check walks all 36 states they allow:
 
@@ -189,19 +193,18 @@ The pages are in [`website/src/content/docs/`](website/src/content/docs/) and re
 | [`eval/`](eval/) | A corpus with planted contradictions that measures that skill; see [how](docs/conversion-eval.md) |
 | [`Dockerfile`](Dockerfile) | An image with Node, a pinned Maude and the command |
 
-**Not there yet:** the package is not on npm and no image is published, so you build from source. Generating tests from a model is not built.
+**Not there yet:** generating tests from a model is not built.
 
 ## In a container
 
 ```sh
-docker build -t spec-proof:local .
-docker run --rm -v "$PWD":/work spec-proof:local check examples/library/check.maude LIBRARY-CHECK
+docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:latest check examples/library/check.maude LIBRARY-CHECK
 ```
 
 ---
 
 <div align="center">
 
-Built at [re:cinq](https://re-cinq.com) on [Maude](https://maude.cs.illinois.edu/).
+Built at [re:cinq](https://re-cinq.com) on [Maude](https://maude.cs.illinois.edu/). Released under the [MIT licence](LICENSE).
 
 </div>

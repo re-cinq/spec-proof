@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 import { checkSpec } from "./check/check-spec.js";
 import { reportText } from "./check/report-text.js";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { enforce } from "./enforce.js";
 import { linkSpecs, statedByExampleOnly, stampedModel } from "./links/link-spec.js";
 import { lintFiles } from "./lint/lint.js";
+import { KERNEL_FOLDER } from "./maude/run-maude.js";
 import { tellStory } from "./story/tell-story.js";
 
 const USAGE = `usage:
   spec-proof lint [--load <check.maude>] <file.maude>...
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof links [--fix] [--json] <spec.maude>...
-  spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>`;
+  spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
+  spec-proof kernel
+  spec-proof version`;
 
 function lint(parameters: string[]): number {
   const loadAt = parameters.indexOf("--load");
@@ -82,7 +85,21 @@ function links(parameters: string[]): number {
   return report.problems.length === 0 ? 0 : 1;
 }
 
-const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story, check, links };
+function kernel(): number {
+  console.log(KERNEL_FOLDER);
+
+  return 0;
+}
+
+function version(): number {
+  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+
+  console.log(manifest.version);
+
+  return 0;
+}
+
+const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story, check, links, kernel, version };
 const [command = "", ...parameters] = process.argv.slice(2);
 
 enforce(COMMANDS[command], USAGE);

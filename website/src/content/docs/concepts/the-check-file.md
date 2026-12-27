@@ -25,6 +25,8 @@ mod LIBRARY-CHECK is
 endm
 ```
 
+The first line reaches the kernel by a relative path, which works inside this repository. In a repository of your own, write `load spec-proof.maude`: the command tells Maude where the kernel it was installed with is.
+
 ## The four things it states
 
 | Line | What it says |
