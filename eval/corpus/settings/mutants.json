@@ -75,11 +75,11 @@
     "kind": "amendment that changes nothing",
     "replace": "- Asking for the tab list answers 200 whether or not notifications are muted.",
     "with": [
-      "- Asking for the tab list now answers 200 with the Notifications tab among the tabs."
+      "- Instead of the answer the tabs spec gives, asking for the tab list answers 200."
     ],
     "expect": [
       "Asking for the tab list answers 200.",
-      "Asking for the tab list now answers 200 with the Notifications tab among the tabs."
+      "Instead of the answer the tabs spec gives, asking for the tab list answers 200."
     ]
   }
 ]

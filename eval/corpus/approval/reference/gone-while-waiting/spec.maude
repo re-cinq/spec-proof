@@ -38,11 +38,11 @@ mod EXPIRY is
   *** @stmt E5 @2fbcfab2 once a request has waited 1 step the page shows its state as Expiring instead of Waiting
   eq amendedBy("requests:R7") = "expiry:E5" .
   *** @stmt E6 @68c82efa the page shows a Renew button in the decision slot while the request is expired
-  *** @stmt E7 @a1df6fbd approving a request that has waited 2 steps answers 410
+  *** @stmt E7 @965735c5 approving a request that has waited 1 step answers 410
   op expirySaid : Soup -> Sayings .
   eq expirySaid(now(TIME) request(OWNER, waiting) filedAt(STAMP) SOUP) =
     (if TIME >= STAMP + 1 then shows("expiry:E5", "state", "label", "Expiring") else nothingSaid fi) ;;
-    (if due(STAMP, TIME) then answers("expiry:E7", "POST /requests/approve", "status", "410") else nothingSaid fi) .
+    (if TIME >= STAMP + 1 then answers("expiry:E7", "POST /requests/approve", "status", "410") else nothingSaid fi) .
   eq expirySaid(request(OWNER, expired) SOUP) =
     shows("expiry:E6", "renew", "slot", "page.decision") ;; shows("expiry:E6", "renew", "label", "Renew") ;;
     answers("expiry:E7", "POST /requests/approve", "status", "410") .

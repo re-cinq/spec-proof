@@ -73,6 +73,8 @@ Declare an amendment only where the spec's words say it changes or replaces some
 
 **One spelling per request.** Write a request exactly as the older model writes it: no slash at the end, and `GET /jobs/{id}` rather than `GET /jobs/42`. Two spellings are two requests to the check, and the linter reports them.
 
+**One place, said one way.** Before you place a part, look up how the older model says that place. A place the older model fills with `"slot"` is a slot for your part too, written with the same words: `"slot"` conflicts with another part in the same slot, `"within"` never does, so a part put `"within"` a slot hides a clash from the check. The linter reports it. Use `"within"` only for a container no model fills as a slot.
+
 **Several things of one kind on a screen.** A slot holds one element in the whole world. When the page of each job has a toolbar, name the part and the slot per thing (`"toolbar of " + called(JOB)`), or two jobs will conflict with each other.
 
 ## Promises

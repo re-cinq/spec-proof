@@ -18,7 +18,7 @@ mod NOTIFICATIONS is
   *** @stmt N2 @3338a170 while notifications is selected, the content slot shows the notifications switch
   *** @stmt N3 @a14d859b while notifications is selected, the switch has a link, account details, to the account tab
   *** @stmt N10 @bf1eb2f6 while notifications are muted, every tab shows the banner in the banner slot
-  *** @stmt N11 @e0ef8535 asking for the tab list now answers 200 with the notifications tab among the tabs
+  *** @stmt N11 @66610c7a instead of the answer the tabs spec gives, asking for the tab list answers 200
   op notificationsSaid : Soup -> Sayings .
   eq notificationsSaid(SOUP) =
     shows("notifications:N1", "tab-notifications", "slot", "tabs.3") ;;

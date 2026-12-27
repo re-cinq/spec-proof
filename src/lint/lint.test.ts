@@ -120,6 +120,36 @@ describe("lint", () => {
     ]);
   });
 
+  it("reports the badge put within the toolbar of a job that the refresh button fills as a slot", () => {
+    const source = parseMaude(
+      "model.maude",
+      inModule(
+        'eq jobsSaid(JOB) = shows("jobs:J9", "refresh of " + called(JOB), "slot", "toolbar of " + called(JOB)) ;;',
+        '    shows("dead:D7", "badge of " + called(JOB), "within", "toolbar of " + called(JOB)) .',
+      ),
+    );
+
+    expect(lintSources([source]).filter(({ rule }) => rule === "place-slot-and-within")).toEqual([
+      {
+        file: "model.maude",
+        line: 3,
+        rule: "place-slot-and-within",
+        message:
+          '"toolbar of " + called(JOB) is a slot at model.maude:3; say "slot" here as well, or the check never compares the two parts',
+      },
+    ]);
+  });
+
+  it("finds nothing to fix in a badge within the header beside a refresh button in the toolbar slot", () => {
+    expect(
+      rulesIn(
+        inModule(
+          'eq jobsSaid = shows("jobs:J9", "refresh", "slot", "toolbar") ;; shows("jobs:J9", "badge", "within", "header") .',
+        ),
+      ),
+    ).not.toContain("place-slot-and-within");
+  });
+
   it("reports the warning Maude gives for an operator used with a sort it was not declared for", () => {
     expect([...new Set(lintFiles([], "src/lint/fixtures/warned.maude").map(({ rule }) => rule))]).toEqual(["maude"]);
   });
