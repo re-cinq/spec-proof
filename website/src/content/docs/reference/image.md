@@ -57,3 +57,15 @@ load spec-proof.maude
 ## Publishing
 
 `.github/workflows/release.yml` builds the image and pushes it to `ghcr.io/re-cinq/spec-proof` when a tag starting with `v` is pushed. It carries two tags: the version, such as `v0.1.0`, and `latest`. The image is built for Linux on x86-64 only, because that is the Maude build it downloads.
+
+## Check what you pulled
+
+Every released image is signed with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), using the identity of the release workflow and no stored key. It also carries a list of what is in it (an SPDX SBOM) and a record of how it was built (SLSA provenance).
+
+```sh
+cosign verify ghcr.io/re-cinq/spec-proof:v0.1.0 \
+  --certificate-identity-regexp '^https://github.com/re-cinq/spec-proof/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+The command fails when the image was not built by that workflow on a version tag. An image built from the `Dockerfile` on your own machine, or released with `scripts/release.sh`, is not signed.

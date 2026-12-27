@@ -23,6 +23,7 @@ The first release. It is published as the npm package `@re-cinq/spec-proof` and 
 
 - The `convert-spec` skill, which an agent follows to turn a spec in prose into a model.
 - The documentation at https://re-cinq.github.io/spec-proof/.
+- The image is signed with cosign and carries an SBOM and build provenance. The npm package carries npm provenance.
 
 ### Known limits
 
