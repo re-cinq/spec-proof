@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+The same command and kernel as 0.1.0, published again so that the package page on npm shows the README. Version 0.1.0 was published by hand and its page came out without one.
+
+This is also the first version the release workflow publishes to npm by its own identity, without a token.
+
 ## 0.1.0
 
 The first release. It is published as the npm package `@re-cinq/spec-proof` and as the image `ghcr.io/re-cinq/spec-proof`.
