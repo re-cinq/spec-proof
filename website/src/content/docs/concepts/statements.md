@@ -52,6 +52,10 @@ A scenario that is false gets the verdict `FAILS`: the spec's own example disagr
 
 Lower case, ending with a full stop, because it follows `Broken: lending:L4, `.
 
+## When a statement changes
+
+A statement and the model under its tag can come apart: the sentence is reworded or removed, or the model is edited while the sentence stays. `links` reports each case. See [drift](/spec-proof/concepts/drift/).
+
 ## The statement the kernel adds
 
 One statement comes with the kernel: `agreement`, "no two statements say different things about one subject". See [sayings and agreement](/spec-proof/concepts/sayings-and-agreement/).

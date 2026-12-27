@@ -248,6 +248,12 @@ describe("a tag whose hash no line of the spec carries", () => {
     expect(problemsOf(...OPENS, "  *** @stmt D2 @00000000 gone entirely", "").map(({ rule, fixable }) => ({ rule, fixable }))).toEqual([{ rule: "statement-removed", fixable: true }]);
   });
 
+  it("is skip-stale and fixable when a @skip cites @00000000, which no line carries", () => {
+    const stale = linkSpec(doorModel(...OPENS, "  *** @skip @00000000 says nothing a run does", "")).problems.filter(({ rule }) => rule === "skip-stale");
+
+    expect(stale.map(({ rule, fixable, line }) => ({ rule, fixable, line }))).toEqual([{ rule: "skip-stale", fixable: true, line: 7 }]);
+  });
+
   it("is statement-removed and not fixable when an invariant holds(door:D2) stands under the tag", () => {
     expect(problemsOf(...OPENS, "  *** @stmt D2 @00000000 gone entirely", '  eq holds("door:D2", SOUP) = true .', "").map(({ rule, fixable, message }) => ({ rule, fixable, message }))).toEqual([
       { rule: "statement-removed", fixable: undefined, message: expect.stringMatching(/; what the model states under it still stands$/) },

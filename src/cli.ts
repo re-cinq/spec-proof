@@ -14,7 +14,7 @@ import { tellStory } from "./story/tell-story.js";
 const USAGE = `usage:
   spec-proof lint [--load <check.maude>] <file.maude>...
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
-  spec-proof links [--fix] [--agree] [--json] <spec.maude>...
+  spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
   spec-proof kernel
   spec-proof version`;
@@ -57,16 +57,21 @@ function check(parameters: string[]): number {
 }
 
 function links(parameters: string[]): number {
-  const files = parameters.filter((parameter) => !parameter.startsWith("--"));
+  const sinceAt = parameters.indexOf("--since");
+  const since = sinceAt < 0 ? undefined : parameters[sinceAt + 1];
+  const files = parameters.filter((parameter, index) => !parameter.startsWith("--") && (sinceAt < 0 || index !== sinceAt + 1));
 
+  enforce(sinceAt < 0 || (since !== undefined && !since.startsWith("--")), USAGE);
   enforce(files.length > 0, USAGE);
+  const options = since === undefined ? {} : { since };
+
   if (parameters.includes("--fix")) {
-    fixModels(files);
+    fixModels(files, options);
   }
   if (parameters.includes("--agree")) {
     agreeModels(files);
   }
-  const report = linkSpecs(files);
+  const report = linkSpecs(files, options);
 
   console.log(parameters.includes("--json") ? JSON.stringify(report, null, 2) : linksText(report).join("\n"));
 
@@ -90,5 +95,10 @@ function version(): number {
 const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story, check, links, kernel, version };
 const [command = "", ...parameters] = process.argv.slice(2);
 
-enforce(COMMANDS[command], USAGE);
-process.exitCode = COMMANDS[command](parameters);
+try {
+  enforce(COMMANDS[command], USAGE);
+  process.exitCode = COMMANDS[command](parameters);
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 2;
+}

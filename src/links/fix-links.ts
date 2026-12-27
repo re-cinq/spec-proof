@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseMaude } from "../lint/parse-maude.js";
-import { HEADING, linkSpec, opens, proseOf, sectionLines, specTagOf, stampedModel, type LinkReport } from "./link-spec.js";
+import { HEADING, linkSpec, opens, proseOf, sectionLines, specTagOf, stampedModel, type LinkOptions, type LinkReport } from "./link-spec.js";
 
 interface Part {
   file: string;
@@ -41,14 +41,14 @@ function rewriteClaim(file: string, { line, missing, heading }: { line: number; 
 }
 
 /** What links --fix settles without judgement: hashes stamped, tags of statements that are gone and model nothing deleted, a claim of a renamed heading followed. */
-export function fixModels(modelFiles: string[]): void {
+export function fixModels(modelFiles: string[], options: LinkOptions = {}): void {
   for (const file of modelFiles) {
     writeFileSync(file, stampedModel(file));
-    const removed = linkSpec(file).problems.filter(({ fixable }) => fixable).map(({ line }) => line);
+    const removed = linkSpec(file, options).problems.filter(({ fixable }) => fixable).map(({ line }) => line);
 
     writeFileSync(file, withoutLines(readFileSync(file, "utf8"), removed));
   }
-  const parts = modelFiles.map((file): Part => ({ file, report: linkSpec(file) }));
+  const parts = modelFiles.map((file): Part => ({ file, report: linkSpec(file, options) }));
 
   for (const part of parts.filter(({ report }) => report.problems.some(({ rule }) => rule === "section-missing"))) {
     const renamed = renamedClaim(part, parts.filter(({ report }) => report.specFile === part.report.specFile));

@@ -4,6 +4,8 @@ import { dirname, relative, resolve } from "node:path";
 import { rulesOf, operatorsOf } from "../lint/declarations.js";
 import { parseMaude, type MaudeSource, type SourceLine, type Statement } from "../lint/parse-maude.js";
 import { anchorHash, isListItem, statementWords } from "./anchor-hash.js";
+import { editOf, overlap } from "./spec-edit.js";
+import { specHistory } from "./spec-history.js";
 
 export interface Link {
   statement: string;
@@ -44,6 +46,8 @@ export interface LinkReport {
   claimed?: number[];
   /** per spec, how many statements sit in sections no model given claims */
   unclaimed?: Array<{ file: string; statements: number }>;
+  /** the lines of the spec a tag was reported reworded onto: the one edit is told once, so these are not also unmodelled */
+  rewordedLines?: number[];
   /** how many linked statements carry no model stamp */
   withoutModelStamp?: number;
   problems: LinkProblem[];
@@ -134,16 +138,6 @@ const problem = (file: string, line: number, rule: string, message: string, abou
 
 const REWORDED_OVERLAP = 0.6;
 
-const wordSet = (words: string): Set<string> => new Set(words.toLowerCase().match(/[a-z0-9]+/g) ?? []);
-
-function overlap(left: string, right: string): number {
-  const [leftWords, rightWords] = [wordSet(left), wordSet(right)];
-  const shared = [...leftWords].filter((word) => rightWords.has(word)).length;
-  const union = leftWords.size + rightWords.size - shared;
-
-  return union === 0 ? 0 : shared / union;
-}
-
 /** The statement line no other tag links whose words come closest to the tag's, when they come close enough. */
 function rewordedLine(words: string, specLines: string[], citedHashes: Set<string>): number | null {
   const candidates = specLines.flatMap((text, index) => {
@@ -190,8 +184,13 @@ export const specTagOf = (source: MaudeSource): SpecTag | undefined =>
     return name && path ? [{ line: line.number, name, path, claims, sections: claims.map((claim) => claim.replaceAll("+", " ")) }] : [];
   })[0];
 
+export interface LinkOptions {
+  /** a git ref: where a tag's hash is on no present line, the spec as it read there says what became of it */
+  since?: string;
+}
+
 /** Links every tagged statement of one spec model to the line of its spec that says it, and reports what does not line up. */
-export function linkSpec(modelFile: string): LinkReport {
+export function linkSpec(modelFile: string, { since }: LinkOptions = {}): LinkReport {
   const source = parseMaude(modelFile, readFileSync(modelFile, "utf8"));
   const specTag = specTagOf(source);
 
@@ -222,22 +221,37 @@ export function linkSpec(modelFile: string): LinkReport {
   const claimed = specTag.sections.length === 0 ? null : new Set(specTag.sections.flatMap((section) => sectionLines(specLines, section) ?? []));
 
   const citedHashes = new Set(tags.flatMap(({ anchor }) => anchor ?? []));
+  const history = since === undefined ? null : specHistory(specFile, since);
+  const oldLines = proseOf(history?.oldLines ?? []);
+  const rewordedLines = new Set<number>();
+  const removal = (tag: Tag, cited: string, fixableEnding: string): LinkProblem => {
+    const standing = coveredBy(tag, source);
+    const named = source.text.includes(`"${specTag.name}:${tag.id}"`);
+
+    if (statementsUnder(tag, source).length === 0 && !named) {
+      return { ...problem(modelFile, tag.line, "statement-removed", `${cited}${fixableEnding}`), fixable: true };
+    }
+
+    return problem(modelFile, tag.line, "statement-removed", `${cited}; ${standing.rules.length + standing.operators.length > 0 ? `${standingUnder(standing)} still stand under it` : "what the model states under it still stands"}`);
+  };
   const unmatchedTag = (tag: Tag, anchor: string): LinkProblem => {
+    const edit = history === null ? null : editOf({ hash: anchor, oldLines, newLines: specLines, hunks: history.hunks, citedHashes });
+    const was = (oldLine: number, oldWords: string): string => `@stmt ${tag.id}: line ${oldLine} of ${specFile} read "${oldWords}" at ${since}`;
+
+    if (edit?.kind === "reworded") {
+      rewordedLines.add(edit.newLine);
+
+      return problem(modelFile, tag.line, "statement-reworded", `${was(edit.oldLine, edit.oldWords)} and line ${edit.newLine} now reads "${statementWords(specLines[edit.newLine - 1] ?? "")}"; read the model under the tag again against them`);
+    }
+    if (edit?.kind === "removed") return removal(tag, `${was(edit.oldLine, edit.oldWords)} and is gone`, "; nothing stands under the tag");
+
     const reworded = rewordedLine(tag.words, specLines, citedHashes);
 
     if (reworded !== null) {
       return problem(modelFile, tag.line, "statement-reworded", `@stmt ${tag.id} cites words that no line of ${specFile} carries; line ${reworded} reads "${statementWords(specLines[reworded - 1] ?? "")}" and the model under the tag must be read again against them`);
     }
-    const standing = coveredBy(tag, source);
-    const cited = `no line of ${specFile} carries @${anchor}, which @stmt ${tag.id} cites`;
 
-    const named = source.text.includes(`"${specTag.name}:${tag.id}"`);
-
-    if (statementsUnder(tag, source).length === 0 && !named) {
-      return { ...problem(modelFile, tag.line, "statement-removed", `${cited}, and no unlinked statement reads like it`), fixable: true };
-    }
-
-    return problem(modelFile, tag.line, "statement-removed", `${cited}; ${standing.rules.length + standing.operators.length > 0 ? `${standingUnder(standing)} still stand under it` : "what the model states under it still stands"}`);
+    return removal(tag, `no line of ${specFile} carries @${anchor}, which @stmt ${tag.id} cites`, ", and no unlinked statement reads like it");
   };
 
   for (const tag of tags) {
@@ -283,12 +297,24 @@ export function linkSpec(modelFile: string): LinkReport {
   }
 
   const skipped = new Set(source.lines.flatMap((line) => SKIP_TAG.exec(commentOf(line))?.[1] ?? []));
+
+  for (const line of source.lines) {
+    const hash = SKIP_TAG.exec(commentOf(line))?.[1] ?? "";
+
+    if (!HASH_ANCHOR.test(hash) || linesByHash.has(hash)) continue;
+    const edit = history === null ? null : editOf({ hash, oldLines, newLines: specLines, hunks: history.hunks, citedHashes });
+    const now = edit?.kind === "reworded" ? `: line ${edit.newLine} now reads "${statementWords(specLines[edit.newLine - 1] ?? "")}", and whether to leave it out is decided again` : "";
+
+    const stale = problem(modelFile, line.number, "skip-stale", `no line of ${specFile} carries @${hash}, which this @skip leaves out${now}`);
+
+    problems.push(edit?.kind === "reworded" ? stale : { ...stale, fixable: true });
+  }
   const linked = new Set(links.map(({ spec }) => spec.line));
 
   specLines.forEach((text, index) => {
     const hash = anchorHash(text);
 
-    if (isListItem(text) && hash && (claimed?.has(index + 1) ?? true) && !linked.has(index + 1) && !skipped.has(hash)) {
+    if (isListItem(text) && hash && (claimed?.has(index + 1) ?? true) && !linked.has(index + 1) && !rewordedLines.has(index + 1) && !skipped.has(hash)) {
       problems.push(problem(specFile, index + 1, "unmodelled-statement", `no @stmt tag of ${modelFile} cites this statement (@${hash}); model it, or *** @skip @${hash} <why>`, hash));
     }
   });
@@ -299,6 +325,7 @@ export function linkSpec(modelFile: string): LinkReport {
     links,
     skipped: [...skipped],
     specFile,
+    rewordedLines: [...rewordedLines],
     withoutModelStamp: tags.filter((tag) => links.some(({ model }) => model.line === tag.line) && tag.modelHash === null).length,
     claimed: statements.filter((line) => claimed?.has(line) ?? true),
     unclaimed: [{ file: specFile, statements: statements.filter((line) => !(claimed?.has(line) ?? true)).length }],
@@ -313,8 +340,8 @@ export const statedByExampleOnly = (links: Link[]): string[] =>
   links.filter(({ model }) => model.kinds.length === 1 && model.kinds[0] === "example").map(({ statement }) => statement);
 
 /** Links the models given, where several files may each state a part of one spec: a statement is stated or skipped by exactly one of them. */
-export function linkSpecs(modelFiles: string[]): LinkReport {
-  const reports = modelFiles.map(linkSpec);
+export function linkSpecs(modelFiles: string[], options: LinkOptions = {}): LinkReport {
+  const reports = modelFiles.map((file) => linkSpec(file, options));
   const links = reports.flatMap((each) => each.links);
   const partsOf = (specFile: string): LinkReport[] => reports.filter((each) => each.specFile === specFile);
   const stated = new Map<string, Link[]>();
@@ -334,7 +361,7 @@ export function linkSpecs(modelFiles: string[]): LinkReport {
     if (each.rule !== "unmodelled-statement") return false;
 
     return partsOf(report.specFile ?? "").some(
-      (part) => part.skipped.includes(each.about ?? "") || part.links.some(({ spec }) => spec.line === each.line),
+      (part) => part.skipped.includes(each.about ?? "") || part.links.some(({ spec }) => spec.line === each.line) || (part.rewordedLines ?? []).includes(each.line),
     );
   };
   const kept = reports.flatMap((report) => report.problems.filter((each) => !elsewhere(each, report)));

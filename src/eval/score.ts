@@ -62,7 +62,7 @@ export function score(pair: Pair, variant: string, work: WorkFolder): Score {
   const models = readdirSync(join(work.folder, "specs")).flatMap((spec) => modelsIn(join(work.folder, "specs", spec)));
   const kernel = readdirSync(join(work.folder, "kernel")).map((file) => join(work.folder, "kernel", file));
   const lint = lintFiles([...kernel, ...models, work.check], work.check).map(({ file, line, rule }) => `lint: ${file}:${line} ${rule}`);
-  const linked = models.filter(statesSpec).map(linkSpec);
+  const linked = models.filter(statesSpec).map((model) => linkSpec(model));
   const parts = modelsIn(work.taskFolder).filter(statesSpec);
   const own = linkSpecs(parts.length === 0 ? [work.model] : parts);
   const links = [
