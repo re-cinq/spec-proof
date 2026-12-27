@@ -65,6 +65,9 @@ function links(parameters: string[]): number {
     for (const { file, line, rule, message } of report.problems) {
       console.log(`${file}:${line}  ${rule}  ${message}`);
     }
+    for (const { file, statements } of report.unclaimed ?? []) {
+      console.log(`${file}  ${statements} statements in sections no model given claims`);
+    }
     console.log(report.problems.length === 0 ? `${report.links.length} statements linked` : `${report.problems.length} to fix`);
   }
 
@@ -75,4 +78,4 @@ const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story
 const [command = "", ...parameters] = process.argv.slice(2);
 
 enforce(COMMANDS[command], USAGE);
-process.exit(COMMANDS[command](parameters));
+process.exitCode = COMMANDS[command](parameters);

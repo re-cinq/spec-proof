@@ -17,10 +17,20 @@ You turn one spec, written as prose, into a small Maude model. A machine then wa
 
 ## What you write
 
-Two files beside the spec, and nothing else:
+Two files beside the spec, and nothing else, when the model fits in 200 lines:
 
 - `specs/<name>/spec.maude`: one module named after the spec in capitals (`RESERVATIONS`), no `load` lines.
 - `specs/<name>/check.maude`: loads `../../kernel/all.maude`, each spec yours builds on, then `spec.maude`, and holds one module named `<NAME>-CHECK`.
+
+**A longer model is split by the sections of the spec.** No file holds more than 200 lines; the linter refuses it. Cut where the spec cuts, never in the middle of a section:
+
+- One part per section (or a few small sections), named after it: `specs/<name>/pausing.maude` with the module `<NAME>-PAUSING`. Its second line says which sections it answers for: `*** @spec <name> spec.md#FR2`, the first words of the heading, `+` for a space, several separated by commas (`spec.md#FR2,FR3`). Every list item under those headings is tagged or skipped in that part.
+- `spec.maude` is then the whole: a module named after the spec that only includes the parts, so a later spec can build on one part or on all of them.
+- A part includes only what it uses, from its own spec or an older one. Facts that several parts share go in the part of the section that introduces them.
+- `check.maude` loads the parts in the order they lean on each other, then `spec.maude`.
+- Give `links` all the parts of the spec in one run. It prints how many statements sit in sections no part claims; for the spec you convert that number must be zero.
+
+An older spec may already be split this way. Include the part you lean on, not its whole.
 
 Never change `spec.md`, the kernel, or another spec's model. If the spec looks wrong, that is a finding, and the check will show it.
 
@@ -130,6 +140,7 @@ endm
 - `start("<name>")` is a soup the search starts from. Choose the smallest world in which every rule can fire: two of each kind of thing is usually enough, since one cannot show a conflict between two. Add a second start only when one world cannot reach everything.
 - `said(SOUP)` joins the sayings of every loaded spec, the older ones included.
 - Examples do not go here: each is a `scenario` in `spec.maude`, under the tag of the statement that gives it.
+- An operator takes five arguments at most; the linter refuses more. Group what belongs together into one value (`tally(COMMENTS, DEFERRALS)`).
 - Keep the world finite. A counter must stop (`upTo`), and a fact that is added twice must collapse (`eq refused(MEMBER) refused(MEMBER) = refused(MEMBER) .`). A rule that adds a fact fires only while the fact is not there: `crl [switch-turned-on] : { SOUP } => { switchOn SOUP } if not has(switchOn, SOUP) .` Without the condition the rule fires again in the state it made, forever. A check that does not end within two minutes is stopped and means the world grows without bound: find the rule that can fire again on its own result.
 
 ## Words

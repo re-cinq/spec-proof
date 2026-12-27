@@ -37,6 +37,10 @@ export interface LinkReport {
   skipped: string[];
   /** the spec the model states, when it names one that exists */
   specFile?: string;
+  /** the statements of that spec this model answers for: its list items, or those of the sections it claims */
+  claimed?: number[];
+  /** per spec, how many statements sit in sections no model given claims */
+  unclaimed?: Array<{ file: string; statements: number }>;
   problems: LinkProblem[];
 }
 
@@ -108,7 +112,7 @@ export function linkSpec(modelFile: string): LinkReport {
   const specTag = source.lines.flatMap((line) => {
     const [, name, path, sections] = SPEC_TAG.exec(commentOf(line)) ?? [];
 
-    return name && path ? [{ name, path, sections: sections?.split(",") ?? [] }] : [];
+    return name && path ? [{ name, path, sections: sections?.split(",").map((section) => section.replaceAll("+", " ")) ?? [] }] : [];
   })[0];
 
   if (!specTag) {
@@ -187,7 +191,16 @@ export function linkSpec(modelFile: string): LinkReport {
     }
   });
 
-  return { links, skipped: [...skipped], specFile, problems };
+  const statements = specLines.flatMap((text, index) => (isListItem(text) && anchorHash(text) ? [index + 1] : []));
+
+  return {
+    links,
+    skipped: [...skipped],
+    specFile,
+    claimed: statements.filter((line) => claimed?.has(line) ?? true),
+    unclaimed: [{ file: specFile, statements: statements.filter((line) => !(claimed?.has(line) ?? true)).length }],
+    problems,
+  };
 }
 
 const keyOf = ({ file, line, rule }: LinkProblem): string => `${file}:${line}:${rule}`;
@@ -220,7 +233,16 @@ export function linkSpecs(modelFiles: string[]): LinkReport {
   const kept = reports.flatMap((report) => report.problems.filter((each) => !elsewhere(each, report)));
   const once = [...new Map(kept.map((each) => [keyOf(each), each] as const)).values()];
 
-  return { links, skipped: [...new Set(reports.flatMap((each) => each.skipped))], problems: [...once, ...twice] };
+  const specFiles = [...new Set(reports.flatMap((each) => each.specFile ?? []))];
+  const unclaimed = specFiles.flatMap((file) => {
+    const parts = partsOf(file);
+    const answered = new Set(parts.flatMap((part) => part.claimed ?? []));
+    const all = (parts[0]?.claimed?.length ?? 0) + (parts[0]?.unclaimed?.[0]?.statements ?? 0);
+
+    return all === answered.size ? [] : [{ file, statements: all - answered.size }];
+  });
+
+  return { links, skipped: [...new Set(reports.flatMap((each) => each.skipped))], unclaimed, problems: [...once, ...twice] };
 }
 
 /** The model with every @L<line> anchor replaced by the hash of that line of its spec. */

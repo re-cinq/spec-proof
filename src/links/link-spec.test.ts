@@ -160,6 +160,22 @@ describe("a model of one section", () => {
     expect(linkSpec(sectionModel("spec.md#D3")).problems.map(({ rule }) => rule)).toEqual(["section-missing"]);
   });
 
+  it("claims the section headed D12 Locking when the tag says spec.md#D12+Locking", () => {
+    expect(linkSpec(sectionModel("spec.md#D12+Locking")).problems.map(({ line, rule }) => ({ line, rule }))).toEqual([
+      { line: 9, rule: "unmodelled-statement" },
+    ]);
+  });
+
+  it("counts 1 statement in sections no model claims for a model of spec.md#D1 alone", () => {
+    const file = sectionModel("spec.md#D1", ...OPENS);
+
+    expect(linkSpecs([file]).unclaimed?.map(({ statements }) => statements)).toEqual([1]);
+  });
+
+  it("counts no unclaimed statements for a model of the whole door spec", () => {
+    expect(linkSpecs([doorModel(...OPENS, ...NEVER_LOCKED)]).unclaimed).toEqual([]);
+  });
+
   it("reports lines 5 and 9 for a model of spec.md#D1,D12 that states nothing", () => {
     expect(linkSpec(sectionModel("spec.md#D1,D12")).problems.map(({ line }) => line)).toEqual([5, 9]);
   });
