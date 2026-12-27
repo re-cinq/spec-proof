@@ -11,8 +11,8 @@ for repetition in 1 2 3; do
   for pair in eval/corpus/*/; do
     for variant in original $(node -e 'for (const each of require(process.argv[1])) console.log(each.name)' "$PWD/${pair}mutants.json"); do
       echo "[spec-proof] $(basename "$pair")/$variant #$repetition"
-      node dist/eval/cli.js run "${pair%/}" "$variant" "$repetition" "$MODEL" "$RESULTS"
+      node "${SPEC_PROOF_EVAL_CLI:-dist/eval/cli.js}" run "${pair%/}" "$variant" "$repetition" "$MODEL" "$RESULTS"
     done
   done
 done
-node dist/eval/cli.js summary "$RESULTS"
+node "${SPEC_PROOF_EVAL_CLI:-dist/eval/cli.js}" summary "$RESULTS"

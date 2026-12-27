@@ -12,7 +12,7 @@ for repetition in 1 2 3; do
              "settings original" "settings tab-closes" "settings banner-in-content" "settings link-to-security"; do
     set -- $run
     echo "[spec-proof] $1/$2 #$repetition"
-    node dist/eval/cli.js run "eval/corpus/$1" "$2" "$repetition" "$MODEL" "$RESULTS"
+    node "${SPEC_PROOF_EVAL_CLI:-dist/eval/cli.js}" run "eval/corpus/$1" "$2" "$repetition" "$MODEL" "$RESULTS"
   done
 done
-node dist/eval/cli.js summary "$RESULTS"
+node "${SPEC_PROOF_EVAL_CLI:-dist/eval/cli.js}" summary "$RESULTS"
