@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { anchorHash } from "./anchor-hash.js";
-import { linkSpec, stampedModel } from "./link-spec.js";
+import { linkSpec, linkSpecs, stampedModel } from "./link-spec.js";
 
 const SPEC = ["# Door", "", "- The door opens when someone pushes it.", "- An open door is never locked.", ""].join("\n");
 
@@ -82,5 +82,54 @@ describe("stampedModel", () => {
     const file = doorModel("  *** @stmt D2 @L4 never locked", '  eq holds("door:D2", SOUP) = true .');
 
     expect(stampedModel(file)).toContain("*** @stmt D2 @d55f648e never locked");
+  });
+});
+
+function doorParts(parts: Record<string, string[]>): string[] {
+  const folder = mkdtempSync(join(tmpdir(), "spec-proof-links-"));
+
+  writeFileSync(join(folder, "spec.md"), SPEC);
+
+  return Object.entries(parts).map(([name, body]) => {
+    const file = join(folder, `${name}.maude`);
+
+    writeFileSync(file, ["*** A part of a door.", "*** @spec door spec.md", `mod ${name.toUpperCase()} is`, ...body, "endm", ""].join("\n"));
+
+    return file;
+  });
+}
+
+describe("linkSpecs", () => {
+  it("links D1 from opening.maude and D2 from locking.maude with nothing to fix", () => {
+    const report = linkSpecs(doorParts({ opening: OPENS, locking: NEVER_LOCKED }));
+
+    expect({ statements: report.links.map(({ statement }) => statement), problems: report.problems }).toEqual({
+      statements: ["door:D1", "door:D2"],
+      problems: [],
+    });
+  });
+
+  it("reports line 4 once as unmodelled when neither part states D2", () => {
+    const report = linkSpecs(doorParts({ opening: OPENS, hinges: [] }));
+
+    expect(report.problems.map(({ line, rule }) => ({ line, rule }))).toEqual([{ line: 4, rule: "unmodelled-statement" }]);
+  });
+
+  it("reports D1 tagged in opening.maude and again in locking.maude as duplicate-tag", () => {
+    const report = linkSpecs(doorParts({ opening: OPENS, locking: [...OPENS, ...NEVER_LOCKED] }));
+
+    expect(report.problems.map(({ rule }) => rule)).toEqual(["duplicate-tag"]);
+  });
+
+  it("finds nothing to fix when locking.maude names door:D1, which opening.maude tags", () => {
+    const usesD1 = [...NEVER_LOCKED, '  eq holds("door:D1", SOUP) = true .', ""];
+
+    expect(linkSpecs(doorParts({ opening: OPENS, locking: usesD1 })).problems).toEqual([]);
+  });
+
+  it("skips line 4 for both parts when hinges.maude skips @d55f648e", () => {
+    const report = linkSpecs(doorParts({ opening: OPENS, hinges: ["  *** @skip @d55f648e locks are outside the model"] }));
+
+    expect({ skipped: report.skipped, problems: report.problems }).toEqual({ skipped: ["d55f648e"], problems: [] });
   });
 });

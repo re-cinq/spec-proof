@@ -3,7 +3,7 @@ import { checkSpec } from "./check/check-spec.js";
 import { reportText } from "./check/report-text.js";
 import { writeFileSync } from "node:fs";
 import { enforce } from "./enforce.js";
-import { linkSpec, stampedModel } from "./links/link-spec.js";
+import { linkSpecs, stampedModel } from "./links/link-spec.js";
 import { lintFiles } from "./lint/lint.js";
 import { tellStory } from "./story/tell-story.js";
 
@@ -54,8 +54,7 @@ function links(parameters: string[]): number {
   if (parameters.includes("--fix")) {
     files.forEach((file) => writeFileSync(file, stampedModel(file)));
   }
-  const reports = files.map(linkSpec);
-  const report = { links: reports.flatMap((each) => each.links), skipped: reports.flatMap((each) => each.skipped), problems: reports.flatMap((each) => each.problems) };
+  const report = linkSpecs(files);
 
   if (parameters.includes("--json")) {
     console.log(JSON.stringify(report, null, 2));

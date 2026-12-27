@@ -150,6 +150,24 @@ describe("lint", () => {
     ).not.toContain("place-slot-and-within");
   });
 
+  const linesOfComments = (count: number): string =>
+    ["*** A model.", "mod MODEL is", ...Array.from({ length: count - 3 }, () => "  *** a line"), "endm", ""].join("\n");
+
+  it("reports a file of 201 lines at line 201", () => {
+    expect(lintSources([parseMaude("model.maude", linesOfComments(201))])).toEqual([
+      {
+        file: "model.maude",
+        line: 201,
+        rule: "file-length",
+        message: "201 lines; a file holds 200 at most: move a section of the spec into a file of its own and include it",
+      },
+    ]);
+  });
+
+  it("finds nothing to fix in a file of 200 lines", () => {
+    expect(lintSources([parseMaude("model.maude", linesOfComments(200))])).toEqual([]);
+  });
+
   it("reports the warning Maude gives for an operator used with a sort it was not declared for", () => {
     expect([...new Set(lintFiles([], "src/lint/fixtures/warned.maude").map(({ rule }) => rule))]).toEqual(["maude"]);
   });

@@ -1,6 +1,7 @@
 import { finding, withoutStrings, type Finding, type MaudeSource, type SourceLine } from "./parse-maude.js";
 
 const MAX_LINE_LENGTH = 120;
+const MAX_FILE_LENGTH = 200;
 const OUTSIDE_MODULE = new Set(["fmod", "mod", "endfm", "endm", "load"]);
 
 type LineCheck = (line: SourceLine) => string | null;
@@ -28,6 +29,7 @@ function lineFindings(source: MaudeSource): Finding[] {
 }
 
 function fileFindings(source: MaudeSource): Finding[] {
+  const length = source.text.trimEnd().split("\n").length;
   const first = { file: source.file, line: 1 };
   const last = { file: source.file, line: source.lines.length };
 
@@ -36,6 +38,15 @@ function fileFindings(source: MaudeSource): Finding[] {
     ...(source.text.endsWith("\n") && !source.text.endsWith("\n\n")
       ? []
       : [finding(last, "final-newline", "end the file with exactly one newline")]),
+    ...(length <= MAX_FILE_LENGTH
+      ? []
+      : [
+          finding(
+            { file: source.file, line: MAX_FILE_LENGTH + 1 },
+            "file-length",
+            `${length} lines; a file holds ${MAX_FILE_LENGTH} at most: move a section of the spec into a file of its own and include it`,
+          ),
+        ]),
   ];
 }
 

@@ -33,6 +33,8 @@ export interface LinkReport {
   links: Link[];
   /** the hashes of the statements the model leaves out on purpose */
   skipped: string[];
+  /** the spec the model states, when it names one that exists */
+  specFile?: string;
   problems: LinkProblem[];
 }
 
@@ -159,7 +161,41 @@ export function linkSpec(modelFile: string): LinkReport {
     }
   });
 
-  return { links, skipped: [...skipped], problems };
+  return { links, skipped: [...skipped], specFile, problems };
+}
+
+const keyOf = ({ file, line, rule }: LinkProblem): string => `${file}:${line}:${rule}`;
+
+/** Links the models given, where several files may each state a part of one spec: a statement is stated or skipped by exactly one of them. */
+export function linkSpecs(modelFiles: string[]): LinkReport {
+  const reports = modelFiles.map(linkSpec);
+  const links = reports.flatMap((each) => each.links);
+  const partsOf = (specFile: string): LinkReport[] => reports.filter((each) => each.specFile === specFile);
+  const stated = new Map<string, Link[]>();
+
+  for (const link of links) {
+    stated.set(link.statement, [...(stated.get(link.statement) ?? []), link]);
+  }
+  const twice = [...stated.values()].flatMap(([first, ...others]) =>
+    first === undefined
+      ? []
+      : others.map(({ statement, model }) =>
+          problem(model.file, model.line, "duplicate-tag", `the statement ${statement} is tagged in ${first.model.file} as well`),
+        ),
+  );
+  const elsewhere = (each: LinkProblem, report: LinkReport): boolean => {
+    const parts = partsOf(report.specFile ?? "");
+    const name = /^(\S+) is used but/.exec(each.message)?.[1] ?? "";
+
+    if (each.rule === "untagged-name") return stated.has(name);
+    if (each.rule !== "unmodelled-statement") return false;
+
+    return parts.some((part) => !part.problems.some((other) => keyOf(other) === keyOf(each)));
+  };
+  const kept = reports.flatMap((report) => report.problems.filter((each) => !elsewhere(each, report)));
+  const once = [...new Map(kept.map((each) => [keyOf(each), each] as const)).values()];
+
+  return { links, skipped: [...new Set(reports.flatMap((each) => each.skipped))], problems: [...once, ...twice] };
 }
 
 /** The model with every @L<line> anchor replaced by the hash of that line of its spec. */
