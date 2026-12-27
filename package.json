@@ -29,6 +29,7 @@
     "!dist/eval",
     "kernel",
     "skills",
+    "examples/library",
     "agents"
   ],
   "engines": {
