@@ -2,7 +2,7 @@
 title: Glossary
 description: The words of spec-proof, one line each.
 sidebar:
-  order: 9
+  order: 10
 ---
 
 | Word | Meaning |
@@ -32,3 +32,5 @@ sidebar:
 | **Phrase** | The words for a fact (`say`, `unsay`), a rule (`act`) or a statement (`claim`). |
 | **Link** | The tie from a statement's line in the spec to the part of the model that states it. |
 | **Tag** | A comment that makes a link: `@spec`, `@stmt`, `@skip`. |
+| **Drift** | A spec and its model no longer saying the same: a statement reworded, removed or added, a heading renamed, a model edited. |
+| **Model stamp** | The hash of the model text under a tag, `=<8 hex digits>`, written by `links --agree`. |

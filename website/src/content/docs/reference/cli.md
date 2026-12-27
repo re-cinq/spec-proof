@@ -9,7 +9,7 @@ sidebar:
 usage:
   spec-proof lint [--load <check.maude>] <file.maude>...
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
-  spec-proof links [--fix] [--json] <spec.maude>...
+  spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
   spec-proof kernel
   spec-proof version
@@ -68,7 +68,7 @@ Prints the story, or `Kept: <statement> holds in every state the model reaches.`
 ## links
 
 ```sh
-spec-proof links [--fix] [--json] <spec.maude>...
+spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
 ```
 
 Links every statement of each spec to the part of its model that states it. This command does not run Maude.
@@ -76,10 +76,14 @@ Links every statement of each spec to the part of its model that states it. This
 | Argument | Meaning |
 |---|---|
 | `<spec.maude>...` | one or more models, each with a `@spec` tag |
-| `--fix` | first rewrite each file, replacing `@L<line>` anchors with hashes |
+| `--fix` | first rewrite each file with what needs no judgement: `@L<line>` anchors become hashes, the tag of a removed statement under which the model states nothing is deleted, a `@skip` of a statement that is gone is deleted, and the claim of a renamed heading is rewritten. It never writes a model stamp |
+| `--agree` | write or refresh the model stamp (`=<8 hex digits>`) of every tag, after a person has read the model against its statements |
+| `--since <git-ref>` | read each spec as it was at that commit, so a broken link is told exactly as reworded or removed, with the old and the present words. Without it, or where git has no answer, the kind is guessed from the words in the tag. An unknown commit is an error |
 | `--json` | print links and problems as JSON |
 
-Prints one line per link: the statement, its place in the spec, its place in the model, and the rule labels and operators under the tag. Then one line per problem. Exits 0 with `<n> statements linked`, 1 with `<n> to fix`. See [link tags](/spec-proof/reference/link-tags/).
+Prints one line per link: the statement, its place in the spec, its place in the model, and the rule labels and operators under the tag. Then one line per problem. Exits 0 with `<n> statements linked`, 1 with `<n> to fix`, 2 when the command could not run. See [link tags](/spec-proof/reference/link-tags/) and [drift](/spec-proof/concepts/drift/).
+
+Lines inside a fenced code block of a spec are neither headings nor statements.
 
 ## lint
 

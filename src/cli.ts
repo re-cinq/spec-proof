@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 import { checkSpec } from "./check/check-spec.js";
 import { reportText } from "./check/report-text.js";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { enforce } from "./enforce.js";
-import { linkSpecs, statedByExampleOnly, stampedModel } from "./links/link-spec.js";
+import { agreeModels } from "./links/agree-models.js";
+import { linksText } from "./links/report-links.js";
+import { fixModels } from "./links/fix-links.js";
+import { linkSpecs } from "./links/link-spec.js";
 import { lintFiles } from "./lint/lint.js";
 import { KERNEL_FOLDER } from "./maude/run-maude.js";
 import { tellStory } from "./story/tell-story.js";
@@ -11,7 +14,7 @@ import { tellStory } from "./story/tell-story.js";
 const USAGE = `usage:
   spec-proof lint [--load <check.maude>] <file.maude>...
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
-  spec-proof links [--fix] [--json] <spec.maude>...
+  spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
   spec-proof kernel
   spec-proof version`;
@@ -54,33 +57,23 @@ function check(parameters: string[]): number {
 }
 
 function links(parameters: string[]): number {
-  const files = parameters.filter((parameter) => !parameter.startsWith("--"));
+  const sinceAt = parameters.indexOf("--since");
+  const since = sinceAt < 0 ? undefined : parameters[sinceAt + 1];
+  const files = parameters.filter((parameter, index) => !parameter.startsWith("--") && (sinceAt < 0 || index !== sinceAt + 1));
 
+  enforce(sinceAt < 0 || (since !== undefined && !since.startsWith("--")), USAGE);
   enforce(files.length > 0, USAGE);
+  const options = since === undefined ? {} : { since };
+
   if (parameters.includes("--fix")) {
-    files.forEach((file) => writeFileSync(file, stampedModel(file)));
+    fixModels(files, options);
   }
-  const report = linkSpecs(files);
-
-  if (parameters.includes("--json")) {
-    console.log(JSON.stringify(report, null, 2));
-  } else {
-    for (const { statement, spec, model } of report.links) {
-      console.log(`${statement}  ${spec.file}:${spec.line}  ${model.file}:${model.line}  ${[...model.rules, ...model.operators].join(" ")}`);
-    }
-    for (const { file, line, rule, message } of report.problems) {
-      console.log(`${file}:${line}  ${rule}  ${message}`);
-    }
-    const examples = statedByExampleOnly(report.links);
-
-    if (examples.length > 0) {
-      console.log(`${examples.length} statements stated by an example alone, which no other spec can break: ${examples.join(" ")}`);
-    }
-    for (const { file, statements } of report.unclaimed ?? []) {
-      console.log(`${file}  ${statements} statements in sections no model given claims`);
-    }
-    console.log(report.problems.length === 0 ? `${report.links.length} statements linked` : `${report.problems.length} to fix`);
+  if (parameters.includes("--agree")) {
+    agreeModels(files);
   }
+  const report = linkSpecs(files, options);
+
+  console.log(parameters.includes("--json") ? JSON.stringify(report, null, 2) : linksText(report).join("\n"));
 
   return report.problems.length === 0 ? 0 : 1;
 }
@@ -102,5 +95,10 @@ function version(): number {
 const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story, check, links, kernel, version };
 const [command = "", ...parameters] = process.argv.slice(2);
 
-enforce(COMMANDS[command], USAGE);
-process.exitCode = COMMANDS[command](parameters);
+try {
+  enforce(COMMANDS[command], USAGE);
+  process.exitCode = COMMANDS[command](parameters);
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 2;
+}

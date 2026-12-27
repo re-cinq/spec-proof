@@ -14,7 +14,7 @@ The three commands that judge exit 0 when there is nothing to do and 1 otherwise
 | Command | Exits 1 when |
 |---|---|
 | `lint` | any file has something to fix, or Maude warns while loading |
-| `links` | a statement has no model, a tag has no statement, or a link is stale |
+| `links` | a statement has no model, a tag has no statement, or a link is broken |
 | `check` | any judgement is left to settle |
 
 Run them in that order. A model that does not lint may not load, and a model that is not linked may leave half the spec out.
@@ -35,6 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -49,12 +51,14 @@ jobs:
       - name: Lint
         run: spec-proof lint --load specs/gate/check.maude specs/gate/*.maude
       - name: Link
-        run: spec-proof links specs/gate/spec.maude
+        run: spec-proof links --since origin/${{ github.base_ref }} specs/gate/spec.maude
       - name: Check
         run: spec-proof check specs/gate/check.maude GATE-CHECK
 ```
 
 The first line of your `check.maude` is `load spec-proof.maude`. The command tells Maude where the kernel it was installed with is, so the path is the same on your machine and in the job.
+
+`--since` makes `links` say exactly which statement a pull request reworded or removed, by reading the spec at the base commit; it needs that commit in the checkout, so give `actions/checkout` `fetch-depth: 0` (or fetch the base branch). Without it `links` falls back to guessing from word overlap.
 
 Pin the version, as above. A newer kernel can find a contradiction an older one missed, and a pull request should not start failing because of a release it did not ask for.
 

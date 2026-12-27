@@ -18,6 +18,10 @@ describe("lint", () => {
     expect(lintFiles([...KERNEL, ...LIBRARY], "examples/library/check.maude")).toEqual([]);
   });
 
+  it("finds no duplicate-tag in two tags FR1 and FR2 that both carry a model stamp", () => {
+    expect(rulesIn(inModule("*** @stmt FR1 @70eabaa0 =1e7912b3 the door opens", "*** @stmt FR2 @d55f648e =00000000 the door shuts"))).not.toContain("duplicate-tag");
+  });
+
   it("finds nothing to fix in a module with one labelled, phrased rule", () => {
     expect(
       rulesIn(
@@ -62,6 +66,7 @@ describe("lint", () => {
       text: inModule("eq act('door-opens) = \"The door moves.\" .", "eq act('door-shuts) = \"The door moves.\" ."),
     },
     { rule: "duplicate-tag", text: inModule("*** @stmt FR1 the door opens", "*** @stmt FR1 the door shuts") },
+    { rule: "duplicate-tag", text: inModule("*** @stmt FR1 @70eabaa0 =1e7912b3 the door opens", "*** @stmt FR1 @d55f648e =00000000 the door shuts") },
     { rule: "fact-phrase", text: inModule("op door : Bool -> Fact [ctor] .") },
     { rule: "rule-phrase", text: inModule("vars REST : Soup .", "rl [door-opens] : { REST } => { REST } .") },
     { rule: "statement-phrase", text: inModule("vars REST : Soup .", 'eq holds("doors:D1", REST) = true .') },
