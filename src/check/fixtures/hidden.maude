@@ -1,5 +1,5 @@
 *** A check that must report a part one statement hides while another shows its label.
-load ../../../kernel/all.maude
+load spec-proof.maude
 
 mod HIDDEN is
   including SOUP .

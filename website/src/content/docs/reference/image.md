@@ -5,9 +5,13 @@ sidebar:
   order: 7
 ---
 
-The `Dockerfile` at the root of the repository builds an image for a pipeline station or a machine without Node and Maude.
+The image is for a pipeline station or a machine without Node and Maude. Every release pushes it under its version and as `latest`:
 
-No image has been published yet. Build it yourself:
+```sh
+docker pull ghcr.io/re-cinq/spec-proof:v0.1.0
+```
+
+The `Dockerfile` at the root of the repository builds the same image from source:
 
 ```sh
 docker build -t spec-proof:local .
@@ -31,14 +35,14 @@ docker build -t spec-proof:local .
 Mount the folder that holds your specs at `/work`. What follows the image name are the arguments of [the command](/spec-proof/reference/cli/).
 
 ```sh
-docker run --rm -v "$PWD":/work spec-proof:local check examples/library/check.maude LIBRARY-CHECK
-docker run --rm -v "$PWD":/work spec-proof:local story examples/library/check.maude LIBRARY-CHECK library lending:L3
+docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:v0.1.0 check examples/library/check.maude LIBRARY-CHECK
+docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:v0.1.0 story examples/library/check.maude LIBRARY-CHECK library lending:L3
 ```
 
-A check file loads the kernel by a relative path. Inside the repository that path points into the mounted folder. For specs in another repository, load the kernel the image carries:
+The examples of the repository load the kernel by a relative path, which points into the mounted folder. For specs in another repository, load the kernel the image carries, by name:
 
 ```maude
-load /opt/spec-proof/kernel/all.maude
+load spec-proof.maude
 ```
 
 `links --fix` writes to the mounted files as the user `node`, so that user must be allowed to write there.
@@ -52,4 +56,4 @@ load /opt/spec-proof/kernel/all.maude
 
 ## Publishing
 
-`.github/workflows/image.yml` builds the image and pushes it to `ghcr.io/re-cinq/spec-proof:<tag>` when a tag starting with `v` is pushed. No such tag exists yet.
+`.github/workflows/release.yml` builds the image and pushes it to `ghcr.io/re-cinq/spec-proof` when a tag starting with `v` is pushed. It carries two tags: the version, such as `v0.1.0`, and `latest`. The image is built for Linux on x86-64 only, because that is the Maude build it downloads.

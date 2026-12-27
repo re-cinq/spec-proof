@@ -139,7 +139,7 @@ spec-proof lint --load examples/tutorials/my-gate/check.maude kernel/*.maude exa
 ```
 
 ```
-12 files, nothing to fix
+13 files, nothing to fix
 ```
 
 ```sh

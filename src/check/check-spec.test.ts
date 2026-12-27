@@ -104,6 +104,12 @@ describe("checkSpec on the door fixture", () => {
 });
 
 describe("checkSpec on the hidden fixture", () => {
+  it("finds the kernel that hidden.maude loads by the name spec-proof.maude", () => {
+    expect(checkSpec({ checkFile: "src/check/fixtures/hidden.maude", module: "HIDDEN-CHECK" }).walked).toEqual([
+      { start: "open page", states: 1 },
+    ]);
+  });
+
   it("reports a conflict when page:P1 hides the part save and page:P2 shows its label", () => {
     const hidden = checkSpec({ checkFile: "src/check/fixtures/hidden.maude", module: "HIDDEN-CHECK" });
 

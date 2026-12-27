@@ -21,7 +21,7 @@ Run them in that order. A model that does not lint may not load, and a model tha
 
 ## 2. The job
 
-spec-proof is not published yet, so the job builds it from the repository. This is what the project's own workflow does, with the paths of your specs in the last three steps:
+The job installs spec-proof from npm and Maude from its releases, then runs the three commands on your specs:
 
 ```yaml
 name: specs
@@ -35,10 +35,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: re-cinq/spec-proof
-          path: spec-proof
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -48,17 +44,19 @@ jobs:
           echo "${MAUDE_SHA256}  maude.zip" | sha256sum -c -
           unzip -q maude.zip -d "$RUNNER_TEMP/maude"
           echo "MAUDE=$RUNNER_TEMP/maude/maude" >> "$GITHUB_ENV"
-      - name: Build spec-proof
-        run: cd spec-proof && npm ci && npm run build
+      - name: Install spec-proof
+        run: npm install -g @re-cinq/spec-proof@0.1.0
       - name: Lint
-        run: node spec-proof/dist/cli.js lint --load specs/gate/check.maude spec-proof/kernel/*.maude specs/gate/*.maude
+        run: spec-proof lint --load specs/gate/check.maude specs/gate/*.maude
       - name: Link
-        run: node spec-proof/dist/cli.js links specs/gate/spec.maude
+        run: spec-proof links specs/gate/spec.maude
       - name: Check
-        run: node spec-proof/dist/cli.js check specs/gate/check.maude GATE-CHECK
+        run: spec-proof check specs/gate/check.maude GATE-CHECK
 ```
 
-Your `check.maude` loads the kernel by a relative path, so with this layout its first line is `load ../../spec-proof/kernel/all.maude`.
+The first line of your `check.maude` is `load spec-proof.maude`. The command tells Maude where the kernel it was installed with is, so the path is the same on your machine and in the job.
+
+Pin the version, as above. A newer kernel can find a contradiction an older one missed, and a pull request should not start failing because of a release it did not ask for.
 
 ## 3. A limit on time
 
@@ -68,7 +66,7 @@ A model whose world grows without bound never finishes. Give Maude a limit so th
       - name: Check
         env:
           SPEC_PROOF_MAUDE_TIMEOUT_MS: 60000
-        run: node spec-proof/dist/cli.js check specs/gate/check.maude GATE-CHECK
+        run: spec-proof check specs/gate/check.maude GATE-CHECK
 ```
 
 When the limit is hit the command says `Maude did not finish check.maude in time: the model's world may grow without bound`. The usual causes: a counter with no top (use `upTo`), or a fact that can be added again and again (add an equation that makes two of the same collapse into one).
