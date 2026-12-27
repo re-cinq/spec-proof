@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { maudeBinary } from "../maude/run-maude.js";
 import { assemble } from "./assemble.js";
 import type { Pair } from "./corpus.js";
+import { GEMINI_POLICY, geminiCommand, geminiUsage, isGemini, type AgentUsage } from "./gemini-agent.js";
 import { score, type Score } from "./score.js";
 
 const PACKAGE = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -78,6 +79,12 @@ function parsed(stdout: string): AgentAnswer {
   }
 }
 
+function claudeUsage(stdout: string): AgentUsage {
+  const answer = parsed(stdout);
+
+  return { turns: answer.num_turns ?? null, tokens: tokensOf(answer.usage), costUsd: answer.total_cost_usd ?? null, ended: answer.subtype ?? null };
+}
+
 /** One conversion by one fresh agent, scored by the tools, appended to the results file as one JSON line. */
 export function runConversion({ pair, variant, repetition, model, resultsFile, minutes }: RunRequest): RunResult {
   const folder = mkdtempSync(join(tmpdir(), `spec-proof-run-${pair.name}-${variant}-${repetition}-`));
@@ -90,24 +97,28 @@ export function runConversion({ pair, variant, repetition, model, resultsFile, m
   chmodSync(join(tools, "bin", "spec-proof"), 0o755);
 
   const started = Date.now();
-  const agent = spawnSync("claude", agentCommand(model, pair.task), {
+  const policyFile = join(tools, "gemini-policy.toml");
+  writeFileSync(policyFile, GEMINI_POLICY);
+
+  const [binary, command] = isGemini(model) ? ["gemini", geminiCommand(model, pair.task, policyFile)] : ["claude", agentCommand(model, pair.task)];
+  const agent = spawnSync(binary, command, {
     cwd: folder,
     env: { ...process.env, PATH: `${join(tools, "bin")}:${process.env.PATH ?? ""}`, MAUDE: maudeBinary(), PWD: folder },
     encoding: "utf8",
     timeout: minutes * 60_000,
     maxBuffer: 1 << 28,
   });
-  const answer = parsed(agent.stdout ?? "");
+  const usage = isGemini(model) ? geminiUsage(agent.stdout ?? "") : claudeUsage(agent.stdout ?? "");
   const result: RunResult = {
     ...score(pair, variant, work),
     repetition,
     model,
     folder,
     minutes: Math.round((Date.now() - started) / 6000) / 10,
-    turns: answer.num_turns ?? null,
-    tokens: tokensOf(answer.usage),
-    costUsd: answer.total_cost_usd ?? null,
-    agentEnded: agent.signal === "SIGTERM" ? "out of time" : (answer.subtype ?? `exit ${agent.status}`),
+    turns: usage.turns,
+    tokens: usage.tokens,
+    costUsd: usage.costUsd,
+    agentEnded: agent.signal === "SIGTERM" ? "out of time" : (usage.ended ?? `exit ${agent.status}`),
   };
 
   appendFileSync(resultsFile, `${JSON.stringify(result)}\n`);
