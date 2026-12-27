@@ -4,9 +4,18 @@
   "description": "Specs as Maude models: a generic kernel, a linter, and counterexamples told in plain words",
   "type": "module",
   "license": "UNLICENSED",
-  "bin": { "spec-proof": "dist/cli.js" },
-  "files": ["dist", "kernel", "skills"],
-  "engines": { "node": ">=22" },
+  "bin": {
+    "spec-proof": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "kernel",
+    "skills",
+    "agents"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
