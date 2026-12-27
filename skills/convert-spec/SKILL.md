@@ -114,6 +114,8 @@ A spec that speaks of time ("after 2 steps", "expires") uses the kernel's clock:
 
 - `*** @spec <name> spec.md` goes on the second line of `spec.maude`, above the module.
 - `*** @stmt <id> @L<line> <the statement in a few words>` goes directly above what states it, with no blank line between. `<line>` is the statement's line number in `spec.md`.
+- Optional: `links --agree` adds a model stamp, `*** @stmt R6 @f98e031c =3b9a41c7 ...`; `links` then reports `model-changed` when the model under it is edited. Never write one by hand, and never run `--agree` to silence `model-changed` before you have read the model again against the statement.
+- A `statement-reworded` problem means the spec's words changed: read the model again against them, then write `@L<line>` again. Only a `statement-removed` tag that models nothing is deleted by `--fix`. Fenced code blocks of the spec are not statements.
 - Two statements stated by one block get two tag lines, one under the other.
 - Run `spec-proof links --fix specs/<name>/spec.maude`. It replaces each `@L<line>` with a hash of the statement's words. Do not write hashes yourself.
 - Every statement name you use, such as `"reservations:R6"`, needs its tag.

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `links` ignores fenced code blocks of a spec: their lines are no headings, statements or link targets.
+- `links` says what kind of drift a broken tag is: `statement-reworded` (replaces `stale-link`; never fixed) or `statement-removed`. `--fix` deletes the tag of a removed statement when nothing it covers is a rule or an operator, and follows a renamed heading when one unclaimed heading holds all the statements a part links.
+- A `@stmt` tag may carry a model stamp, `=<8 hex>`. `links` reports `model-changed` when the model under it differs; `links --agree` writes it; `--fix` never does.
+
 ## 0.1.1
 
 The same command and kernel as 0.1.0, published again so that the package page on npm shows the README. Version 0.1.0 was published by hand and its page came out without one.

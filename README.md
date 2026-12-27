@@ -39,7 +39,7 @@ One verdict for every example, rule, statement, amendment and promise. A change 
 The shortest way from a starting state to a broken statement, in the phrases the spec itself gives.
 
 **`links`** *Is every sentence of the spec in the model?*
-Each statement is tied to the part of the model that states it by a hash of its words. A statement left out is reported, and so is one reworded since.
+Each statement is tied to the part of the model that states it by a hash of its words. A statement left out is reported, and so is one reworded or removed since, a renamed heading, and a model edited under a statement that did not change (`links --agree` stamps the model). `links --fix` repairs only what needs no judgement: hashes, tags of removed statements that model nothing, a renamed heading. Fenced code blocks of a spec are not spec text.
 
 **`lint`** *Can a person read this model?*
 Format, names, duplicates, a phrase for every fact and rule, and every warning Maude prints while loading.

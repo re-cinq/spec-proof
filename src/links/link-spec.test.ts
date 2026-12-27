@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -58,7 +59,7 @@ describe("linkSpec", () => {
 
   it.each([
     { rule: "unmodelled-statement", body: OPENS },
-    { rule: "stale-link", body: [...OPENS, "  *** @stmt D2 @00000000 gone", '  eq holds("door:D2", SOUP) = true .'] },
+    { rule: "statement-removed", body: [...OPENS, "  *** @stmt D2 @00000000 gone", '  eq holds("door:D2", SOUP) = true .'] },
     { rule: "unstamped-tag", body: [...OPENS, "  *** @stmt D2 @L4 never locked", '  eq holds("door:D2", SOUP) = true .'] },
     { rule: "unlinked-tag", body: [...OPENS, "  *** @stmt D2 never locked", '  eq holds("door:D2", SOUP) = true .'] },
     { rule: "untagged-name", body: [...OPENS, ...NEVER_LOCKED, '  eq holds("door:D3", SOUP) = true .'] },
@@ -186,5 +187,126 @@ describe("statedByExampleOnly", () => {
     const example = ["  *** @stmt D2 @d55f648e an open door is never locked", '  eq scenario("door:D2") = true .', ""];
 
     expect(statedByExampleOnly(linkSpec(doorModel(...OPENS, ...example)).links)).toEqual(["door:D2"]);
+  });
+});
+
+function modelWithSpec(specLines: string[], tag: string, ...body: string[]): string {
+  const folder = mkdtempSync(join(tmpdir(), "spec-proof-links-"));
+
+  writeFileSync(join(folder, "spec.md"), specLines.join("\n"));
+  writeFileSync(join(folder, "opening.maude"), ["*** A door.", `*** @spec door ${tag}`, "mod OPENING is", ...body, "endm", ""].join("\n"));
+
+  return join(folder, "opening.maude");
+}
+
+describe("fenced code blocks of a spec", () => {
+  const FENCED_STATEMENT = ["# Door", "", "- The door opens when someone pushes it.", "", "```yaml", "- A fenced door never locks itself.", "```", ""];
+
+  it("reports nothing for a list item inside a ``` fence that the model does not tag", () => {
+    expect(rulesOf(modelWithSpec(FENCED_STATEMENT, "spec.md", ...OPENS))).toEqual([]);
+  });
+
+  it("reports nothing for a list item inside a ~~~ fence that the model does not tag", () => {
+    expect(rulesOf(modelWithSpec(FENCED_STATEMENT.map((line) => line.replace("```yaml", "~~~").replace(/^```$/, "~~~")), "spec.md", ...OPENS))).toEqual([]);
+  });
+
+  it("keeps the section D1 open across a `## notes` comment line inside a fence", () => {
+    const spec = ["# Door", "", "## D1 Opening", "", "```sh", "## notes", "```", "", "- The door opens when someone pushes it.", "", "## D2 Locking", ""];
+
+    expect(linkSpec(modelWithSpec(spec, "spec.md#D1")).problems.map(({ line, rule }) => ({ line, rule }))).toEqual([{ line: 9, rule: "unmodelled-statement" }]);
+  });
+
+  it("links line 3 alone, not its fenced copy, for @70eabaa0", () => {
+    const spec = ["# Door", "", "- The door opens when someone pushes it.", "", "```", "- The door opens when someone pushes it.", "```", ""];
+
+    expect(linkSpec(modelWithSpec(spec, "spec.md", ...OPENS)).links.map(({ spec: { line } }) => line)).toEqual([3]);
+  });
+
+  it("counts no unclaimed statements for a fenced list item outside the claimed section D1", () => {
+    const spec = ["# Door", "", "## D1 Opening", "", "- The door opens when someone pushes it.", "", "## D2 Notes", "", "```", "- An example list item.", "```", ""];
+
+    expect(linkSpecs([modelWithSpec(spec, "spec.md#D1", ...OPENS)]).unclaimed).toEqual([]);
+  });
+});
+
+describe("a tag whose hash no line of the spec carries", () => {
+  const REWORDED = ["  *** @stmt D2 @00000000 an open door is never locked or shut", '  eq holds("door:D2", SOUP) = true .', ""];
+  const problemsOf = (...body: string[]) => linkSpec(doorModel(...body)).problems.filter(({ rule }) => rule.startsWith("statement-"));
+
+  it("is statement-reworded naming line 4 and its present words when they share 6 of 8 words with the tag", () => {
+    expect(problemsOf(...OPENS, ...REWORDED)).toEqual([
+      {
+        file: expect.stringContaining("spec.maude"),
+        line: 7,
+        rule: "statement-reworded",
+        message: expect.stringMatching(/^@stmt D2 cites words that no line of \S+spec\.md carries; line 4 reads "An open door is never locked\." and the model under the tag must be read again against them$/),
+      },
+    ]);
+  });
+
+  it("is statement-removed and fixable when nothing stands under the tag D2 and nothing names door:D2", () => {
+    expect(problemsOf(...OPENS, "  *** @stmt D2 @00000000 gone entirely", "").map(({ rule, fixable }) => ({ rule, fixable }))).toEqual([{ rule: "statement-removed", fixable: true }]);
+  });
+
+  it("is statement-removed and not fixable when an invariant holds(door:D2) stands under the tag", () => {
+    expect(problemsOf(...OPENS, "  *** @stmt D2 @00000000 gone entirely", '  eq holds("door:D2", SOUP) = true .', "").map(({ rule, fixable, message }) => ({ rule, fixable, message }))).toEqual([
+      { rule: "statement-removed", fixable: undefined, message: expect.stringMatching(/; what the model states under it still stands$/) },
+    ]);
+  });
+
+  it("is statement-removed and not fixable, naming rule door-locks and operator lock, when they stand under the tag", () => {
+    const body = [...OPENS, "  *** @stmt D2 @00000000 gone entirely", "  op lock : -> Fact .", "  rl [door-locks] : { door(true) } => { door(false) } .", ""];
+
+    expect(problemsOf(...body).map(({ rule, fixable, message }) => ({ rule, fixable, message }))).toEqual([
+      {
+        rule: "statement-removed",
+        fixable: undefined,
+        message: expect.stringMatching(/^no line of \S+spec\.md carries @00000000, which @stmt D2 cites; the rules door-locks and the operators lock still stand under it$/),
+      },
+    ]);
+  });
+
+  it("is statement-removed when the only similar line is linked by another tag", () => {
+    const body = [...OPENS, ...NEVER_LOCKED, ...REWORDED.map((line) => line.replace("D2", "D3"))];
+
+    expect(problemsOf(...body).map(({ rule }) => rule)).toEqual(["statement-removed"]);
+  });
+});
+
+const sha8 = (text: string): string => createHash("sha256").update(text).digest("hex").slice(0, 8);
+const OPENS_RULE = "rl [door-opens] : { door(false) } => { door(true) } .";
+const stampedOpens = (stamp: string): string[] => [`  *** @stmt D1 @70eabaa0 =${stamp} the door opens`, `  ${OPENS_RULE}`, ""];
+
+describe("the model stamp of a tag", () => {
+  it("reports nothing for a tag whose =stamp is the hash of the text it covers", () => {
+    expect(rulesOf(doorModel(...stampedOpens(sha8(OPENS_RULE)), ...NEVER_LOCKED))).toEqual([]);
+  });
+
+  it("reports model-changed at line 4 naming door:D1 when the rule under its tag no longer hashes to =00000000", () => {
+    expect(linkSpec(doorModel(...stampedOpens("00000000"), ...NEVER_LOCKED)).problems).toMatchObject([
+      { line: 4, rule: "model-changed", message: expect.stringContaining("door:D1") },
+    ]);
+  });
+
+  it("still links the statement of a tag whose model changed", () => {
+    expect(linkSpec(doorModel(...stampedOpens("00000000"), ...NEVER_LOCKED)).links.map(({ statement }) => statement)).toEqual(["door:D1", "door:D2"]);
+  });
+
+  it("keeps the stamp when the model only gains a comment, spaces and a line break", () => {
+    const body = ["  *** @stmt D1 @70eabaa0 =" + sha8(OPENS_RULE) + " the door opens", "  rl [door-opens] :   { door(false) }   *** why", "     => { door(true) } .", ""];
+
+    expect(rulesOf(doorModel(...body, ...NEVER_LOCKED))).toEqual([]);
+  });
+
+  it("counts 2 statements without a model stamp when neither tag carries one", () => {
+    expect(linkSpec(doorModel(...OPENS, ...NEVER_LOCKED)).withoutModelStamp).toEqual(2);
+  });
+
+  it("counts 1 statement without a model stamp when D1 carries one", () => {
+    expect(linkSpec(doorModel(...stampedOpens(sha8(OPENS_RULE)), ...NEVER_LOCKED)).withoutModelStamp).toEqual(1);
+  });
+
+  it("sums the unstamped statements of two parts to 2", () => {
+    expect(linkSpecs(doorParts({ opening: OPENS, locking: NEVER_LOCKED })).withoutModelStamp).toEqual(2);
   });
 });

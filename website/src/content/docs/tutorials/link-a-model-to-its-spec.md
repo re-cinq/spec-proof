@@ -47,12 +47,12 @@ The hash is taken from the words in lower case, letters and digits only, without
 Change line 9 of `spec.md` to `- Nobody is inside without a ticket.` and run `spec-proof links` without `--fix`:
 
 ```
-gate/spec.maude:33  stale-link  no line of gate/spec.md carries @f453ea2f, which @stmt G3 cites
+gate/spec.maude:33  statement-removed  no line of gate/spec.md carries @f453ea2f, which @stmt G3 cites, and no unlinked statement reads like it
 gate/spec.md:9  unmodelled-statement  no @stmt tag of gate/spec.maude cites this statement (@40b79b6c); model it, or *** @skip @40b79b6c <why>
 2 to fix
 ```
 
-Two problems for one change. The tag cites words that are gone, and the new words have no model. That is the point: when the meaning of a statement changes, somebody has to look at the model again. When you have, write `@L9` in the tag and run `--fix`.
+Two problems for one change. The tag cites words that are gone, and the new words have no model. That is the point: when the meaning of a statement changes, somebody has to look at the model again. When you have, write `@L9` in the tag and run `--fix`. Had the tag's words been close to the new line, the problem would be `statement-reworded`, naming the line, and `--fix` would not touch it.
 
 ## 4. Add a statement
 

@@ -14,7 +14,7 @@ The three commands that judge exit 0 when there is nothing to do and 1 otherwise
 | Command | Exits 1 when |
 |---|---|
 | `lint` | any file has something to fix, or Maude warns while loading |
-| `links` | a statement has no model, a tag has no statement, or a link is stale |
+| `links` | a statement has no model, a tag has no statement, or a link is broken |
 | `check` | any judgement is left to settle |
 
 Run them in that order. A model that does not lint may not load, and a model that is not linked may leave half the spec out.

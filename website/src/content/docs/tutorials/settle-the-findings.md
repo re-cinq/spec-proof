@@ -33,7 +33,7 @@ and declare it in the model, beside the other declaration:
   eq amendedBy("lending:L6") = "reservations:R8" .
 ```
 
-The words of R8 changed, so its link is stale. Write the tag with the line number again, `@stmt R8 @L14 ...`, and let `spec-proof links --fix` stamp the new hash.
+The words of R8 changed, so its link is broken (`statement-reworded` or `statement-removed`). Write the tag with the line number again, `@stmt R8 @L14 ...`, and let `spec-proof links --fix` stamp the new hash.
 
 ## 2. The break: say the change, and show it is needed
 
