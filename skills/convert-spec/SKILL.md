@@ -61,7 +61,7 @@ Skip only what truly cannot be a fact, a rule or a saying. A skipped statement i
 - **The older statement is behaviour.** Override its effect operator with a conditional equation guarded by `not withdrawn("<older>:<id>", SOUP)`, and write an invariant for your own statement. The check leaves your override out and must see your invariant break.
 - **The older statement is a saying** (what a screen shows, what a service answers). Your statement's saying gives the same subject another value. The check sees the two disagree, and the declaration settles exactly that pair.
 
-Declare an amendment only where the spec's words say it changes or replaces something ("instead of", "no longer", "moves to"). If your spec does not mean to change the older one, declare nothing: the check must be allowed to report the break.
+Declare an amendment wherever the spec's words say it changes or replaces something ("instead of", "no longer", "moves to"), and nowhere else. The words decide, not your judgement of the result: when a statement claims to change an older one and you see that it says the same, declare it all the same. The check then reports the declaration as unneeded, which is how the author learns that the claimed change changes nothing; staying silent hides it. If your spec's words claim no change, declare nothing: the check must be allowed to report the break.
 
 **One statement that states two things** (two rules, or a rule and an invariant) gets one tag over all of them, with no blank line in between.
 
