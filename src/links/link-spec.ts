@@ -27,6 +27,8 @@ export interface LinkProblem {
   line: number;
   rule: string;
   message: string;
+  /** the statement an untagged-name problem is about, or the hash of the line an unmodelled-statement problem is about */
+  about?: string;
 }
 
 export interface LinkReport {
@@ -45,7 +47,8 @@ interface Tag {
   words: string;
 }
 
-const SPEC_TAG = /^\*\*\* @spec (\S+) (\S+)$/;
+const SPEC_TAG = /^\*\*\* @spec (\S+) ([^\s#]+)(?:#(\S+))?$/;
+const HEADING = /^(#{1,6})\s+(.*)$/;
 const STMT_TAG = /^\*\*\* @stmt (\S+)(?: @(\S+))?(?: (.*))?$/;
 const SKIP_TAG = /^\*\*\* @skip @(\S+) (.+)$/;
 const LINE_ANCHOR = /^L(\d+)$/;
@@ -77,15 +80,35 @@ function coveredBy(tag: Tag, source: MaudeSource): Pick<Link["model"], "kinds" |
   };
 }
 
-const problem = (file: string, line: number, rule: string, message: string): LinkProblem => ({ file, line, rule, message });
+const problem = (file: string, line: number, rule: string, message: string, about?: string): LinkProblem => ({
+  file,
+  line,
+  rule,
+  message,
+  ...(about === undefined ? {} : { about }),
+});
+
+const opens = (title: string, section: string): boolean => title.startsWith(section) && !/^[A-Za-z0-9]/.test(title.slice(section.length));
+
+/** The lines of the section a heading opens with these words: down to the next heading of its level or above. Null when no heading does. */
+function sectionLines(specLines: string[], section: string): number[] | null {
+  const start = specLines.findIndex((text) => opens(HEADING.exec(text)?.[2] ?? "", section));
+
+  if (start < 0) return null;
+  const level = HEADING.exec(specLines[start] ?? "")?.[1]?.length ?? 1;
+  const length = specLines.slice(start + 1).findIndex((text) => (HEADING.exec(text)?.[1]?.length ?? 7) <= level);
+  const end = length < 0 ? specLines.length : start + 1 + length;
+
+  return Array.from({ length: end - start }, (_, index) => start + 1 + index);
+}
 
 /** Links every tagged statement of one spec model to the line of its spec that says it, and reports what does not line up. */
 export function linkSpec(modelFile: string): LinkReport {
   const source = parseMaude(modelFile, readFileSync(modelFile, "utf8"));
   const specTag = source.lines.flatMap((line) => {
-    const [, name, path] = SPEC_TAG.exec(commentOf(line)) ?? [];
+    const [, name, path, sections] = SPEC_TAG.exec(commentOf(line)) ?? [];
 
-    return name && path ? [{ name, path }] : [];
+    return name && path ? [{ name, path, sections: sections?.split(",") ?? [] }] : [];
   })[0];
 
   if (!specTag) {
@@ -109,7 +132,10 @@ export function linkSpec(modelFile: string): LinkReport {
 
   const tags = tagsOf(source);
   const links: Link[] = [];
-  const problems: LinkProblem[] = [];
+  const problems: LinkProblem[] = specTag.sections
+    .filter((section) => sectionLines(specLines, section) === null)
+    .map((section) => problem(modelFile, 1, "section-missing", `no heading of ${specFile} starts with ${section}`));
+  const claimed = specTag.sections.length === 0 ? null : new Set(specTag.sections.flatMap((section) => sectionLines(specLines, section) ?? []));
 
   for (const tag of tags) {
     const lines = tag.anchor && HASH_ANCHOR.test(tag.anchor) ? (linesByHash.get(tag.anchor) ?? []) : [];
@@ -141,7 +167,7 @@ export function linkSpec(modelFile: string): LinkReport {
   for (const line of source.lines) {
     for (const [, id = ""] of line.code.matchAll(named)) {
       if (!tagged.has(id)) {
-        problems.push(problem(modelFile, line.number, "untagged-name", `${specTag.name}:${id} is used but no @stmt ${id} tag says which line of the spec it states`));
+        problems.push(problem(modelFile, line.number, "untagged-name", `${specTag.name}:${id} is used but no @stmt ${id} tag says which line of the spec it states`, `${specTag.name}:${id}`));
       }
     }
   }
@@ -156,8 +182,8 @@ export function linkSpec(modelFile: string): LinkReport {
   specLines.forEach((text, index) => {
     const hash = anchorHash(text);
 
-    if (isListItem(text) && hash && !linked.has(index + 1) && !skipped.has(hash)) {
-      problems.push(problem(specFile, index + 1, "unmodelled-statement", `no @stmt tag of ${modelFile} cites this statement (@${hash}); model it, or *** @skip @${hash} <why>`));
+    if (isListItem(text) && hash && (claimed?.has(index + 1) ?? true) && !linked.has(index + 1) && !skipped.has(hash)) {
+      problems.push(problem(specFile, index + 1, "unmodelled-statement", `no @stmt tag of ${modelFile} cites this statement (@${hash}); model it, or *** @skip @${hash} <why>`, hash));
     }
   });
 
@@ -184,13 +210,12 @@ export function linkSpecs(modelFiles: string[]): LinkReport {
         ),
   );
   const elsewhere = (each: LinkProblem, report: LinkReport): boolean => {
-    const parts = partsOf(report.specFile ?? "");
-    const name = /^(\S+) is used but/.exec(each.message)?.[1] ?? "";
-
-    if (each.rule === "untagged-name") return stated.has(name);
+    if (each.rule === "untagged-name") return stated.has(each.about ?? "");
     if (each.rule !== "unmodelled-statement") return false;
 
-    return parts.some((part) => !part.problems.some((other) => keyOf(other) === keyOf(each)));
+    return partsOf(report.specFile ?? "").some(
+      (part) => part.skipped.includes(each.about ?? "") || part.links.some(({ spec }) => spec.line === each.line),
+    );
   };
   const kept = reports.flatMap((report) => report.problems.filter((each) => !elsewhere(each, report)));
   const once = [...new Map(kept.map((each) => [keyOf(each), each] as const)).values()];

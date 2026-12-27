@@ -133,3 +133,34 @@ describe("linkSpecs", () => {
     expect({ skipped: report.skipped, problems: report.problems }).toEqual({ skipped: ["d55f648e"], problems: [] });
   });
 });
+
+const SECTIONS = ["# Door", "", "## D1 Opening", "", "- The door opens when someone pushes it.", "", "## D12 Locking", "", "- An open door is never locked.", ""].join("\n");
+
+function sectionModel(tag: string, ...body: string[]): string {
+  const folder = mkdtempSync(join(tmpdir(), "spec-proof-links-"));
+
+  writeFileSync(join(folder, "spec.md"), SECTIONS);
+  writeFileSync(join(folder, "opening.maude"), ["*** The opening of a door.", `*** @spec door ${tag}`, "mod OPENING is", ...body, "endm", ""].join("\n"));
+
+  return join(folder, "opening.maude");
+}
+
+describe("a model of one section", () => {
+  it("finds nothing to fix in a model of spec.md#D1 that states the one statement of that section", () => {
+    expect(linkSpec(sectionModel("spec.md#D1", ...OPENS)).problems).toEqual([]);
+  });
+
+  it("reports line 5 as unmodelled when a model of spec.md#D1 states nothing", () => {
+    expect(linkSpec(sectionModel("spec.md#D1")).problems.map(({ line, rule }) => ({ line, rule }))).toEqual([
+      { line: 5, rule: "unmodelled-statement" },
+    ]);
+  });
+
+  it("reports section-missing for spec.md#D3, a heading the spec does not have", () => {
+    expect(linkSpec(sectionModel("spec.md#D3")).problems.map(({ rule }) => rule)).toEqual(["section-missing"]);
+  });
+
+  it("reports lines 5 and 9 for a model of spec.md#D1,D12 that states nothing", () => {
+    expect(linkSpec(sectionModel("spec.md#D1,D12")).problems.map(({ line }) => line)).toEqual([5, 9]);
+  });
+});
