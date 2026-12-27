@@ -48,9 +48,9 @@ jobs:
           cache: npm
           registry-url: https://registry.npmjs.org
       - run: npm ci
+      # npm trades the identity of this workflow for the right to publish, from 11.5.1 on. Node 22 ships npm 10.
+      - run: npm install --global npm@11
       - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   image:
     needs: verify
