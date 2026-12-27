@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 0.1.2
+
+- The package ships `examples/library`, the worked example the convert-spec skill tells a converter to read. 0.1.1 left it out.
 - `links` reports `skip-stale` for a `@skip` whose statement is gone; `--fix` deletes it unless `--since` shows the statement was reworded.
 - A command that cannot run prints its reason in one line and exits 2, without a stack trace.
 - `links --since <git-ref>` answers `statement-reworded` and `statement-removed` from git: the line that carried the hash at that commit is followed through the diff to the line that replaced it, or to its removal, and the message quotes both wordings. A tag reported reworded onto a line no longer also leaves that line `unmodelled-statement`. Without `--since`, outside a repository, for a spec new since the ref, or for a hash the old file lacks, the word-overlap guess stays; an unknown ref is an error.
