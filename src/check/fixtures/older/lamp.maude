@@ -1,0 +1,15 @@
+*** An older spec's model: a lamp that breaks only where a hammer is.
+mod LAMP is
+  including SOUP .
+  protecting PHRASES .
+
+  ops lamp hammer : -> Fact [ctor] .
+
+  vars SOUP : Soup .
+
+  rl [lamp-breaks] : { lamp hammer SOUP } => { hammer SOUP } .
+
+  eq say(lamp) = "The lamp is whole." .
+  eq say(hammer) = "A hammer is there." .
+  eq act('lamp-breaks) = "The hammer breaks the lamp." .
+endm

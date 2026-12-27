@@ -67,6 +67,17 @@ describe("checkSpec on the library example", () => {
   });
 });
 
+describe("checkSpec on the room fixture", () => {
+  it("calls its own room-floods dead and leaves out lamp-breaks, the rule of an older spec that never fires here", () => {
+    const room = checkSpec({ checkFile: "src/check/fixtures/room.maude", module: "ROOM-CHECK" });
+
+    expect(room.judgements.filter(({ pass }) => pass === "rules").map(({ verdict, subject }) => `${verdict} ${subject}`)).toEqual([
+      "dead room-floods",
+      "ok room-opens",
+    ]);
+  });
+});
+
 describe("checkSpec on the door fixture", () => {
   const door = checkSpec({ checkFile: "src/check/fixtures/door.maude", module: "DOOR-CHECK" });
 

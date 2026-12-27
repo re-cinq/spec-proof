@@ -1,5 +1,6 @@
+import { dirname, resolve } from "node:path";
 import { enforce } from "../enforce.js";
-import { equationsOf, statementsOf } from "../lint/declarations.js";
+import { equationsOf, rulesOf, statementsOf } from "../lint/declarations.js";
 import { loadedSources } from "../maude/loaded-sources.js";
 import { runMaude } from "../maude/run-maude.js";
 import { tellStory } from "../story/tell-story.js";
@@ -82,7 +83,11 @@ function stuckTrace(answer: string): Pick<Judgement, "path" | "reaches"> {
 /** Checks one spec's model against the specs it includes: its examples, what the specs say about shared subjects, every statement in every reachable state, the amendments it declares, and what it promises. */
 export function checkSpec({ checkFile, module }: CheckRequest): Report {
   const ask = (commands: string[]): string[] => runMaude(checkFile, [`select ${module} .`, ...commands]).answers;
-  const equations = equationsOf(statementsOf(loadedSources(checkFile)));
+  const loaded = statementsOf(loadedSources(checkFile));
+  const equations = equationsOf(loaded);
+  const ownRules = new Set(
+    rulesOf(loaded.filter(({ file }) => dirname(resolve(file)) === dirname(resolve(checkFile)))).flatMap(({ label }) => label ?? []),
+  );
   const lefts = equations.map(({ left }) => left);
   const amendedBy = new Map(
     equations.flatMap(({ left, right }): Array<[string, string]> => {
@@ -142,13 +147,17 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
 
   const deadAnswers = ask(starts.flatMap((start) => [`red labelsOf(getRls(upModule('${module}, true))) .`, `red deadRules('${module}, start("${start}")) .`]));
   const labelsIn = (answer: string | undefined): string[] => [...(answer?.split("result ")[1] ?? "").matchAll(/'([a-z][a-z0-9-]*)/g)].map(([, label = ""]) => label);
-  const ruleJudgements = labelsIn(deadAnswers[0]).map((subject): Judgement => {
-    const fires = starts.some((_, index) => !labelsIn(deadAnswers[index * 2 + 1]).includes(subject));
-
-    return fires
-      ? { pass: "rules", verdict: "ok", subject, statements: [] }
-      : { pass: "rules", verdict: "dead", subject, statements: [], detail: "fires in no state the model reaches" };
-  });
+  const firesSomewhere = (subject: string): boolean =>
+    starts.some((_, index) => !labelsIn(deadAnswers[index * 2 + 1]).includes(subject));
+  /** A rule of an older spec is proven live by that spec's own check: here it is only judged where it fires. */
+  const ruleJudgements = labelsIn(deadAnswers[0])
+    .filter((subject) => ownRules.has(subject) || firesSomewhere(subject))
+    .map(
+      (subject): Judgement =>
+        firesSomewhere(subject)
+          ? { pass: "rules", verdict: "ok", subject, statements: [] }
+          : { pass: "rules", verdict: "dead", subject, statements: [], detail: "fires in no state the model reaches" },
+    );
 
   const conflicts = new Map(
     ask(starts.map((start) => `red conflictsReached('${module}, start("${start}")) .`))

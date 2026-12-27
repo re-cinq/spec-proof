@@ -1,0 +1,27 @@
+*** A check that walks no hammer: the older spec's rule never fires here, and one of its own never does either.
+load ../../../kernel/all.maude
+load older/lamp.maude
+
+mod ROOM is
+  including LAMP .
+
+  ops shut open : -> Fact [ctor] .
+
+  vars SOUP : Soup .
+
+  rl [room-opens] : { shut SOUP } => { open SOUP } .
+  rl [room-floods] : { open shut SOUP } => { SOUP } .
+
+  eq say(shut) = "The room is shut." .
+  eq say(open) = "The room is open." .
+  eq act('room-opens) = "Someone opens the room." .
+  eq act('room-floods) = "The room floods." .
+endm
+
+mod ROOM-CHECK is
+  including ROOM .
+  including STORY .
+
+  eq checked = "room" .
+  eq start("a lamp in a shut room") = lamp shut .
+endm
