@@ -11,7 +11,7 @@ The skill as fixed after the first stage A (`stage-a2-*.jsonl`).
 | Model | Valid | Found | False alarms per original | Stable | Cost | Minutes per run |
 |---|---|---|---|---|---|---|
 | Sonnet 5.6 | 24 of 24 | 18 of 18 | 0 | 8 of 8 | $6.70 | 1.0 |
-| Sonnet 5.5 | 23 of 24 | 18 of 18 | 0 on originals | 7 of 8 | $6.14 | 1.0 |
+| Sonnet 5.5 | 23 of 24 | 18 of 18 | 0 | 7 of 8 | $6.14 | 1.0 |
 | Gemini 4 Hydrogen | 23 of 24 | 18 of 18 | 0 | 8 of 8 | $7.29 | 2.6 |
 | Gemini 4 Argon | 22 of 24 | 18 of 18 | 0.17 | 7 of 8 | $5.85 | 4.3 |
 
