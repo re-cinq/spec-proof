@@ -16,6 +16,22 @@ Writing a model by hand is how you learn the tool. For a real set of specs, an a
 - The specs it builds on, with their models, which it may read and never edit.
 - The command `spec-proof`.
 
+## Run it with any agent tool
+
+The skill is a Markdown file read by path, and the instruction is plain text. Nothing in either belongs to one vendor's tool, so a converter is any agent that can read and write files in a folder and run the command `spec-proof`:
+
+```sh
+mkdir -p work/specs/gate && cp specs/gate/spec.md work/specs/gate/
+spec-proof workspace work
+cd work && your-agent "$(spec-proof prompt gate)"
+```
+
+Copy the models of the specs it builds on into `work/specs/` too. Then judge what the agent wrote with `lint`, `links` and `check`, and keep it only when they run.
+
+The agent needs three abilities and no more: read files, write files inside the folder, and run `spec-proof`. Keep it from starting other agents, whose cost and context the run would not show.
+
+`agents/convert-spec.md` is the same converter written as an agent file for one kind of pipeline: the model that was measured, its fallback, a time limit, and the prompt with `{spec}` for the spec's name. A pipeline with another format takes the prompt from `spec-proof prompt` and sets the rest in its own way. The measurements in this page were taken with two different agent tools on the same skill and prompt.
+
 ## What it writes
 
 Two files beside the spec, and nothing else:

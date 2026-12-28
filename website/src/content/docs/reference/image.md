@@ -25,6 +25,9 @@ docker build -t spec-proof:local .
 | Maude | 3.5.1 for Linux x86_64, downloaded from the Maude releases and checked against a pinned SHA-256 |
 | The command | `spec-proof` on the path, built from `src/` |
 | The kernel | `/opt/spec-proof/kernel` |
+| The skill | `/opt/spec-proof/skills/convert-spec/SKILL.md`, what a converter follows to turn a spec into a model |
+| The agent file | `/opt/spec-proof/agents/convert-spec.md`, the converter as an agent: model, fallback, time limit, prompt |
+| The worked example | `/opt/spec-proof/examples/library`, which the skill tells the converter to read |
 | `MAUDE` | `/opt/maude/maude` |
 | User | `node` |
 | Working folder | `/work` |
@@ -44,6 +47,17 @@ The examples of the repository load the kernel by a relative path, which points 
 ```maude
 load spec-proof.maude
 ```
+
+## Convert a spec in it
+
+The skill reads the kernel, itself and the worked example by paths relative to the folder the converter works in. A station that runs a converter in this image lays them out first, beside the specs, and asks for the instruction:
+
+```sh
+spec-proof workspace .
+spec-proof prompt gate
+```
+
+The image carries no model client and is tied to none: the station brings its own agent, of any vendor, and gives it the printed instruction. `agents/convert-spec.md` is that converter as an agent file for pipelines that read one. See [the convert-spec skill](/spec-proof/reference/convert-spec-skill/).
 
 `links --fix` writes to the mounted files as the user `node`, so that user must be allowed to write there.
 
