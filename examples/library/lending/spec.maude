@@ -1,18 +1,11 @@
 *** A library lends one book to its members. The older of the two example specs.
 *** @spec lending spec.md
 mod LENDING is
-  including SOUP .
+  including LIBRARY-WORDS .
   protecting SCREEN .
   protecting SERVICE .
   protecting PHRASES .
 
-  sorts Member Shelf .
-  ops anna ben : -> Member [ctor] .
-  op onShelf : -> Shelf [ctor] .
-  op lentTo : Member -> Shelf [ctor] .
-
-  op member : Member -> Fact [ctor] .
-  op book : Shelf -> Fact [ctor] .
   *** bookkeeping for L3: a member who asked for the book was turned away
   op refused : Member -> Fact [ctor] .
 

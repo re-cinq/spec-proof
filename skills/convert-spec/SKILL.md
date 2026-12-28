@@ -10,7 +10,8 @@ You turn one spec, written as prose, into a small Maude model. A machine then wa
 ## What you are given
 
 - `kernel/`: the shared modules. Read `kernel/soup.maude`, `kernel/agreement.maude`, `kernel/screen.maude`, `kernel/service.maude`, `kernel/phrases.maude` and `kernel/promise.maude` before writing. They are short.
-- `examples/library/`: a worked example, two specs with their models and one check file. Read it whole. Copy its shape.
+- `examples/library/`: a worked example, two specs with their models, the words they share and one check file. Read it whole. Copy its shape.
+- `specs/vocabulary/`, when the project has one: the words all its specs share. See "The shared vocabulary".
 - `specs/<name>/spec.md`: the spec to convert.
 - `specs/<other>/spec.md` and `spec.maude`: the specs yours builds on, already modelled. Read them, never edit them.
 - The command `spec-proof`, with `lint`, `links`, `check` and `story`.
@@ -20,7 +21,7 @@ You turn one spec, written as prose, into a small Maude model. A machine then wa
 Two files beside the spec, and nothing else, when the model fits in 200 lines:
 
 - `specs/<name>/spec.maude`: one module named after the spec in capitals (`RESERVATIONS`), no `load` lines.
-- `specs/<name>/check.maude`: loads `../../kernel/all.maude`, each spec yours builds on, then `spec.maude`, and holds one module named `<NAME>-CHECK`.
+- `specs/<name>/check.maude`: loads `../../kernel/all.maude`, the shared vocabulary when there is one (`../vocabulary/all.maude`), each spec yours builds on, then `spec.maude`, and holds one module named `<NAME>-CHECK`.
 
 **A longer model is split by the sections of the spec.** No file holds more than 200 lines; the linter refuses it. Cut where the spec cuts, never in the middle of a section:
 
@@ -39,11 +40,23 @@ An older spec's statements belong to its model. Never write an equation for an o
 ## How to work
 
 1. **Read the spec and list its statements.** Every list item is a statement. Give each a short id with a letter and a number, in order (`R1`, `R2`).
-2. **Read the older models.** Note the facts, rules and effect operators they already define. Reuse them. Defining a second fact for something an older spec already has makes the two specs talk past each other, and no contradiction between them can then be found.
+2. **Read the shared vocabulary, then the older models.** Note the facts, rules and effect operators they already define. Reuse them. Defining a second fact for something an older spec already has makes the two specs talk past each other, and no contradiction between them can then be found.
 3. **Decide what each statement is.** See the table below. Write it, with its tag directly above.
 4. **Write the check file.**
 5. **Run the tools and fix the model until they pass**, in this order: `lint`, then `links --fix`, then `check`. After any edit to the model, however small, run all three again: the last thing you do before you finish is see all three pass on the files as they are.
 6. **Read every finding of the check** and decide what it is, as described under "Reading the check".
+
+## The shared vocabulary
+
+Two specs can contradict each other only when they speak of the same fact or the same subject. A model built on words of its own can never be found wrong by another spec, and it can never find another spec wrong. So a project keeps the words its specs share in one place, `specs/vocabulary/`: Maude modules that name things (sorts, facts, a few helpers) and state nothing, and often `subjects.json`, a register that spells each request, tool and page once. `examples/library/vocabulary/library.maude` is a small one. If the project has no such folder, there is nothing to share yet and this section does not apply.
+
+- **Use its words.** When your spec speaks of something the vocabulary names, include that module and use that fact. Never declare a sort, a fact or an operator under a name the vocabulary has: the linter refuses it. If yours is a different thing, it needs a different name.
+- **A finer state is added, not copied.** When a shared fact fits but your spec tells apart a state it lacks, declare one more constructor of the vocabulary's sort in your module, as the reservations spec adds `heldFor` to `Shelf`. Do not make a second fact for the same thing.
+- **A missing word goes into the vocabulary.** When your spec speaks of a thing that other specs of the product will plainly speak of too (a kind of record, a role, a job, a page) and the vocabulary lacks it, add it there: one operator with a one-line comment saying what it is, in the file of its area. Only add. Never change or remove what is there, and write no statement, rule or tag in a vocabulary file. What only your own rules need, to notice that something happened, is bookkeeping and stays in your module.
+- **Spell a subject as the register does.** A request, a tool or a page is written exactly as `subjects.json` has it. What narrows it (a query, an argument, who asks) goes in the property or in the caller of `answersTo`, never in the subject: `answers("jobs:J4", "GET /jobs", "status when the state is dead", "200")`, not `"GET /jobs?state=dead"` under a new name. When your spec introduces a request, tool or page the register lacks, add its name to the register.
+- **Name a part of a screen as it is already named.** Before you name a part, look for it in the vocabulary and in the older models, and use that name.
+
+Give `lint` the vocabulary's files together with yours, so it can see a word declared twice.
 
 ## What a statement becomes
 
@@ -123,8 +136,9 @@ A spec that speaks of time ("after 2 steps", "expires") uses the kernel's clock:
 ## The check file
 
 ```
-*** What the check of the reservations spec runs: the kernel, the specs it leans on, where a search starts.
+*** What the check of the reservations spec runs: the kernel, the shared words, the specs, where a search starts.
 load ../../kernel/all.maude
+load ../vocabulary/all.maude
 load ../lending/spec.maude
 load spec.maude
 
@@ -166,7 +180,7 @@ Every fact, rule and statement gets a phrase, at the bottom of the module, so a 
 - Every `holds("<id>", ...)` has an equation that answers for any soup, usually `eq holds("<id>", SOUP) = true [owise] .`
 - No variable declared and unused, nothing written twice.
 
-Run `spec-proof lint --load specs/<name>/check.maude kernel/*.maude specs/*/spec.maude specs/<name>/check.maude`. Give it all the files in one run: some rules look across files.
+Run `spec-proof lint --load specs/<name>/check.maude kernel/*.maude specs/vocabulary/*.maude specs/*/spec.maude specs/<name>/check.maude` (leave the vocabulary out when the project has none). Give it all the files in one run: some rules look across files.
 
 ## Reading the check
 

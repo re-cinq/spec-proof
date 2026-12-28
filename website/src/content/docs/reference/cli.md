@@ -103,7 +103,7 @@ Checks that Maude files are formatted, readable and free of duplicates.
 Prints one line per finding, `<file>:<line>  <rule>  <message>`. Exits 0 with `<n> files, nothing to fix`, 1 with `<n> to fix`. See [lint rules](/spec-proof/reference/lint-rules/).
 
 ```sh
-spec-proof lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/*/spec.maude
+spec-proof lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/vocabulary/*.maude examples/library/*/spec.maude
 ```
 
 ## vocabulary

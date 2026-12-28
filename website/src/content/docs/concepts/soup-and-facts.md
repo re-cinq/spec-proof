@@ -13,7 +13,7 @@ A state is everything that is true at one moment. spec-proof writes it as a **so
 
 ## Facts
 
-A fact is a constructor of sort `Fact`. You declare the ones your spec speaks of:
+A fact is a constructor of sort `Fact`. The ones several specs speak of are declared once, in the [shared vocabulary](/spec-proof/concepts/shared-vocabulary/); the library's are in `examples/library/vocabulary/library.maude`:
 
 ```maude
   sorts Member Shelf .

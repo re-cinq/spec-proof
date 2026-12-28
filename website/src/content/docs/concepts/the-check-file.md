@@ -8,8 +8,9 @@ sidebar:
 Spec models carry no `load` lines. One file per check, `check.maude`, loads the kernel and the models, and says where a search starts.
 
 ```maude
-*** What the check of the reservations spec runs: the kernel, the specs it leans on, where a search starts.
+*** What the check of the reservations spec runs: the kernel, the shared words, the specs, where a search starts.
 load ../../kernel/all.maude
+load vocabulary/all.maude
 load lending/spec.maude
 load reservations/spec.maude
 
