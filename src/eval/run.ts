@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { maudeBinary } from "../maude/run-maude.js";
+import { instruction } from "../convert/converter.js";
 import { assemble } from "./assemble.js";
 import type { Pair } from "./corpus.js";
 import { GEMINI_POLICY, geminiCommand, geminiUsage, isGemini, type AgentUsage } from "./gemini-agent.js";
@@ -42,9 +43,6 @@ const TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Bash(spec-proof *)", "B
 
 /** what would let a converter hand its work to other agents, whose cost and context the run would not see */
 const NO_TOOLS = ["Agent", "Workflow", "ScheduleWakeup", "Artifact", "Skill"];
-
-export const instruction = (task: string): string =>
-  `Read skills/convert-spec/SKILL.md and follow it to convert specs/${task}/spec.md into specs/${task}/spec.maude and specs/${task}/check.maude. The command spec-proof is on the path. Work only inside this folder.`;
 
 /** The command line of one fresh converter: no personal settings, no other servers, tools limited to files in the folder and the spec-proof command. */
 export const agentCommand = (model: string, task: string): string[] => [

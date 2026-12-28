@@ -1,4 +1,4 @@
-import { instruction } from "./run.js";
+import { instruction } from "../convert/converter.js";
 
 interface GeminiModelStats {
   api?: { totalRequests?: number };
