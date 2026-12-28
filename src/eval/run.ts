@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { maudeBinary } from "../maude/run-maude.js";
 import { instruction } from "../convert/converter.js";
 import { assemble } from "./assemble.js";
+import { codexCommand, codexUsage, isCodex } from "./codex-agent.js";
 import type { Pair } from "./corpus.js";
 import { GEMINI_POLICY, geminiCommand, geminiUsage, isGemini, type AgentUsage } from "./gemini-agent.js";
 import { score, type Score } from "./score.js";
@@ -98,15 +99,20 @@ export function runConversion({ pair, variant, repetition, model, resultsFile, m
   const policyFile = join(tools, "gemini-policy.toml");
   writeFileSync(policyFile, GEMINI_POLICY);
 
-  const [binary, command] = isGemini(model) ? ["gemini", geminiCommand(model, pair.task, policyFile)] : ["claude", agentCommand(model, pair.task)];
+  const [binary, command, usageOf] = isCodex(model)
+    ? (["codex", codexCommand(model, pair.task), codexUsage] as const)
+    : isGemini(model)
+      ? (["gemini", geminiCommand(model, pair.task, policyFile), geminiUsage] as const)
+      : (["claude", agentCommand(model, pair.task), claudeUsage] as const);
   const agent = spawnSync(binary, command, {
     cwd: folder,
     env: { ...process.env, PATH: `${join(tools, "bin")}:${process.env.PATH ?? ""}`, MAUDE: maudeBinary(), PWD: folder },
     encoding: "utf8",
+    input: "",
     timeout: minutes * 60_000,
     maxBuffer: 1 << 28,
   });
-  const usage = isGemini(model) ? geminiUsage(agent.stdout ?? "") : claudeUsage(agent.stdout ?? "");
+  const usage = usageOf(agent.stdout ?? "");
   const result: RunResult = {
     ...score(pair, variant, work),
     repetition,
