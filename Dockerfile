@@ -21,6 +21,9 @@ WORKDIR /opt/spec-proof
 COPY --from=build /build/dist ./dist
 COPY --from=build /build/package.json ./
 COPY kernel ./kernel
+COPY skills ./skills
+COPY agents ./agents
+COPY examples/library ./examples/library
 RUN ln -s /opt/spec-proof/dist/cli.js /usr/local/bin/spec-proof && chmod +x dist/cli.js
 USER node
 WORKDIR /work

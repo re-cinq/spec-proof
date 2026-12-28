@@ -2,6 +2,7 @@
 import { checkSpec } from "./check/check-spec.js";
 import { reportText } from "./check/report-text.js";
 import { existsSync, readFileSync } from "node:fs";
+import { instruction, layOutWorkspace } from "./convert/converter.js";
 import { enforce } from "./enforce.js";
 import { agreeModels } from "./links/agree-models.js";
 import { linksText } from "./links/report-links.js";
@@ -16,6 +17,8 @@ const USAGE = `usage:
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
+  spec-proof workspace <folder>
+  spec-proof prompt <spec>
   spec-proof kernel
   spec-proof version`;
 
@@ -78,6 +81,24 @@ function links(parameters: string[]): number {
   return report.problems.length === 0 ? 0 : 1;
 }
 
+function workspace(parameters: string[]): number {
+  const [folder] = parameters;
+
+  enforce(folder, USAGE);
+  layOutWorkspace(folder).forEach((path) => console.log(path));
+
+  return 0;
+}
+
+function prompt(parameters: string[]): number {
+  const [spec] = parameters;
+
+  enforce(spec, USAGE);
+  console.log(instruction(spec));
+
+  return 0;
+}
+
 function kernel(): number {
   console.log(KERNEL_FOLDER);
 
@@ -92,7 +113,7 @@ function version(): number {
   return 0;
 }
 
-const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story, check, links, kernel, version };
+const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story, check, links, workspace, prompt, kernel, version };
 const [command = "", ...parameters] = process.argv.slice(2);
 
 try {

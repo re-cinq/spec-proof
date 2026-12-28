@@ -11,6 +11,8 @@ usage:
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
+  spec-proof workspace <folder>
+  spec-proof prompt <spec>
   spec-proof kernel
   spec-proof version
 ```
@@ -84,6 +86,19 @@ Links every statement of each spec to the part of its model that states it. This
 Prints one line per link: the statement, its place in the spec, its place in the model, and the rule labels and operators under the tag. Then one line per problem. Exits 0 with `<n> statements linked`, 1 with `<n> to fix`, 2 when the command could not run. See [link tags](/spec-proof/reference/link-tags/) and [drift](/spec-proof/concepts/drift/).
 
 Lines inside a fenced code block of a spec are neither headings nor statements.
+
+## workspace and prompt
+
+```sh
+spec-proof workspace <folder>
+spec-proof prompt <spec>
+```
+
+The two commands a converter needs, whatever tool runs the agent.
+
+`workspace` copies into the folder what the skill tells a converter to read by relative path: `kernel/`, `skills/convert-spec/SKILL.md` and `examples/library/`. It prints the three paths. The folder must exist; the specs go in its `specs/` folder.
+
+`prompt` prints the instruction for converting `specs/<spec>/spec.md`, the same words as the prompt of `agents/convert-spec.md`. Give them to the agent as its task. See [the convert-spec skill](/spec-proof/reference/convert-spec-skill/).
 
 ## lint
 

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `spec-proof workspace <folder>` lays out what a converter reads (kernel, skill, worked example) and `spec-proof prompt <spec>` prints its instruction, so a converter runs under any agent tool, from the package or the image.
+- The image carries the convert-spec skill, the agent file and the worked example under `/opt/spec-proof`, as the npm package does. Before, it held only the command and the kernel.
+
 ## 0.1.2
 
 - The package ships `examples/library`, the worked example the convert-spec skill tells a converter to read. 0.1.1 left it out.
