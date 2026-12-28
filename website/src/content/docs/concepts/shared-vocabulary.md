@@ -53,6 +53,16 @@ Sayings are compared by subject, as written. `GET /jobs/{id}` and `GET /jobs/:id
 
 A subject that matches no pattern is free text and is not judged. A project with an API description can generate the routes from it.
 
+A kind can also name a sort, which closes it: the things of that kind are the constants of that sort, and the vocabulary is the only place that declares them.
+
+```json
+{
+  "stations": { "sort": "Station", "names": ["enrol", "author"] }
+}
+```
+
+Each constant of a closed kind says its name once, `eq called(enrol) = "enrol" .`, and the name must be in the register. A spec that declares its own `enrolAt` of that sort is refused, so two specs cannot each keep a word of their own for one station.
+
 ## What the linter holds
 
 | Rule | Reported when |
@@ -60,6 +70,9 @@ A subject that matches no pattern is free text and is not judged. A project with
 | `vocabulary-states` | a vocabulary file holds a statement, a saying, a rule or a link tag |
 | `private-word` | a spec declares an operator or a sort under a name the vocabulary has |
 | `unregistered-subject` | a saying names a request, tool or page the register lacks; when only the spelling differs, the message says how the register spells it |
+| `unregistered-name` | a constant of a closed kind says a name the register lacks, or says none |
+| `private-name` | a spec declares a constant of a closed kind |
+| `same-words-apart` | specs in different folders word two terms with the same string |
 
 Give `lint` the vocabulary's files with the models. See [lint rules](/spec-proof/reference/lint-rules/).
 

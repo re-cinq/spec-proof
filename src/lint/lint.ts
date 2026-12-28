@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { runMaude } from "../maude/run-maude.js";
+import { privateNameFindings, unregisteredNameFindings } from "./closed-kind-rules.js";
 import { duplicateFindings } from "./duplicate-rules.js";
 import { formatFindings } from "./format-rules.js";
 import { namingFindings } from "./naming-rules.js";
@@ -8,6 +9,7 @@ import { ownershipFindings } from "./ownership-rules.js";
 import { finding, parseMaude, type Finding, type MaudeSource } from "./parse-maude.js";
 import { phraseFindings } from "./phrase-rules.js";
 import { placeFindings } from "./place-rules.js";
+import { sameWordsApartFindings } from "./same-words-rules.js";
 import { routeFindings } from "./route-rules.js";
 import { loadRegister, registerBesideVocabulary, subjectFindings, type SubjectRegister } from "./subject-rules.js";
 import { privateWordFindings, vocabularyStatesFindings } from "./vocabulary-rules.js";
@@ -26,6 +28,9 @@ export function lintSources(sources: MaudeSource[], register?: SubjectRegister):
     ...ownershipFindings(sources),
     ...vocabularyStatesFindings(sources),
     ...subjectFindings(sources, register),
+    ...unregisteredNameFindings(sources, register),
+    ...privateNameFindings(sources, register),
+    ...sameWordsApartFindings(sources),
   ];
 
   return [

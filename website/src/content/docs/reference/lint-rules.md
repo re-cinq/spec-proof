@@ -72,17 +72,25 @@ A project may keep Maude modules in a folder named `vocabulary` that only name t
 | `vocabulary-states` | a file in a `vocabulary` folder that states something: an equation for `holds`, `scenario`, `promise`, `claim`, `amendedBy`, `says`, `shows`, `hides`, `answers` or `answersTo`, a `rl` or `crl`, or a `@spec`, `@stmt` or `@skip` tag. Operators, sorts, subsorts, variables and helper equations are fine; specs state things |
 | `private-word` | an operator or a sort declared outside the vocabulary under a name the vocabulary declares, whatever an operator's arguments (sort names are shared by every module a check loads): use the vocabulary's word, or name a different thing differently. It replaces `shared-operator-name` on the same line |
 | `unregistered-subject` | a saying whose subject (the request of `answers`, `answersTo`; the part of `shows`, `hides`; the subject of `says`) matches the pattern of a kind in `subjects.json` and is not among its names. A request with a query string is judged by the part before `?`. When one registered name differs only by the names in `{...}` or `:name` parameters or a trailing slash, the message says how the register spells it. A subject that matches no kind is free text and is not judged |
+| `unregistered-name` | a constant of a kind's sort (an operator with no arguments whose range is that sort) whose spoken name, the plain string of its `eq called(<constant>) = "<name>" .`, is not among the kind's names; or one with no such equation, which cannot be checked. Constants are read in every linted file, vocabulary included |
+| `private-name` | a constant of a kind's sort declared outside the vocabulary: the kind is closed, so declare the constant once in the shared vocabulary and use it |
+| `same-words-apart` | two equations `eq called(<term>) = "<string>" .` (also `described`, `say`) in different spec folders with the same function and the same plain string: one thing has one word, so declare it once in the shared vocabulary. An empty string, a string joined from pieces, a conditional equation, a vocabulary file and two equations in one folder are not judged. It needs no register |
+
+An operator with arguments is never judged by `unregistered-name` or `private-name`.
 
 `subjects.json` is found in a `vocabulary` folder that holds one of the linted files, or given with `--subjects <file>`:
 
 ```json
 {
   "routes": { "pattern": "^(GET|POST|PUT|PATCH|DELETE) /", "names": ["GET /jobs", "GET /jobs/{id}"] },
-  "tools": { "pattern": "^lore_", "names": ["lore_search_memory"] }
+  "tools": { "pattern": "^lore_", "names": ["lore_search_memory"] },
+  "stations": { "sort": "Station", "names": ["enrol", "author"] }
 }
 ```
 
-A malformed file, or a pattern that is no regular expression, stops the run with one error.
+A kind has a `pattern`, a `sort`, or both. A kind with a `sort` is closed: its names are the constants of that sort, and only the vocabulary declares them. A kind with only a `sort` takes no part in `unregistered-subject`.
+
+A malformed file, a kind with neither `pattern` nor `sort`, a `sort` that is no string, or a pattern that is no regular expression stops the run with one error.
 
 ## Maude itself
 
