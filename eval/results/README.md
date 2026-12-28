@@ -14,6 +14,9 @@ The skill as fixed after the first stage A (`stage-a2-*.jsonl`).
 | Sonnet 5.5 | 23 of 24 | 18 of 18 | 0 | 7 of 8 | $6.14 | 1.0 |
 | Gemini 4 Hydrogen | 23 of 24 | 18 of 18 | 0 | 8 of 8 | $7.29 | 2.6 |
 | Gemini 4 Argon | 22 of 24 | 18 of 18 | 0.17 | 7 of 8 | $5.85 | 4.3 |
+| GPT 6.1 Sol under Codex (`stage-a3-gpt-6-1-sol.jsonl`) | 24 of 24 | 18 of 18 | 0 | 8 of 8 | not reported | 4.3 |
+
+The Codex run was made with the skill as released in 0.1.2, on a ChatGPT account: Codex reports tokens and no cost (34.8 million tokens over the 24 runs), its shell commands were not limited to `spec-proof`, and it reads the `AGENTS.md` of the person who runs it. In all three runs of one mutant (queue, retire-early) it also reported a hole in `deadletter:D9` beside the planted contradiction.
 
 Gemini 4 Carbon ran once (stage 0): valid, one false alarm, 15 minutes. It was not taken further.
 
