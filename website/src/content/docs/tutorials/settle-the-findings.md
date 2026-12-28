@@ -102,7 +102,8 @@ R9 was broken by the same path: the book held for a member who gave up, and noth
 ```sh
 spec-proof links --fix examples/tutorials/library-settled/reservations/spec.maude
 spec-proof lint --load examples/tutorials/library-settled/check.maude kernel/*.maude \
-  examples/library/lending/spec.maude examples/tutorials/library-settled/reservations/spec.maude \
+  examples/library/vocabulary/library.maude examples/library/lending/spec.maude \
+  examples/tutorials/library-settled/reservations/spec.maude \
   examples/tutorials/library-settled/check.maude
 spec-proof check examples/tutorials/library-settled/check.maude LIBRARY-SETTLED-CHECK
 ```

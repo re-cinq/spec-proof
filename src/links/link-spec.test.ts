@@ -40,7 +40,7 @@ describe("linkSpec", () => {
       statement: "lending:L1",
       words: "A member borrows the book from the shelf.",
       spec: { file: "examples/library/lending/spec.md", line: 7, hash: "32724857" },
-      model: { file: "examples/library/lending/spec.maude", line: 28, kinds: ["effect", "rule"], rules: ["member-borrows"], operators: ["lend"] },
+      model: { file: "examples/library/lending/spec.maude", line: 21, kinds: ["effect", "rule"], rules: ["member-borrows"], operators: ["lend"] },
     });
   });
 

@@ -50,7 +50,7 @@ The examples and the tutorials' models are in the repository, not in the package
 git clone https://github.com/re-cinq/spec-proof.git && cd spec-proof
 npm ci && npm run build
 alias spec-proof="node $PWD/dist/cli.js"
-spec-proof lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/*/spec.maude
+spec-proof lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/vocabulary/*.maude examples/library/*/spec.maude
 ```
 
 ```

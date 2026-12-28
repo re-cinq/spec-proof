@@ -11,25 +11,39 @@ import { linkSpecs } from "./links/link-spec.js";
 import { lintFiles } from "./lint/lint.js";
 import { KERNEL_FOLDER } from "./maude/run-maude.js";
 import { tellStory } from "./story/tell-story.js";
+import { commonWords } from "./vocabulary/common-words.js";
 
 const USAGE = `usage:
-  spec-proof lint [--load <check.maude>] <file.maude>...
+  spec-proof lint [--load <check.maude>] [--subjects <subjects.json>] <file.maude>...
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
+  spec-proof vocabulary [--min <n>] <model.maude>...
   spec-proof workspace <folder>
   spec-proof prompt <spec>
   spec-proof kernel
   spec-proof version`;
 
+function optionValue(parameters: string[], flag: string): string | undefined {
+  const at = parameters.indexOf(flag);
+  const value = at < 0 ? undefined : parameters[at + 1];
+
+  enforce(at < 0 || (value !== undefined && !value.startsWith("--")), USAGE);
+
+  return value;
+}
+
+const withoutOptions = (parameters: string[], flags: string[]): string[] =>
+  parameters.filter((parameter, index) => !flags.includes(parameter) && !flags.includes(parameters[index - 1] ?? ""));
+
 function lint(parameters: string[]): number {
-  const loadAt = parameters.indexOf("--load");
-  const entry = loadAt < 0 ? undefined : parameters[loadAt + 1];
-  const files = parameters.filter((_, index) => loadAt < 0 || (index !== loadAt && index !== loadAt + 1));
-  const missing = [...files, ...(entry ? [entry] : [])].filter((file) => !existsSync(file));
+  const entry = optionValue(parameters, "--load");
+  const subjects = optionValue(parameters, "--subjects");
+  const files = withoutOptions(parameters, ["--load", "--subjects"]);
+  const missing = [...files, ...(entry ? [entry] : []), ...(subjects ? [subjects] : [])].filter((file) => !existsSync(file));
 
   enforce(missing.length === 0, `no such file: ${missing.join(", ")}`);
-  const findings = lintFiles(files, entry);
+  const findings = lintFiles(files, entry, subjects);
 
   for (const { file, line, rule, message } of findings) {
     console.log(`${file}:${line}  ${rule}  ${message}`);
@@ -37,6 +51,16 @@ function lint(parameters: string[]): number {
   console.log(findings.length === 0 ? `${files.length} files, nothing to fix` : `${findings.length} to fix`);
 
   return findings.length === 0 ? 0 : 1;
+}
+
+function vocabulary(parameters: string[]): number {
+  const least = optionValue(parameters, "--min");
+  const files = withoutOptions(parameters, ["--min"]);
+
+  enforce(files.length > 0 && (least === undefined || /^[1-9]\d*$/.test(least)), USAGE);
+  console.log(JSON.stringify(commonWords(files, Number(least ?? 3)), null, 2));
+
+  return 0;
 }
 
 function story(parameters: string[]): number {
@@ -113,7 +137,7 @@ function version(): number {
   return 0;
 }
 
-const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, story, check, links, workspace, prompt, kernel, version };
+const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, vocabulary, story, check, links, workspace, prompt, kernel, version };
 const [command = "", ...parameters] = process.argv.slice(2);
 
 try {

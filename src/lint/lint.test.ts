@@ -11,7 +11,7 @@ const inModule = (...body: string[]): string =>
   ["*** A model.", "mod MODEL is", ...body.map((line) => `  ${line}`), "endm", ""].join("\n");
 
 const KERNEL = readdirSync("kernel").map((file) => `kernel/${file}`);
-const LIBRARY = ["check.maude", "lending/spec.maude", "reservations/spec.maude"].map((file) => `examples/library/${file}`);
+const LIBRARY = ["check.maude", "vocabulary/library.maude", "lending/spec.maude", "reservations/spec.maude"].map((file) => `examples/library/${file}`);
 
 describe("lint", () => {
   it("finds nothing to fix in the kernel and the library example, Maude's own warnings included", () => {

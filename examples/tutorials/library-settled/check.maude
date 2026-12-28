@@ -1,5 +1,6 @@
 *** What the check of the settled reservations spec runs: the kernel, the specs it leans on, where a search starts.
 load ../../../kernel/all.maude
+load ../../library/vocabulary/all.maude
 load ../../library/lending/spec.maude
 load reservations/spec.maude
 
