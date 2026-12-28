@@ -2,7 +2,7 @@ import { dirname, resolve } from "node:path";
 import { enforce } from "../enforce.js";
 import { equationsOf, rulesOf, statementsOf } from "../lint/declarations.js";
 import { loadedSources } from "../maude/loaded-sources.js";
-import { runMaude } from "../maude/run-maude.js";
+import { resultOf, ruleLabelsOnArcs, runMaude, streamMaudeLines } from "../maude/run-maude.js";
 import { tellStory } from "../story/tell-story.js";
 
 export type Pass = "scenarios" | "rules" | "agreement" | "holes" | "amendments" | "promises";
@@ -67,6 +67,26 @@ const conflictsIn = (answer: string): Conflict[] =>
       statements: [...new Set([first, second])],
     }),
   );
+
+const labelsIn = (answer: string | undefined): string[] => [...resultOf(answer ?? "").matchAll(/'([a-z][a-z0-9-]*)/g)].map(([, label = ""]) => label);
+
+const conflictSearch = (module: string, start: string): string =>
+  `search { start("${start}") } =>* { S:Soup } such that C:Conflicts := conflictsAt('${module}, S:Soup) /\\ C:Conflicts =/= noConflicts .`;
+
+const CONFLICTS_BINDING = "C:Conflicts --> ";
+
+/** The distinct conflict terms of the states reached from one start: only those lines are kept, since a search that finds a conflict in every state prints every state. */
+function conflictTermsFrom(checkFile: string, module: string, start: string): string[] {
+  const terms = new Set<string>();
+
+  streamMaudeLines(checkFile, [`select ${module} .`, conflictSearch(module, start)], (line) => {
+    if (line.startsWith(CONFLICTS_BINDING)) {
+      terms.add(line.slice(CONFLICTS_BINDING.length));
+    }
+  });
+
+  return [...terms];
+}
 
 const conflictLine = ({ what, property, subject, statements }: Conflict): string =>
   `${what} for ${property} of ${subject}: ${statements.join(" against ")}`;
@@ -145,12 +165,11 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
     (subject, index): Judgement => ({ pass: "scenarios", verdict: isTrue(scenarioAnswers[index]) ? "ok" : "fails", subject, statements: [subject] }),
   );
 
-  const deadAnswers = ask(starts.flatMap((start) => [`red labelsOf(getRls(upModule('${module}, true))) .`, `red deadRules('${module}, start("${start}")) .`]));
-  const labelsIn = (answer: string | undefined): string[] => [...(answer?.split("result ")[1] ?? "").matchAll(/'([a-z][a-z0-9-]*)/g)].map(([, label = ""]) => label);
-  const firesSomewhere = (subject: string): boolean =>
-    starts.some((_, index) => !labelsIn(deadAnswers[index * 2 + 1]).includes(subject));
+  const allLabels = labelsIn(ask([`red labelsOf(getRls(upModule('${module}, true))) .`])[0]);
+  const firedFrom = starts.map((start) => ruleLabelsOnArcs(checkFile, module, start));
+  const firesSomewhere = (subject: string): boolean => firedFrom.some((fired) => fired.has(subject));
   /** A rule of an older spec is proven live by that spec's own check: here it is only judged where it fires. */
-  const ruleJudgements = labelsIn(deadAnswers[0])
+  const ruleJudgements = allLabels
     .filter((subject) => ownRules.has(subject) || firesSomewhere(subject))
     .map(
       (subject): Judgement =>
@@ -159,8 +178,11 @@ export function checkSpec({ checkFile, module }: CheckRequest): Report {
           : { pass: "rules", verdict: "dead", subject, statements: [], detail: "fires in no state the model reaches" },
     );
 
+  const foundTerms = starts.map((start) => conflictTermsFrom(checkFile, module, start));
+  const inKernelOrder = ask(foundTerms.filter((terms) => terms.length > 0).map((terms) => `red ${terms.join(" || ")} .`));
   const conflicts = new Map(
-    ask(starts.map((start) => `red conflictsReached('${module}, start("${start}")) .`))
+    inKernelOrder
+      .map(resultOf)
       .flatMap(conflictsIn)
       .map((conflict): [string, Conflict] => [conflictLine(conflict), conflict]),
   );
