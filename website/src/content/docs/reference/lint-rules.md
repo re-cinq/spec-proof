@@ -63,6 +63,27 @@ The check compares requests as they are written. One request spelled two ways is
 
 Both rules read only requests written as one string. A request joined from pieces, such as `"GET /jobs/" + called(JOB)`, is left alone.
 
+## Shared vocabulary
+
+A project may keep Maude modules in a folder named `vocabulary` that only name things, and a register of subjects, `subjects.json`, in that folder. The rules below need the vocabulary files among the files of the run.
+
+| Rule | Reports |
+|---|---|
+| `vocabulary-states` | a file in a `vocabulary` folder that states something: an equation for `holds`, `scenario`, `promise`, `claim`, `amendedBy`, `says`, `shows`, `hides`, `answers` or `answersTo`, a `rl` or `crl`, or a `@spec`, `@stmt` or `@skip` tag. Operators, sorts, subsorts, variables and helper equations are fine; specs state things |
+| `private-word` | an operator declared outside the vocabulary under a name the vocabulary declares, whatever its arguments: use the vocabulary's word, or name a different thing differently. It replaces `shared-operator-name` on the same line |
+| `unregistered-subject` | a saying whose subject (the request of `answers`, `answersTo`; the part of `shows`, `hides`; the subject of `says`) matches the pattern of a kind in `subjects.json` and is not among its names. A request with a query string is judged by the part before `?`. When one registered name differs only by the names in `{...}` or `:name` parameters or a trailing slash, the message says how the register spells it. A subject that matches no kind is free text and is not judged |
+
+`subjects.json` is found in a `vocabulary` folder that holds one of the linted files, or given with `--subjects <file>`:
+
+```json
+{
+  "routes": { "pattern": "^(GET|POST|PUT|PATCH|DELETE) /", "names": ["GET /jobs", "GET /jobs/{id}"] },
+  "tools": { "pattern": "^lore_", "names": ["lore_search_memory"] }
+}
+```
+
+A malformed file, or a pattern that is no regular expression, stops the run with one error.
+
 ## Maude itself
 
 | Rule | Reports |

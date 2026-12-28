@@ -9,9 +9,14 @@ import { finding, parseMaude, type Finding, type MaudeSource } from "./parse-mau
 import { phraseFindings } from "./phrase-rules.js";
 import { placeFindings } from "./place-rules.js";
 import { routeFindings } from "./route-rules.js";
+import { loadRegister, registerBesideVocabulary, subjectFindings, type SubjectRegister } from "./subject-rules.js";
+import { privateWordFindings, vocabularyStatesFindings } from "./vocabulary-rules.js";
 
-export function lintSources(sources: MaudeSource[]): Finding[] {
-  return [
+const sameLine = (one: Finding, other: Finding): boolean => one.file === other.file && one.line === other.line;
+
+export function lintSources(sources: MaudeSource[], register?: SubjectRegister): Finding[] {
+  const privateWords = privateWordFindings(sources);
+  const findings = [
     ...sources.flatMap(formatFindings),
     ...sources.flatMap(namingFindings),
     ...duplicateFindings(sources),
@@ -19,6 +24,13 @@ export function lintSources(sources: MaudeSource[]): Finding[] {
     ...routeFindings(sources),
     ...placeFindings(sources),
     ...ownershipFindings(sources),
+    ...vocabularyStatesFindings(sources),
+    ...subjectFindings(sources, register),
+  ];
+
+  return [
+    ...findings.filter((found) => found.rule !== "shared-operator-name" || !privateWords.some((word) => sameLine(word, found))),
+    ...privateWords,
   ];
 }
 
@@ -30,8 +42,10 @@ export const loadFindings = (entry: string): Finding[] =>
     return finding(file && line ? { file: join(dirname(entry), file), line: Number(line) } : { file: entry, line: 1 }, "maude", complaint);
   });
 
-export function lintFiles(files: string[], entry?: string): Finding[] {
+export function lintFiles(files: string[], entry?: string, subjectsFile?: string): Finding[] {
   const sources = files.map((file) => parseMaude(file, readFileSync(file, "utf8")));
+  const registerFile = subjectsFile ?? registerBesideVocabulary(files);
+  const register = registerFile === undefined ? undefined : loadRegister(registerFile);
 
-  return [...lintSources(sources), ...(entry ? loadFindings(entry) : [])];
+  return [...lintSources(sources, register), ...(entry ? loadFindings(entry) : [])];
 }

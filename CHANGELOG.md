@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `lint` knows a shared vocabulary: Maude files in a folder named `vocabulary` that only name things. `vocabulary-states` reports a vocabulary file that states anything (an equation for `holds`, a saying, a rule, a `@spec`, `@stmt` or `@skip` tag); `private-word` reports an operator a spec declares under a name the vocabulary declares, and replaces `shared-operator-name` on that line.
+- `lint` judges sayings against a register of subjects, `subjects.json` in the vocabulary folder or given with `--subjects <file>`: `unregistered-subject` reports a route, tool or page that matches a kind's pattern and is not among its names, and says how the register spells it when only parameter names or a trailing slash differ.
+- `spec-proof vocabulary [--min <n>] <model.maude>...` prints the operator names declared in three or more spec folders, most-used first, as the start of a vocabulary.
+
 ## 0.1.2
 
 - The package ships `examples/library`, the worked example the convert-spec skill tells a converter to read. 0.1.1 left it out.

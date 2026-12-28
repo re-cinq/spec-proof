@@ -7,10 +7,11 @@ sidebar:
 
 ```
 usage:
-  spec-proof lint [--load <check.maude>] <file.maude>...
+  spec-proof lint [--load <check.maude>] [--subjects <subjects.json>] <file.maude>...
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
+  spec-proof vocabulary [--min <n>] <model.maude>...
   spec-proof kernel
   spec-proof version
 ```
@@ -88,7 +89,7 @@ Lines inside a fenced code block of a spec are neither headings nor statements.
 ## lint
 
 ```sh
-spec-proof lint [--load <check.maude>] <file.maude>...
+spec-proof lint [--load <check.maude>] [--subjects <subjects.json>] <file.maude>...
 ```
 
 Checks that Maude files are formatted, readable and free of duplicates.
@@ -97,12 +98,27 @@ Checks that Maude files are formatted, readable and free of duplicates.
 |---|---|
 | `<file.maude>...` | the files to read; give all of them in one run, because some rules look across files |
 | `--load <check.maude>` | also load that file in Maude and report every warning and advisory it prints |
+| `--subjects <subjects.json>` | the register of subjects to judge sayings against; without it, the `subjects.json` of a `vocabulary` folder that holds a linted file is used |
 
 Prints one line per finding, `<file>:<line>  <rule>  <message>`. Exits 0 with `<n> files, nothing to fix`, 1 with `<n> to fix`. See [lint rules](/spec-proof/reference/lint-rules/).
 
 ```sh
 spec-proof lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/*/spec.maude
 ```
+
+## vocabulary
+
+```sh
+spec-proof vocabulary [--min <n>] <model.maude>...
+```
+
+Helps a project start its shared vocabulary. Prints, as JSON, every operator name declared in `--min` or more different spec folders (the folder holding the file; default 3) among the files given, most-used first, each with where and how it is declared:
+
+```json
+[{ "name": "repoOf", "folders": 5, "declarations": [{ "file": "specs/a/model.maude", "line": 12, "arguments": ["Repo", "State"], "sort": "Fact" }] }]
+```
+
+Exits 0.
 
 ## Exit codes
 
