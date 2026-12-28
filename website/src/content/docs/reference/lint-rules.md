@@ -70,7 +70,7 @@ A project may keep Maude modules in a folder named `vocabulary` that only name t
 | Rule | Reports |
 |---|---|
 | `vocabulary-states` | a file in a `vocabulary` folder that states something: an equation for `holds`, `scenario`, `promise`, `claim`, `amendedBy`, `says`, `shows`, `hides`, `answers` or `answersTo`, a `rl` or `crl`, or a `@spec`, `@stmt` or `@skip` tag. Operators, sorts, subsorts, variables and helper equations are fine; specs state things |
-| `private-word` | an operator declared outside the vocabulary under a name the vocabulary declares, whatever its arguments: use the vocabulary's word, or name a different thing differently. It replaces `shared-operator-name` on the same line |
+| `private-word` | an operator or a sort declared outside the vocabulary under a name the vocabulary declares, whatever an operator's arguments (sort names are shared by every module a check loads): use the vocabulary's word, or name a different thing differently. It replaces `shared-operator-name` on the same line |
 | `unregistered-subject` | a saying whose subject (the request of `answers`, `answersTo`; the part of `shows`, `hides`; the subject of `says`) matches the pattern of a kind in `subjects.json` and is not among its names. A request with a query string is judged by the part before `?`. When one registered name differs only by the names in `{...}` or `:name` parameters or a trailing slash, the message says how the register spells it. A subject that matches no kind is free text and is not judged |
 
 `subjects.json` is found in a `vocabulary` folder that holds one of the linted files, or given with `--subjects <file>`:

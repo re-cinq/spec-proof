@@ -58,7 +58,7 @@ A subject that matches no pattern is free text and is not judged. A project with
 | Rule | Reported when |
 |---|---|
 | `vocabulary-states` | a vocabulary file holds a statement, a saying, a rule or a link tag |
-| `private-word` | a spec declares an operator under a name the vocabulary has |
+| `private-word` | a spec declares an operator or a sort under a name the vocabulary has |
 | `unregistered-subject` | a saying names a request, tool or page the register lacks; when only the spelling differs, the message says how the register spells it |
 
 Give `lint` the vocabulary's files with the models. See [lint rules](/spec-proof/reference/lint-rules/).

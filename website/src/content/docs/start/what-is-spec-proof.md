@@ -41,8 +41,10 @@ Broken: reservations:R6, a held book is held for a member who still has a reserv
 ## The parts
 
 - **The kernel** is nine short [Maude](https://maude.cs.illinois.edu/) modules: state as a soup of facts, a clock, agreement between statements, a screen, a service, phrases, promises and the story teller. See the [kernel modules](/spec-proof/reference/kernel-modules/).
-- **The command** `spec-proof` has four parts: [`check`, `story`, `links` and `lint`](/spec-proof/reference/cli/).
-- **The skill** `convert-spec` tells an agent how to turn a spec in prose into a model. It lives in `skills/convert-spec/SKILL.md`.
+- **The command** `spec-proof` [checks, tells stories, keeps links and lints](/spec-proof/reference/cli/): `check`, `story`, `links`, `lint` and `vocabulary`, with `workspace` and `prompt` to hand a conversion to any agent tool.
+- **The skill** `convert-spec` tells an agent how to turn a spec in prose into a model. It lives in `skills/convert-spec/SKILL.md`, ships in the package and in the image, and [runs under any agent tool](/spec-proof/reference/convert-spec-skill/).
+- **A shared vocabulary**, yours to write: one folder of modules that name the things several specs talk about, so two specs that never mention each other can still be [found to disagree](/spec-proof/concepts/shared-vocabulary/).
+- **Drift detection**: `links` reports a spec that was reworded, shortened or re-sectioned after its model was written, and fixes [what is safe to fix](/spec-proof/concepts/drift/).
 - **The examples**: a lending library with planted findings in `examples/library/`, and the files the tutorials build in `examples/tutorials/`.
 
 ## What it is not

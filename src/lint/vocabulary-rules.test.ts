@@ -112,6 +112,22 @@ describe("vocabulary-states", () => {
 describe("private-word", () => {
   const vocabulary = inModule("sort Repo .", "op repoOf : String -> Fact [ctor] .");
 
+  it("reports the sort Repo declared in a spec when the vocabulary declares it, because sort names are shared by every loaded module", () => {
+    expect(
+      findingsIn("private-word", {
+        [VOCABULARY]: vocabulary,
+        "specs/repos/spec.maude": inModule("sorts Phase Repo ."),
+      }),
+    ).toEqual([
+      {
+        file: "specs/repos/spec.maude",
+        line: 3,
+        rule: "private-word",
+        message: `the sort Repo is a word of the shared vocabulary (${VOCABULARY}:3): use that one, or name a different thing differently`,
+      },
+    ]);
+  });
+
   it("reports repoOf declared in a spec when the vocabulary declares it, whatever the arguments", () => {
     const spec = inModule("op repoOf : String String Nat -> Soup .");
 

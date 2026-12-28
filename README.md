@@ -186,12 +186,13 @@ The pages are in [`website/src/content/docs/`](website/src/content/docs/) and re
 | Piece | What it is |
 |---|---|
 | [`kernel/`](kernel/) | Nine Maude modules: state, phrases, clock, agreement, screen, service, reach, story, promise |
-| `spec-proof` | The command: `check`, `story`, `links`, `lint` |
+| `spec-proof` | The command: `check`, `story`, `links`, `lint`, `vocabulary`, and `workspace` and `prompt` for running the skill under any agent tool |
 | [`examples/library/`](examples/library/) | Two specs of a lending library with planted findings |
 | [`examples/tutorials/`](examples/tutorials/) | The models the tutorials build, checked in CI |
 | [`skills/convert-spec/`](skills/convert-spec/SKILL.md) | The instructions an agent follows to turn a spec in prose into a model |
 | [`eval/`](eval/) | A corpus with planted contradictions that measures that skill; see [how](docs/conversion-eval.md) |
-| [`Dockerfile`](Dockerfile) | An image with Node, a pinned Maude and the command |
+| [`examples/library/vocabulary/`](examples/library/vocabulary/) | The words both library specs share, as a module that only names things |
+| [`Dockerfile`](Dockerfile) | An image with Node, a pinned Maude, the command, the skill and the worked example |
 
 **Not there yet:** generating tests from a model is not built.
 

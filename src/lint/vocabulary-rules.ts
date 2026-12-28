@@ -32,7 +32,35 @@ function taggedFindings(source: MaudeSource): Finding[] {
 export const vocabularyStatesFindings = (sources: MaudeSource[]): Finding[] =>
   sources.filter(({ file }) => isVocabularyFile(file)).flatMap((source) => [...statedFindings(source), ...taggedFindings(source)]);
 
-export function privateWordFindings(sources: MaudeSource[]): Finding[] {
+interface Place {
+  file: string;
+  line: number;
+}
+
+const sortsOf = (sources: MaudeSource[]): Array<{ name: string; statement: Place }> =>
+  statementsOf(sources)
+    .filter(({ keyword }) => keyword === "sort" || keyword === "sorts")
+    .flatMap((statement) => (statement.text.replace(/^\s*sorts?\s+/, "").replace(/\s*\.\s*$/, "").match(/\S+/g) ?? []).map((name) => ({ name, statement })));
+
+function privateSortFindings(sources: MaudeSource[]): Finding[] {
+  const shared = new Map<string, Place>();
+
+  for (const { name, statement } of sortsOf(sources.filter(({ file }) => isVocabularyFile(file)))) {
+    shared.set(name, shared.get(name) ?? statement);
+  }
+
+  return sortsOf(sources.filter(({ file }) => !isVocabularyFile(file))).flatMap(({ name, statement }) => {
+    const first = shared.get(name);
+
+    return first === undefined
+      ? []
+      : [finding(statement, "private-word", `the sort ${name} is a word of the shared vocabulary (${where(first)}): use that one, or name a different thing differently`)];
+  });
+}
+
+export const privateWordFindings = (sources: MaudeSource[]): Finding[] => [...privateOperatorFindings(sources), ...privateSortFindings(sources)];
+
+function privateOperatorFindings(sources: MaudeSource[]): Finding[] {
   const named = new Map<string, { file: string; line: number }>();
 
   for (const { name, statement } of operatorsOf(statementsOf(sources.filter(({ file }) => isVocabularyFile(file))))) {
