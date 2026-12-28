@@ -1,0 +1,24 @@
+*** A lamp two rules switch on: both rules sit on one arc of the graph.
+load ../../../kernel/all.maude
+
+mod LAMP-CHECK is
+  including PROMISE .
+  including STORY .
+
+  op lamp : Bool -> Fact [ctor] .
+
+  vars SOUP : Soup .
+
+  rl [switch-pressed] : { lamp(false) SOUP } => { lamp(true) SOUP } .
+  crl [timer-fires] : { lamp(false) SOUP } => { lamp(true) SOUP } if SOUP == none .
+
+  eq checked = "lamp" .
+  eq start("dark") = lamp(false) .
+  eq holds("lamp:L1", SOUP) = true .
+
+  eq say(lamp(true)) = "The lamp is on." .
+  eq say(lamp(false)) = "The lamp is off." .
+  eq act('switch-pressed) = "Someone presses the switch." .
+  eq act('timer-fires) = "The timer fires." .
+  eq claim("lamp:L1") = "the lamp is a lamp." .
+endm

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.1.5
+
+- `check` drives its rule pass and its agreement pass with Maude's built-in `search`. The rule pass reads the rules on the arcs of the search graph, from a temporary file line by line; the agreement pass searches for the states whose sayings conflict. Verdicts, their order and the report are unchanged: 78 models gave the same report before and after. Checking those models took 84 minutes before and 45 after, and one of 149,000 states went from 17 minutes to under 4. Most of what is left is the search for holes, which asks every statement in every state.
+- `conflictsIn` is memoised, since the same sayings repeat across most states.
+- The kernel adds `conflictsAt` and drops `conflictsReached`, `gathered`, `deadRules`, `unfired` and `stillDead`.
+
 ## 0.1.4
 
 - A kind of `subjects.json` may name a `sort`, which closes it: `unregistered-name` reports a constant of that sort whose `called` name the register lacks, or that has none, and `private-name` reports one a spec declares outside the vocabulary. A kind needs a `pattern`, a `sort`, or both; a kind with only a sort takes no part in `unregistered-subject`. The library example's register has such a kind, `members`.
