@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.4
+
+- A kind of `subjects.json` may name a `sort`, which closes it: `unregistered-name` reports a constant of that sort whose `called` name the register lacks, or that has none, and `private-name` reports one a spec declares outside the vocabulary. A kind needs a `pattern`, a `sort`, or both; a kind with only a sort takes no part in `unregistered-subject`. The library example's register has such a kind, `members`.
+- `same-words-apart` reports a `called`, `described` or `say` equation whose plain string another spec folder words the same way, as the start of a shared word. It needs no register.
+
 ## 0.1.3
 
 - The convert-spec skill has a section on the shared vocabulary: a converter uses the words in `specs/vocabulary/`, adds a finer state as a constructor, puts a missing shared word into the vocabulary, and spells a request, tool or page as `subjects.json` has it. The worked example carries a vocabulary of its own, `examples/library/vocabulary/`.

@@ -7,7 +7,8 @@ import { isVocabularyFile } from "./vocabulary-rules.js";
 
 export interface SubjectKind {
   kind: string;
-  pattern: RegExp;
+  pattern?: RegExp;
+  sort?: string;
   names: string[];
 }
 
@@ -24,7 +25,7 @@ const SAYINGS: Record<string, number> = {
   answersTo: 2,
 };
 const SAYING_CALL = /\b(says|shows|hides|answersTo|answers)\s*\(/g;
-const PLAIN_STRING = /^"((?:[^"\\]|\\.)*)"$/;
+export const PLAIN_STRING = /^"((?:[^"\\]|\\.)*)"$/;
 
 export function loadRegister(file: string): SubjectRegister {
   const parsed: unknown = (() => {
@@ -42,30 +43,33 @@ export function loadRegister(file: string): SubjectRegister {
 
   return {
     file,
-    kinds: Object.entries(parsed as Record<string, unknown>).map(([kind, entry]) => {
-      const { pattern, names } = (entry ?? {}) as {
-        pattern?: unknown;
-        names?: unknown;
-      };
-
-      enforce(typeof pattern === "string", `${file}: the kind ${kind} needs a "pattern", a regular expression in a string`);
-      enforce(
-        Array.isArray(names) && names.every((name) => typeof name === "string"),
-        `${file}: the kind ${kind} needs "names", a list of strings`,
-      );
-      const expression = (() => {
-        try {
-          return new RegExp(pattern);
-        } catch {
-          return undefined;
-        }
-      })();
-
-      enforce(expression !== undefined, `${file}: the pattern of ${kind} is not a regular expression: ${pattern}`);
-
-      return { kind, pattern: expression, names: names as string[] };
-    }),
+    kinds: Object.entries(parsed as Record<string, unknown>).map(([kind, entry]) => kindOf(file, kind, entry)),
   };
+}
+
+function kindOf(file: string, kind: string, entry: unknown): SubjectKind {
+  const { pattern, sort, names } = (entry ?? {}) as { pattern?: unknown; sort?: unknown; names?: unknown };
+
+  enforce(pattern !== undefined || sort !== undefined, `${file}: the kind ${kind} needs a "pattern", a "sort", or both`);
+  enforce(pattern === undefined || typeof pattern === "string", `${file}: the kind ${kind} needs a "pattern", a regular expression in a string`);
+  enforce(sort === undefined || typeof sort === "string", `${file}: the kind ${kind} needs a "sort", the name of a sort in a string`);
+  enforce(
+    Array.isArray(names) && names.every((name) => typeof name === "string"),
+    `${file}: the kind ${kind} needs "names", a list of strings`,
+  );
+  const expression = pattern === undefined ? undefined : patternOf(pattern as string);
+
+  enforce(pattern === undefined || expression !== undefined, `${file}: the pattern of ${kind} is not a regular expression: ${pattern}`);
+
+  return { kind, pattern: expression, sort: sort as string | undefined, names: names as string[] };
+}
+
+function patternOf(pattern: string): RegExp | undefined {
+  try {
+    return new RegExp(pattern);
+  } catch {
+    return undefined;
+  }
 }
 
 export function registerBesideVocabulary(files: string[]): string | undefined {
@@ -139,7 +143,7 @@ export function subjectFindings(sources: MaudeSource[], register: SubjectRegiste
     const judged = new Set<string>();
 
     return subjectsOf(statement.text).flatMap((subject) => {
-      const kind = register.kinds.find(({ pattern }) => pattern.test(subject));
+      const kind = register.kinds.find(({ pattern }) => pattern?.test(subject));
 
       if (kind === undefined || kind.names.includes(subject) || judged.has(subject)) return [];
       judged.add(subject);
