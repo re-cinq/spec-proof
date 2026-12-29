@@ -2,7 +2,7 @@
 title: The shared vocabulary
 description: The words a project's specs share, why models need them to disagree, and how the linter keeps them shared.
 sidebar:
-  order: 9
+  order: 10
 ---
 
 Two specs can contradict each other only when they speak of the same fact or the same subject. If the model of one spec says `run(running)` and the model of another says `job(active)` for the same thing, each is consistent with itself and the check finds nothing between them, whatever the specs say.

@@ -2,7 +2,7 @@
 title: Glossary
 description: The words of spec-proof, one line each.
 sidebar:
-  order: 11
+  order: 12
 ---
 
 | Word | Meaning |
