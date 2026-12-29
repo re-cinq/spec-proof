@@ -59,7 +59,7 @@ A check that does not end within a minute almost always means the world grows wi
 
 ## Bookkeeping facts
 
-Some statements forbid something: "a member who asks for a book nobody has gets it". That can only be seen to break if being turned away leaves a trace. The library adds a fact only for that:
+Some statements forbid something: *a member who asks for a book nobody has gets it*. That can only be seen to break if being turned away leaves a trace. The library adds a fact only for that:
 
 ```maude
   *** bookkeeping for L3: a member who asked for the book was turned away

@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-Some statements are about *paths*, not states: "a held book is collected in the end". No single state breaks that. A path breaks it, one on which the book is held and never collected.
+Some statements are about *paths*, not states: *a held book is collected in the end*. No single state breaks that. A path breaks it, one on which the book is held and never collected.
 
 Such a statement is a **promise**, a temporal formula:
 

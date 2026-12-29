@@ -175,7 +175,7 @@ holes
 Anna pays, and Ben walks in. Compare each step with the spec's words:
 
 - Step 1 is what G1 says.
-- Step 2: G2 says "a visitor walks in through the open gate". It does *not* say which visitor.
+- Step 2: G2 says *a visitor walks in through the open gate*. It does *not* say which visitor.
 
 So is the model wrong, or the spec? Here the spec's first statement says the gate "opens for that visitor", and the model lets anybody through. The model says **more than the spec means**. Fix the model: the visitor who walks in is the one the gate is open for.
 

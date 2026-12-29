@@ -7,13 +7,19 @@ sidebar:
 
 spec-proof is a command-line tool that checks whether the specs of a system contradict each other. Each spec, written in plain language, is *converted* into a **mathematical model** in [Maude](https://maude.cs.illinois.edu/), by hand or by an agent that follows the `convert-spec` skill. spec-proof then plays out everything the specs allow to happen, step by step and in every order, and stops at any moment where two of their sentences contradict each other.
 
-For example, the spec of a library says that *a member who asks for a book nobody has gets it*. A second spec, written months later, adds reservations: *a returned book is held for the member who reserved it, and any other member who asks for it is turned away*. Each spec reads well on its own. *Together* they contradict each other, because a held book is a book nobody has, and a member who asks for it does not get it. A contradiction like this is usually noticed when the code is written and a tester runs into it. spec-proof reports it from the two specs alone, **before any code exists**.
+For example, the spec of a library says that *a member who asks for a book nobody has gets it*.
+
+A second spec, written months later, adds reservations. While Anna has the book, Ben can reserve it. When Anna brings it back, the library does not put it on the shelf; it keeps it aside for Ben. If anyone else asks for the book in the meantime, the library turns them away.
+
+Each spec reads well on its own. *Together* they contradict each other. The book kept aside for Ben is a book nobody has, so the first spec says a member who asks for it gets it, and the second says that member is turned away.
+
+A contradiction like this is usually noticed when the code is written and a tester runs into it. spec-proof reports it from the two specs alone, **before any code exists**.
 
 ## What it finds
 
 | Finding | An example from the library specs |
 |---|---|
-| A newer spec breaks an older one without saying so | Lending says a member who asks for a book nobody has gets it. Reservations turns a member away from a held book. |
+| A newer spec breaks an older one without saying so | Lending says *a member who asks for a book nobody has gets it*. Reservations turns a member away from a held book. |
 | A spec breaks its own statement | A book stays held for a member who gave the reservation up. |
 | Two statements say different things about one subject | One says `POST /loans` answers 201, the other says 409, in the same state. |
 | Something promised never happens | A held book is never collected. |

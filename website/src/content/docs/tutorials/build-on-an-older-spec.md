@@ -35,7 +35,7 @@ It reuses lending's facts and adds its own. Defining a second fact for something
 
 ## 3. It walks through the door
 
-Reservations says: a returned book with a reservation is held for the member who reserved it. That is a second, more specific equation for `giveBack`:
+Reservations says: *a returned book with a reservation is held for the member who reserved it*. That is a second, more specific equation for `giveBack`:
 
 ```maude
   *** @stmt R3 @3b81245d a returned book with a reservation is held for the member who reserved it

@@ -9,7 +9,7 @@ A **statement** is one list item of a spec. In a model it has a name, `"<spec>:<
 
 ## Statements that must always hold
 
-"The book is on the shelf or with a member, nowhere else" is true or false of a *single* state. It becomes `holds`:
+*The book is on the shelf or with a member, nowhere else* is true or false of a *single* state. It becomes `holds`:
 
 ```maude
   eq holds("lending:L4", book(onShelf) SOUP) = true .
@@ -33,7 +33,7 @@ The spec being checked is the one the check module names with `eq checked = "<sp
 
 ## Examples: scenarios
 
-A spec often gives an example: "when Anna returns the book and Ben has a reservation, the book is held for Ben". It becomes a **scenario**, true when the model agrees:
+A spec often gives an example: *when Anna returns the book and Ben has a reservation, the book is held for Ben*. It becomes a **scenario**, true when the model agrees:
 
 ```maude
   eq scenario("a returned book with a reservation is held") =
@@ -58,4 +58,4 @@ A statement and the model under its tag can come apart: the sentence is reworded
 
 ## The statement the kernel adds
 
-One statement comes with the kernel: `agreement`, "no two statements say different things about one subject". See [sayings and agreement](/spec-proof/concepts/sayings-and-agreement/).
+One statement comes with the kernel: `agreement`, *no two statements say different things about one subject*. See [sayings and agreement](/spec-proof/concepts/sayings-and-agreement/).
