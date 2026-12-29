@@ -31,6 +31,21 @@ Two files beside the spec, and nothing else, when the model fits in 200 lines:
 - `check.maude` loads the parts in the order they lean on each other, then `spec.maude`.
 - Give `links` all the parts of the spec in one run. It prints how many statements sit in sections no part claims; for the spec you convert that number must be zero.
 
+**When one part still outgrows 200 lines, move one kind of statement out of it at a time**, into a file named after the part and the kind:
+
+```
+specs/pausing/
+  spec.md
+  spec.maude              the module PAUSING: sorts, facts, helper operators
+  spec.rules.maude        the module PAUSING-RULES: only the rl and crl
+  spec.statements.maude   PAUSING-STATEMENTS: holds, scenario, promise
+  spec.words.maude        PAUSING-WORDS: say, called, described, act, claim
+  spec.worlds.maude       PAUSING-WORLDS: only the start equations
+  check.maude
+```
+
+The four kinds are `rules`, `statements`, `words` and `worlds`, and no others; take only the ones you need. The logic stays in `<part>.maude`, with no kind in its name. The module of a kind file is the part's module name plus the kind in capitals, and it includes the part (`including PAUSING .`). Never name a file `<part>-words.maude` or give it any other suffix: `lint` reports an unknown kind. `check.maude` loads the part, then its kind files. When `specs/` holds many models, `spec-proof index specs` writes an `all.maude` that loads them all; never edit it.
+
 An older spec may already be split this way. Include the part you lean on, not its whole.
 
 Never change `spec.md`, the kernel, or another spec's model. If the spec looks wrong, that is a finding, and the check will show it.
