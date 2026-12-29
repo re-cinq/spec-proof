@@ -95,3 +95,189 @@ pre.mermaid {
 .sl-markdown-content table {
 	font-size: var(--sl-text-sm);
 }
+
+/* Figures: drawings inlined by src/components/Figure.astro, coloured from the theme. */
+:root {
+	--fig-panel: color-mix(in srgb, var(--rc-soft-indigo) 9%, transparent);
+	--fig-card: color-mix(in srgb, var(--rc-soft-indigo) 14%, var(--rc-stage-frontier));
+	--fig-stroke: color-mix(in srgb, var(--rc-soft-indigo) 45%, transparent);
+	--fig-accent: var(--rc-soft-indigo);
+	--fig-alert: #ff7684;
+	--fig-warm: #ff9a4d;
+	--fig-good: var(--rc-success-base);
+}
+
+:root[data-theme='light'] {
+	--fig-panel: var(--rc-surface-nebula);
+	--fig-card: #fff;
+	--fig-stroke: #d5dbf5;
+	--fig-accent: var(--rc-link);
+	--fig-alert: #d9283a;
+	--fig-warm: #c9560a;
+	--fig-good: #128a4b;
+}
+
+.figure {
+	margin-block: 1.75rem;
+}
+
+.figure svg {
+	display: block;
+	width: 100%;
+	max-width: 760px;
+	height: auto;
+	margin-inline: auto;
+	font-family: var(--sl-font);
+}
+
+.figure figcaption {
+	margin-top: 0.6rem;
+	text-align: center;
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-3);
+}
+
+.figure .fig-panel {
+	fill: var(--fig-panel);
+}
+
+.figure .fig-card {
+	fill: var(--fig-card);
+	stroke: var(--fig-stroke);
+}
+
+.figure .fig-chip {
+	fill: var(--fig-panel);
+}
+
+.figure .fig-ghost {
+	fill: none;
+	stroke-dasharray: 4 4;
+}
+
+.figure :is(.fig-hot, .fig-done, .fig-part-left, .fig-part-head, .fig-part-control) {
+	stroke-width: 2;
+}
+
+.figure .fig-hot {
+	stroke: var(--fig-alert);
+}
+
+.figure :is(.fig-done, .fig-part-head) {
+	stroke: var(--fig-good);
+}
+
+.figure .fig-part-left {
+	stroke: var(--fig-accent);
+}
+
+.figure .fig-part-control {
+	stroke: var(--fig-warm);
+}
+
+.figure text {
+	fill: var(--sl-color-white);
+	font-size: 14px;
+}
+
+.figure :is(.fig-mono, .fig-mono-small) {
+	font-family: var(--__sl-font-mono);
+	font-size: 13px;
+}
+
+.figure .fig-mono-small {
+	font-size: 11px;
+	fill: var(--sl-color-gray-2);
+}
+
+.figure .fig-big {
+	font-size: 20px;
+}
+
+.figure .fig-strong {
+	font-weight: 600;
+}
+
+.figure .fig-kicker {
+	font-family: var(--font-headings);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 1.5px;
+	fill: var(--fig-accent);
+}
+
+.figure :is(.fig-muted, .fig-small) {
+	fill: var(--sl-color-gray-3);
+	font-size: 13px;
+}
+
+.figure .fig-small {
+	font-size: 12px;
+}
+
+.figure .fig-accent {
+	fill: var(--fig-accent);
+	font-weight: 600;
+}
+
+.figure .fig-alert {
+	fill: var(--fig-alert);
+}
+
+.figure :is(.fig-line, .fig-line-accent, .fig-line-hot, .fig-rule) {
+	fill: none;
+	stroke: var(--sl-color-gray-3);
+	stroke-width: 1.5;
+}
+
+.figure .fig-rule {
+	stroke: var(--fig-stroke);
+	stroke-dasharray: 3 5;
+}
+
+.figure .fig-line-accent {
+	stroke: var(--fig-accent);
+	stroke-width: 2;
+}
+
+.figure .fig-line-hot {
+	stroke: var(--fig-alert);
+	stroke-width: 2.5;
+}
+
+.figure .fig-tip {
+	fill: var(--sl-color-gray-3);
+}
+
+.figure .fig-tip-accent {
+	fill: var(--fig-accent);
+}
+
+.figure .fig-tip-hot {
+	fill: var(--fig-alert);
+}
+
+.figure .fig-tip-warm {
+	fill: var(--fig-warm);
+}
+
+.figure .fig-under-left {
+	stroke: var(--fig-accent);
+}
+
+.figure .fig-under-control {
+	stroke: var(--fig-warm);
+}
+
+.figure .fig-under-head {
+	stroke: var(--fig-good);
+}
+
+.figure .fig-under-right {
+	stroke: var(--sl-color-gray-3);
+}
+
+.figure [class^='fig-under-'] {
+	stroke-width: 3;
+	stroke-linecap: round;
+}

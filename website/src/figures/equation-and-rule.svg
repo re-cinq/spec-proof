@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 244" role="img" aria-label="An equation says two things are the same. A rule says one situation can become another.">
+<defs><marker id="equation-and-rule-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="equation-and-rule-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="equation-and-rule-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="760" height="244" rx="20"/>
+<rect class="fig-card" x="24" y="24" width="344" height="196" rx="10"/>
+<text class="fig-kicker" x="48" y="58" text-anchor="start">EQUATION</text>
+<text class="fig-label" x="48" y="84" text-anchor="start">Two things are the same.</text>
+<rect class="fig-card fig-chip" x="48" y="108" width="124" height="44" rx="10"/>
+<text class="fig-mono" x="110" y="136" text-anchor="middle">2 plus 2</text>
+<rect class="fig-card fig-chip" x="220" y="108" width="124" height="44" rx="10"/>
+<text class="fig-mono" x="282" y="136" text-anchor="middle">4</text>
+<text class="fig-muted" x="48" y="192" text-anchor="start">Either one may replace the other, at any time.</text>
+<rect class="fig-card" x="392" y="24" width="344" height="196" rx="10"/>
+<text class="fig-kicker" x="416" y="58" text-anchor="start">RULE</text>
+<text class="fig-label" x="416" y="84" text-anchor="start">One situation can become another.</text>
+<rect class="fig-card fig-chip" x="416" y="108" width="124" height="44" rx="10"/>
+<text class="fig-mono" x="478" y="136" text-anchor="middle">approved</text>
+<rect class="fig-card fig-chip" x="588" y="108" width="124" height="44" rx="10"/>
+<text class="fig-mono" x="650" y="136" text-anchor="middle">paid</text>
+<text class="fig-muted" x="416" y="192" text-anchor="start">It goes one way, and only if it fires.</text>
+<path class="fig-line-accent" d="M184 125h24M184 135h24"/>
+<path class="fig-line-accent" d="M552 130 582 130" marker-end="url(#equation-and-rule-tip-accent)"/>
+</svg>

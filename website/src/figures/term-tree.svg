@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 276" role="img" aria-label="Two terms drawn as trees: book over lentTo over anna, and plus over two branches of next, next, zero.">
+<defs><marker id="term-tree-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="term-tree-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="term-tree-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="760" height="276" rx="20"/>
+<rect class="fig-card" x="142" y="52" width="96" height="32" rx="10"/><text class="fig-mono" x="190" y="73" text-anchor="middle">book</text>
+<rect class="fig-card" x="142" y="116" width="96" height="32" rx="10"/><text class="fig-mono" x="190" y="137" text-anchor="middle">lentTo</text>
+<rect class="fig-card" x="142" y="180" width="96" height="32" rx="10"/><text class="fig-mono" x="190" y="201" text-anchor="middle">anna</text>
+<path class="fig-line" d="M190 84 190 114" marker-end="url(#term-tree-tip)"/>
+<path class="fig-line" d="M190 148 190 178" marker-end="url(#term-tree-tip)"/>
+<text class="fig-mono fig-accent" x="190" y="250" text-anchor="middle">book(lentTo(anna))</text>
+<rect class="fig-card" x="512" y="28" width="96" height="32" rx="10"/><text class="fig-mono" x="560" y="49" text-anchor="middle">plus</text>
+<path class="fig-line" d="M533.0 60 470 82" marker-end="url(#term-tree-tip)"/>
+<rect class="fig-card" x="422" y="84" width="96" height="32" rx="10"/><text class="fig-mono" x="470" y="105" text-anchor="middle">next</text>
+<path class="fig-line" d="M470 116 470 130" marker-end="url(#term-tree-tip)"/>
+<rect class="fig-card" x="422" y="132" width="96" height="32" rx="10"/><text class="fig-mono" x="470" y="153" text-anchor="middle">next</text>
+<path class="fig-line" d="M470 164 470 178" marker-end="url(#term-tree-tip)"/>
+<rect class="fig-card" x="422" y="180" width="96" height="32" rx="10"/><text class="fig-mono" x="470" y="201" text-anchor="middle">zero</text>
+<path class="fig-line" d="M587.0 60 650 82" marker-end="url(#term-tree-tip)"/>
+<rect class="fig-card" x="602" y="84" width="96" height="32" rx="10"/><text class="fig-mono" x="650" y="105" text-anchor="middle">next</text>
+<path class="fig-line" d="M650 116 650 130" marker-end="url(#term-tree-tip)"/>
+<rect class="fig-card" x="602" y="132" width="96" height="32" rx="10"/><text class="fig-mono" x="650" y="153" text-anchor="middle">next</text>
+<path class="fig-line" d="M650 164 650 178" marker-end="url(#term-tree-tip)"/>
+<rect class="fig-card" x="602" y="180" width="96" height="32" rx="10"/><text class="fig-mono" x="650" y="201" text-anchor="middle">zero</text>
+<text class="fig-mono fig-accent" x="560" y="250" text-anchor="middle">next(next(zero)) plus next(next(zero))</text>
+<path class="fig-rule" d="M380 32v224"/>
+</svg>

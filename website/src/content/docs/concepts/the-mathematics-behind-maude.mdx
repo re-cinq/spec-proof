@@ -5,6 +5,8 @@ sidebar:
   order: 0
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 The models of spec-proof are written in [Maude](https://maude.cs.illinois.edu/), a programming language built on a branch of mathematical logic called **rewriting logic**. You can use spec-proof without knowing any of it. This page is for the reader who wants to know *why* a finding can be trusted, and it takes about ten minutes.
 
 ## The idea
@@ -13,6 +15,8 @@ A program in most languages is a list of instructions: do this, then do that. A 
 
 - An **equation** says that two things are the same. A spreadsheet formula is an equation: the total *is* the sum of the lines.
 - A **rule** says that one situation can turn into another. An arrow in a workflow diagram is a rule: an approved request *can* be paid.
+
+<Figure name="equation-and-rule" caption="The two kinds of statement. An equation works in both directions, a rule in one." />
 
 Running the program means applying equations and rules to a starting situation. Both are statements of logic, so every step the machine takes is also a step of a proof. That is the whole trick. The question "can this ever happen?" becomes a question the machine answers by trying every step, and the answer is a proof and not an opinion.
 
@@ -27,6 +31,8 @@ book(lentTo(anna))
 ```
 
 A term is a tree. `book(lentTo(anna))` is the name `book` over the name `lentTo` over the name `anna`. Equations and rules work on terms by **matching**: a pattern with variables in it, such as `book(lentTo(MEMBER))`, fits every term of that shape.
+
+<Figure name="term-tree" caption="Two terms drawn as trees. The one on the right is the two plus two of the next section." />
 
 ## Equations: what is the same
 
@@ -55,6 +61,8 @@ reduce in PEANO : next(next(zero)) plus next(next(zero)) .
 rewrites: 3 in 0ms cpu (0ms real) (~ rewrites/second)
 result Number: next(next(next(next(zero))))
 ```
+
+<Figure name="peano-reduction" caption="The three replacements. The highlighted part is what an equation fits at that step." />
 
 Two plus two is four, in three replacements. This half of the language is **equational logic**, which is the algebra everybody learned at school: you may always replace a thing by its equal. A set of equations that always ends, and always ends in the same answer whatever order they are applied in, defines a function. That is how the helper operators of a spec-proof model are written.
 
@@ -129,6 +137,8 @@ state 6, State: balance(30) approved(80)
 state 8, Fact: balance(-50)
 ```
 
+<Figure name="account-search" caption="Every state the account can reach, and every step between them. A test walks one line of this picture, and the search walks all of it." />
+
 Both withdrawals were approved against the same 100, and then both were paid. A test that approves and pays one withdrawal after the other never sees this. The search sees it because it tried every order, and there were only **9 states** to try.
 
 This is what `spec-proof check` does. The shape it searches for is a state in which a statement of a spec is false, and the path it gets back is what `spec-proof story` tells in plain words. See [phrases and stories](/spec-proof/concepts/phrases-and-stories/).
@@ -147,6 +157,8 @@ A language is **Turing complete** when it can compute everything that any comput
 **Proof.** The proof is a translation in three steps.
 
 1. *A moment of the machine becomes a term.* Everything about the machine at one moment is the tape to the left of the head, the control state, the symbol under the head, and the tape to the right. Write that as `< LEFT | CONTROL | SYMBOL | RIGHT >`, where the two tapes are lists of symbols. A list is finite, and the tape must never run out, so two equations add a blank cell whenever the head reaches an end.
+
+   <Figure name="turing-machine" caption="One moment of the machine, and the same moment as a term. This is the start of the first run below." />
 
 2. *A row of the table becomes a rule.* A row reads "in control state `q`, over the symbol `a`: write `b`, move, and go to `r`". A row that moves left and a row that moves right become:
 

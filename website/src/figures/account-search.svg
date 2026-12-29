@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 452" role="img" aria-label="All nine states the account can reach. Five steps of approve and pay lead from a balance of 100 to a balance of minus 50.">
+<defs><marker id="account-search-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="account-search-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="account-search-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="760" height="452" rx="20"/>
+<path class="fig-line-hot" d="M347.5 79 282.5 113" marker-end="url(#account-search-tip-hot)"/>
+<text class="fig-small" x="301.0" y="100.0" text-anchor="end">approve</text>
+<path class="fig-line" d="M412.5 79 477.5 113" marker-end="url(#account-search-tip)"/>
+<text class="fig-small" x="459.0" y="100.0" text-anchor="start">approve</text>
+<path class="fig-line-hot" d="M282.5 167 347.5 201" marker-end="url(#account-search-tip-hot)"/>
+<text class="fig-small" x="301.0" y="188.0" text-anchor="end">approve</text>
+<path class="fig-line" d="M215.5 167 146.5 201" marker-end="url(#account-search-tip)"/>
+<text class="fig-small" x="167.0" y="188.0" text-anchor="end">pay</text>
+<path class="fig-line" d="M477.5 167 412.5 201" marker-end="url(#account-search-tip)"/>
+<text class="fig-small" x="459.0" y="188.0" text-anchor="start">approve</text>
+<path class="fig-line" d="M544.5 167 613.5 201" marker-end="url(#account-search-tip)"/>
+<text class="fig-small" x="593.0" y="188.0" text-anchor="start">pay</text>
+<path class="fig-line-hot" d="M347.5 255 282.5 289" marker-end="url(#account-search-tip-hot)"/>
+<text class="fig-small" x="301.0" y="276.0" text-anchor="end">pay</text>
+<path class="fig-line" d="M412.5 255 477.5 289" marker-end="url(#account-search-tip)"/>
+<text class="fig-small" x="459.0" y="276.0" text-anchor="start">pay</text>
+<path class="fig-line-hot" d="M282.5 343 347.5 377" marker-end="url(#account-search-tip-hot)"/>
+<text class="fig-small" x="301.0" y="364.0" text-anchor="end">pay</text>
+<path class="fig-line" d="M477.5 343 412.5 377" marker-end="url(#account-search-tip)"/>
+<text class="fig-small" x="459.0" y="364.0" text-anchor="start">pay</text>
+<rect class="fig-card" x="288.0" y="28" width="184" height="48" rx="10"/>
+<text class="fig-label fig-strong" x="300.0" y="48" text-anchor="start">balance 100</text>
+<text class="fig-small" x="460.0" y="48" text-anchor="end">state 0</text>
+<text class="fig-mono-small" x="300.0" y="66" text-anchor="start">asked 70, asked 80</text>
+<rect class="fig-card" x="158.0" y="116" width="184" height="48" rx="10"/>
+<text class="fig-label fig-strong" x="170.0" y="136" text-anchor="start">balance 100</text>
+<text class="fig-small" x="330.0" y="136" text-anchor="end">state 1</text>
+<text class="fig-mono-small" x="170.0" y="154" text-anchor="start">asked 80, approved 70</text>
+<rect class="fig-card" x="418.0" y="116" width="184" height="48" rx="10"/>
+<text class="fig-label fig-strong" x="430.0" y="136" text-anchor="start">balance 100</text>
+<text class="fig-small" x="590.0" y="136" text-anchor="end">state 2</text>
+<text class="fig-mono-small" x="430.0" y="154" text-anchor="start">asked 70, approved 80</text>
+<rect class="fig-card" x="20.0" y="204" width="184" height="48" rx="10"/>
+<text class="fig-label fig-strong" x="32.0" y="224" text-anchor="start">balance 30</text>
+<text class="fig-small" x="192.0" y="224" text-anchor="end">state 4</text>
+<text class="fig-mono-small" x="32.0" y="242" text-anchor="start">asked 80</text>
+<rect class="fig-card" x="288.0" y="204" width="184" height="48" rx="10"/>
+<text class="fig-label fig-strong" x="300.0" y="224" text-anchor="start">balance 100</text>
+<text class="fig-small" x="460.0" y="224" text-anchor="end">state 3</text>
+<text class="fig-mono-small" x="300.0" y="242" text-anchor="start">approved 70, approved 80</text>
+<rect class="fig-card" x="556.0" y="204" width="184" height="48" rx="10"/>
+<text class="fig-label fig-strong" x="568.0" y="224" text-anchor="start">balance 20</text>
+<text class="fig-small" x="728.0" y="224" text-anchor="end">state 5</text>
+<text class="fig-mono-small" x="568.0" y="242" text-anchor="start">asked 70</text>
+<rect class="fig-card" x="158.0" y="292" width="184" height="48" rx="10"/>
+<text class="fig-label fig-strong" x="170.0" y="312" text-anchor="start">balance 30</text>
+<text class="fig-small" x="330.0" y="312" text-anchor="end">state 6</text>
+<text class="fig-mono-small" x="170.0" y="330" text-anchor="start">approved 80</text>
+<rect class="fig-card" x="418.0" y="292" width="184" height="48" rx="10"/>
+<text class="fig-label fig-strong" x="430.0" y="312" text-anchor="start">balance 20</text>
+<text class="fig-small" x="590.0" y="312" text-anchor="end">state 7</text>
+<text class="fig-mono-small" x="430.0" y="330" text-anchor="start">approved 70</text>
+<rect class="fig-card fig-hot" x="288.0" y="380" width="184" height="48" rx="10"/>
+<text class="fig-label fig-strong" x="300.0" y="400" text-anchor="start">balance -50</text>
+<text class="fig-small" x="460.0" y="400" text-anchor="end">state 8</text>
+<text class="fig-mono-small" x="300.0" y="418" text-anchor="start">nothing else</text>
+<text class="fig-small" x="112" y="272" text-anchor="middle">stuck: 80 is more than 30</text>
+<text class="fig-small" x="648" y="272" text-anchor="middle">stuck: 70 is more than 20</text>
+<text class="fig-small fig-alert" x="486" y="408" text-anchor="start">the state the search asked for</text>
+<path class="fig-line-hot" d="M28 44h28"/>
+<text class="fig-small" x="64" y="48" text-anchor="start">the path the machine reports</text>
+</svg>

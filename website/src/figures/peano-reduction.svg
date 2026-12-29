@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 298" role="img" aria-label="Two plus two reduced to four in three replacements. The part an equation fits is highlighted at each step.">
+<defs><marker id="peano-reduction-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="peano-reduction-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="peano-reduction-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="760" height="298" rx="20"/>
+<rect class="fig-card" x="170" y="24" width="420" height="40" rx="10"/>
+<text class="fig-mono" x="380" y="49" text-anchor="middle"><tspan class="fig-accent">next(next(zero)) plus next(next(zero))</tspan></text>
+<text class="fig-muted" x="154" y="49" text-anchor="end">start</text>
+<path class="fig-line-accent" d="M380 68 380 90" marker-end="url(#peano-reduction-tip-accent)"/>
+<text class="fig-muted" x="396" y="84" text-anchor="start">second equation</text>
+<rect class="fig-card" x="170" y="94" width="420" height="40" rx="10"/>
+<text class="fig-mono" x="380" y="119" text-anchor="middle">next(<tspan class="fig-accent">next(zero) plus next(next(zero))</tspan>)</text>
+<text class="fig-muted" x="154" y="119" text-anchor="end">step 1</text>
+<path class="fig-line-accent" d="M380 138 380 160" marker-end="url(#peano-reduction-tip-accent)"/>
+<text class="fig-muted" x="396" y="154" text-anchor="start">second equation</text>
+<rect class="fig-card" x="170" y="164" width="420" height="40" rx="10"/>
+<text class="fig-mono" x="380" y="189" text-anchor="middle">next(next(<tspan class="fig-accent">zero plus next(next(zero))</tspan>))</text>
+<text class="fig-muted" x="154" y="189" text-anchor="end">step 2</text>
+<path class="fig-line-accent" d="M380 208 380 230" marker-end="url(#peano-reduction-tip-accent)"/>
+<text class="fig-muted" x="396" y="224" text-anchor="start">first equation</text>
+<rect class="fig-card fig-done" x="170" y="234" width="420" height="40" rx="10"/>
+<text class="fig-mono" x="380" y="259" text-anchor="middle">next(next(next(next(zero))))</text>
+<text class="fig-muted" x="154" y="259" text-anchor="end">step 3</text>
+<text class="fig-muted" x="606" y="259" text-anchor="start">nothing fits: four</text>
+</svg>
