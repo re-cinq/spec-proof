@@ -67,9 +67,9 @@ Both rules read only requests written as one string. A request joined from piece
 
 | Rule | Reports |
 |---|---|
-| `maude` | with `--load <check.maude>`: every `Warning:` and `Advisory:` Maude prints while loading that file |
+| `maude` | with `--load <check.maude>`: every `Warning:` and `Advisory:` [Maude](https://maude.cs.illinois.edu/) prints while loading that file |
 
-Maude does not stop for a warning. A misspelled operator or a variable of the wrong sort loads, and then quietly matches nothing. That is why the warnings are findings here.
+[Maude](https://maude.cs.illinois.edu/) does not stop for a warning. A misspelled operator or a variable of the wrong sort loads, and then quietly matches nothing. That is why the warnings are findings here.
 
 ## An example
 

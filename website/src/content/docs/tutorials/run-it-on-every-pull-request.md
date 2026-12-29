@@ -13,7 +13,7 @@ The three commands that judge exit 0 when there is nothing to do and 1 otherwise
 
 | Command | Exits 1 when |
 |---|---|
-| `lint` | any file has something to fix, or Maude warns while loading |
+| `lint` | any file has something to fix, or [Maude](https://maude.cs.illinois.edu/) warns while loading |
 | `links` | a statement has no model, a tag has no statement, or a link is broken |
 | `check` | any judgement is left to settle |
 
@@ -21,7 +21,7 @@ Run them in that order. A model that does not lint may not load, and a model tha
 
 ## 2. The job
 
-The job installs spec-proof from npm and Maude from its releases, then runs the three commands on your specs:
+The job installs spec-proof from npm and [Maude](https://maude.cs.illinois.edu/) from its releases, then runs the three commands on your specs:
 
 ```yaml
 name: specs
@@ -56,7 +56,7 @@ jobs:
         run: spec-proof check specs/gate/check.maude GATE-CHECK
 ```
 
-The first line of your `check.maude` is `load spec-proof.maude`. The command tells Maude where the kernel it was installed with is, so the path is the same on your machine and in the job.
+The first line of your `check.maude` is `load spec-proof.maude`. The command tells [Maude](https://maude.cs.illinois.edu/) where the kernel it was installed with is, so the path is the same on your machine and in the job.
 
 `--since` makes `links` say exactly which statement a pull request reworded or removed, by reading the spec at the base commit; it needs that commit in the checkout, so give `actions/checkout` `fetch-depth: 0` (or fetch the base branch). Without it `links` falls back to guessing from word overlap.
 
@@ -64,7 +64,7 @@ Pin the version, as above. A newer kernel can find a contradiction an older one 
 
 ## 3. A limit on time
 
-A model whose world grows without bound never finishes. Give Maude a limit so the job fails with a clear message, not a timeout of the whole workflow:
+A model whose world grows without bound never finishes. Give [Maude](https://maude.cs.illinois.edu/) a limit so the job fails with a clear message, not a timeout of the whole workflow:
 
 ```yaml
       - name: Check
@@ -85,4 +85,4 @@ When the limit is hit the command says `Maude did not finish check.maude in time
 
 ## In a container
 
-The same three commands run in [the image](/spec-proof/reference/image/), which already holds Node and the pinned Maude.
+The same three commands run in [the image](/spec-proof/reference/image/), which already holds Node and the pinned [Maude](https://maude.cs.illinois.edu/).

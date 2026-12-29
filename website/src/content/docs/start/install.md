@@ -5,17 +5,17 @@ sidebar:
   order: 2
 ---
 
-spec-proof comes as an npm package and as a container image. The package needs Maude on your machine, and the image brings its own.
+spec-proof comes as an npm package and as a container image. The package needs [Maude](https://maude.cs.illinois.edu/) on your machine, and the image brings its own.
 
 ## From npm
 
-You need Node 22 or newer and Maude 3.5.1.
+You need Node 22 or newer and [Maude](https://maude.cs.illinois.edu/) 3.5.1.
 
 ```sh
 npm install -g @re-cinq/spec-proof
 ```
 
-Download Maude and check what you downloaded. This is the Linux build the project's own CI uses:
+Download [Maude](https://maude.cs.illinois.edu/) and check what you downloaded. This is the Linux build the project's own CI uses:
 
 ```sh
 curl -fsSL -o maude.zip https://github.com/maude-lang/Maude/releases/download/Maude3.5.1/Maude-3.5.1-linux-x86_64.zip
@@ -36,7 +36,7 @@ The package carries the kernel. A check file in any folder loads it by name, wit
 
 ## In a container
 
-The image holds Node, the pinned Maude and the command. See [the image](/spec-proof/reference/image/).
+The image holds Node, the pinned [Maude](https://maude.cs.illinois.edu/) and the command. See [the image](/spec-proof/reference/image/).
 
 ```sh
 docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:latest check check.maude GATE-CHECK
@@ -63,6 +63,6 @@ With the npm package installed you can skip the build and the alias, and run `sp
 
 | Variable | What it does |
 |---|---|
-| `MAUDE` | The Maude binary. Default: `maude` on the path. |
-| `MAUDE_LIB` | Folders where Maude looks for a loaded file, after the folder of the check file. The command puts its own kernel in front of whatever is set. |
-| `SPEC_PROOF_MAUDE_TIMEOUT_MS` | Stops a Maude run after this many milliseconds. Not set: no limit. A check that does not end usually means the model's world grows without bound. |
+| `MAUDE` | The [Maude](https://maude.cs.illinois.edu/) binary. Default: `maude` on the path. |
+| `MAUDE_LIB` | Folders where [Maude](https://maude.cs.illinois.edu/) looks for a loaded file, after the folder of the check file. The command puts its own kernel in front of whatever is set. |
+| `SPEC_PROOF_MAUDE_TIMEOUT_MS` | Stops a [Maude](https://maude.cs.illinois.edu/) run after this many milliseconds. Not set: no limit. A check that does not end usually means the model's world grows without bound. |

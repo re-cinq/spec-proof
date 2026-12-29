@@ -70,7 +70,7 @@ Two models went on to the full set of 20 specs, 60 conversions each. Both kept 5
 
 ## Measure a model yourself
 
-The corpus, the scorer and the runner are in the repository. From a clone with Maude installed and the agent tool for your model signed in:
+The corpus, the scorer and the runner are in the repository. From a clone with [Maude](https://maude.cs.illinois.edu/) installed and the agent tool for your model signed in:
 
 ```sh
 npm ci && npm run build

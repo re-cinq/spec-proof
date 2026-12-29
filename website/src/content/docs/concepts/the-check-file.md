@@ -25,7 +25,7 @@ mod LIBRARY-CHECK is
 endm
 ```
 
-The first line reaches the kernel by a relative path, which works inside this repository. In a repository of your own, write `load spec-proof.maude`: the command tells Maude where the kernel it was installed with is.
+The first line reaches the kernel by a relative path, which works inside this repository. In a repository of your own, write `load spec-proof.maude`: the command tells [Maude](https://maude.cs.illinois.edu/) where the kernel it was installed with is.
 
 ## The four things it states
 
@@ -54,4 +54,4 @@ Choose the smallest world in which every rule can fire.
 
 The same older model is loaded by many checks, each with its own newer spec on top. Keeping `load` out of the models means none of them decides what it is combined with.
 
-Maude finds files relative to the folder of the file it was given, so the `load` paths are relative to `check.maude`.
+[Maude](https://maude.cs.illinois.edu/) finds files relative to the folder of the file it was given, so the `load` paths are relative to `check.maude`.

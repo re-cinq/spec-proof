@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-The image is for a pipeline station or a machine without Node and Maude. Every release pushes it under its version and as `latest`:
+The image is for a pipeline station or a machine without Node and [Maude](https://maude.cs.illinois.edu/). Every release pushes it under its version and as `latest`:
 
 ```sh
 docker pull ghcr.io/re-cinq/spec-proof:v0.1.2
@@ -22,7 +22,7 @@ docker build -t spec-proof:local .
 | Part | Detail |
 |---|---|
 | Base | `node:22-bookworm-slim` |
-| Maude | 3.5.1 for Linux x86_64, downloaded from the Maude releases and checked against a pinned SHA-256 |
+| [Maude](https://maude.cs.illinois.edu/) | 3.5.1 for Linux x86_64, downloaded from the [Maude releases](https://github.com/maude-lang/Maude/releases) and checked against a pinned SHA-256 |
 | The command | `spec-proof` on the path, built from `src/` |
 | The kernel | `/opt/spec-proof/kernel` |
 | The skill | `/opt/spec-proof/skills/convert-spec/SKILL.md`, what a converter follows to turn a spec into a model |
@@ -70,7 +70,7 @@ The image carries no model client and is tied to none: the station brings its ow
 
 ## Publishing
 
-`.github/workflows/release.yml` builds the image and pushes it to `ghcr.io/re-cinq/spec-proof` when a tag starting with `v` is pushed. It carries two tags: the version, such as `v0.1.2`, and `latest`. The image is built for Linux on x86-64 only, because that is the Maude build it downloads.
+`.github/workflows/release.yml` builds the image and pushes it to `ghcr.io/re-cinq/spec-proof` when a tag starting with `v` is pushed. It carries two tags: the version, such as `v0.1.2`, and `latest`. The image is built for Linux on x86-64 only, because that is the [Maude](https://maude.cs.illinois.edu/) build it downloads.
 
 ## Check what you pulled
 

@@ -28,7 +28,7 @@
 
 A spec says what a system does. A second spec, written months later, says what a new feature does. Somewhere the two disagree, and nobody notices until the code is written and a tester falls into the gap.
 
-With spec-proof you write each spec a second time as a small [Maude](https://maude.cs.illinois.edu/) model. A machine then looks at every state the model can reach and tells you where the specs disagree, as the shortest list of steps that gets there.
+With spec-proof you write each spec a second time as a mathematical model in [Maude](https://maude.cs.illinois.edu/). A machine then looks at every state the model can reach and tells you where the specs disagree, as the shortest list of steps that gets there.
 
 ## What it answers
 
@@ -42,7 +42,7 @@ The shortest way from a starting state to a broken statement, in the phrases the
 Each statement is tied to the part of the model that states it by a hash of its words. A statement left out is reported, and so is one reworded or removed since, a renamed heading, and a model edited under a statement that did not change (`links --agree` stamps the model). `links --fix` repairs only what needs no judgement: hashes, tags of removed statements that model nothing, a renamed heading. Fenced code blocks of a spec are not spec text. `links --since <git-ref>` reads the spec as it was at that commit, so a statement whose hash is gone is reported as reworded into the line that took its place, or as removed, rather than guessed from word overlap.
 
 **`lint`** *Can a person read this model?*
-Format, names, duplicates, a phrase for every fact and rule, and every warning Maude prints while loading.
+Format, names, duplicates, a phrase for every fact and rule, and every warning [Maude](https://maude.cs.illinois.edu/) prints while loading.
 
 ## Quick start
 
@@ -185,13 +185,13 @@ The pages are in [`website/src/content/docs/`](website/src/content/docs/) and re
 
 | Piece | What it is |
 |---|---|
-| [`kernel/`](kernel/) | Nine Maude modules: state, phrases, clock, agreement, screen, service, reach, story, promise |
+| [`kernel/`](kernel/) | Nine [Maude](https://maude.cs.illinois.edu/) modules: state, phrases, clock, agreement, screen, service, reach, story, promise |
 | `spec-proof` | The command: `check`, `story`, `links`, `lint` |
 | [`examples/library/`](examples/library/) | Two specs of a lending library with planted findings |
 | [`examples/tutorials/`](examples/tutorials/) | The models the tutorials build, checked in CI |
 | [`skills/convert-spec/`](skills/convert-spec/SKILL.md) | The instructions an agent follows to turn a spec in prose into a model |
 | [`eval/`](eval/) | A corpus with planted contradictions that measures that skill; see [how](docs/conversion-eval.md) |
-| [`Dockerfile`](Dockerfile) | An image with Node, a pinned Maude and the command |
+| [`Dockerfile`](Dockerfile) | An image with Node, a pinned [Maude](https://maude.cs.illinois.edu/) and the command |
 
 **Not there yet:** generating tests from a model is not built.
 

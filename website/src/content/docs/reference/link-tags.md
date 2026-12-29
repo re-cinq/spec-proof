@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-A tag is a Maude comment on a line of its own.
+A tag is a [Maude](https://maude.cs.illinois.edu/) comment on a line of its own.
 
 ## The tags
 
@@ -24,11 +24,11 @@ A tag is a Maude comment on a line of its own.
 
 ## The model stamp
 
-A tag may carry a second stamp after the anchor: `*** @stmt R6 @f98e031c =3b9a41c7 words`. It is the first 8 hex digits of SHA-256 over the Maude text the tag covers, with comments removed and runs of whitespace collapsed. `links --agree <spec.maude>...` writes or refreshes it on every tag whose anchor is stamped; `--fix` never touches it. When the text changes under a stamped tag, `links` reports `model-changed`. A tag with no stamp is not a problem; `links` prints how many statements carry none (`withoutModelStamp` in the JSON).
+A tag may carry a second stamp after the anchor: `*** @stmt R6 @f98e031c =3b9a41c7 words`. It is the first 8 hex digits of SHA-256 over the [Maude](https://maude.cs.illinois.edu/) text the tag covers, with comments removed and runs of whitespace collapsed. `links --agree <spec.maude>...` writes or refreshes it on every tag whose anchor is stamped; `--fix` never touches it. When the text changes under a stamped tag, `links` reports `model-changed`. A tag with no stamp is not a problem; `links` prints how many statements carry none (`withoutModelStamp` in the JSON).
 
 ## What a tag covers
 
-A `@stmt` tag covers the Maude statements under it, up to the next blank line. Tags that follow each other directly cover the same block, so one block can state two statements. One statement that states two things, such as a rule and an invariant, gets one tag over both with no blank line between.
+A `@stmt` tag covers the [Maude](https://maude.cs.illinois.edu/) statements under it, up to the next blank line. Tags that follow each other directly cover the same block, so one block can state two statements. One statement that states two things, such as a rule and an invariant, gets one tag over both with no blank line between.
 
 ## The anchor
 

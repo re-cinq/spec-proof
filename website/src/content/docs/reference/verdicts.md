@@ -54,7 +54,7 @@ The report has six sections, called passes. This table says which pass gives whi
 | `HOLE` | holes, promises | no |
 | `UNNEEDED` | amendments | no |
 
-In a promise, `FAILS` means Maude could not check the formula at all, and the report prints what it answered.
+In a promise, `FAILS` means [Maude](https://maude.cs.illinois.edu/) could not check the formula at all, and the report prints what it answered.
 
 ## What comes with a verdict
 

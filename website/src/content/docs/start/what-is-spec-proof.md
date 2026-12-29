@@ -1,13 +1,13 @@
 ---
 title: What spec-proof is
-description: Specs written as small models, checked in every state they allow.
+description: Specs written as mathematical models, checked in every state they allow.
 sidebar:
   order: 1
 ---
 
 A spec says what a system does. A second spec, written months later, says what a new feature does. Somewhere the two disagree, and nobody notices until the code is written and a tester falls into the gap.
 
-spec-proof finds that gap before any code exists. You write each spec a second time as a small model, and a machine looks at every state the model can reach.
+spec-proof finds that gap before any code exists. You write each spec a second time as a mathematical model, and a machine looks at every state the model can reach.
 
 ## What it finds
 

@@ -22,7 +22,7 @@ Phrases sit at the bottom of the module that declares what they describe.
 
 ## How a story is built
 
-The story teller asks Maude for the shortest path from the starting soup to a state that breaks the statement. Then:
+The story teller asks [Maude](https://maude.cs.illinois.edu/) for the shortest path from the starting soup to a state that breaks the statement. Then:
 
 ```
 Given:

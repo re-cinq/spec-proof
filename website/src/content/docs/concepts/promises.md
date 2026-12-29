@@ -70,6 +70,6 @@ Before writing a promise, look for rules that can fire without end: select a tab
 |---|---|
 | `ok` | the formula holds on every path from the start |
 | `HOLE` | a path breaks it; the report gives the rules along that path and the state it ends or loops in |
-| `FAILS` | Maude could not check the formula; the report gives what it answered |
+| `FAILS` | [Maude](https://maude.cs.illinois.edu/) could not check the formula; the report gives what it answered |
 
 [Promise what happens in the end](/spec-proof/tutorials/promise-what-happens-in-the-end/) walks through one that breaks.

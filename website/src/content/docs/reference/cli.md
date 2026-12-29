@@ -17,9 +17,9 @@ usage:
   spec-proof version
 ```
 
-`check`, `story` and `lint --load` run Maude. The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a Maude run after that many milliseconds.
+`check`, `story` and `lint --load` run [Maude](https://maude.cs.illinois.edu/). The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a [Maude](https://maude.cs.illinois.edu/) run after that many milliseconds.
 
-`kernel` prints the folder of the kernel the command was installed with, and `version` prints the version of the command. Maude is told about that folder on every run, so a check file anywhere can start with `load spec-proof.maude`.
+`kernel` prints the folder of the kernel the command was installed with, and `version` prints the version of the command. [Maude](https://maude.cs.illinois.edu/) is told about that folder on every run, so a check file anywhere can start with `load spec-proof.maude`.
 
 ## check
 
@@ -73,7 +73,7 @@ Prints the story, or `Kept: <statement> holds in every state the model reaches.`
 spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
 ```
 
-Links every statement of each spec to the part of its model that states it. This command does not run Maude.
+Links every statement of each spec to the part of its model that states it. This command does not run [Maude](https://maude.cs.illinois.edu/).
 
 | Argument | Meaning |
 |---|---|
@@ -106,12 +106,12 @@ The two commands a converter needs, whatever tool runs the agent.
 spec-proof lint [--load <check.maude>] <file.maude>...
 ```
 
-Checks that Maude files are formatted, readable and free of duplicates.
+Checks that [Maude](https://maude.cs.illinois.edu/) files are formatted, readable and free of duplicates.
 
 | Argument | Meaning |
 |---|---|
 | `<file.maude>...` | the files to read; give all of them in one run, because some rules look across files |
-| `--load <check.maude>` | also load that file in Maude and report every warning and advisory it prints |
+| `--load <check.maude>` | also load that file in [Maude](https://maude.cs.illinois.edu/) and report every warning and advisory it prints |
 
 Prints one line per finding, `<file>:<line>  <rule>  <message>`. Exits 0 with `<n> files, nothing to fix`, 1 with `<n> to fix`. See [lint rules](/spec-proof/reference/lint-rules/).
 

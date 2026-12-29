@@ -92,7 +92,7 @@ A model includes what it uses: `SOUP` always, `SCREEN` and `SERVICE` for sayings
 | `there(fact)` | a proposition: the fact is in the state |
 | `kept("<statement>")` | a proposition: the statement holds in the state |
 
-It includes Maude's `MODEL-CHECKER`, so the operators of linear temporal logic are at hand: `[]`, `<>`, `U`, `->`, `/\`, `\/`, `~`.
+It includes [Maude](https://maude.cs.illinois.edu/)'s `MODEL-CHECKER`, so the operators of linear temporal logic are at hand: `[]`, `<>`, `U`, `->`, `/\`, `\/`, `~`.
 
 ## REACH and STORY
 
@@ -104,4 +104,4 @@ The command calls these; a model seldom does.
 | `deadRules('MODULE, soup)` | the rules that fire in no state reached from the soup |
 | `story('MODULE, soup, "<statement>")` | the story of the shortest way to break the statement, or one line saying it is kept |
 
-Both look at a model through Maude's own view of it (the meta level), which is why the kernel needs to know nothing about your facts and rules.
+Both look at a model through [Maude](https://maude.cs.illinois.edu/)'s own view of it (the meta level), which is why the kernel needs to know nothing about your facts and rules.
