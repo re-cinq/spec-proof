@@ -9,7 +9,7 @@ sidebar:
 spec-proof check --json examples/library/check.maude LIBRARY-CHECK
 ```
 
-prints one object. The exit code is the same as without `--json`.
+prints one object. The exit code is the *same* as without `--json`.
 
 ## The report
 
@@ -18,7 +18,7 @@ prints one object. The exit code is the same as without `--json`.
 | `checked` | string | the spec the check is of |
 | `module` | string | the check module |
 | `walked` | array of `{ start, states }` | per start, how many states were looked at |
-| `judgements` | array | every judgement, in the order of the passes |
+| `judgements` | array | every **judgement**, in the order of the passes |
 | `toSettle` | number | how many judgements are not `ok`, `amends` or `needed` |
 
 ## A judgement
@@ -66,4 +66,4 @@ prints one object. The exit code is the same as without `--json`.
 
 ## From a statement to a line of the spec
 
-`statements` holds names such as `lending:L4`. `spec-proof links --json` gives, for each name, the file and line of the spec and the hash of its words. Joining the two turns a finding into a place in a document. See [link tags](/spec-proof/reference/link-tags/).
+`statements` holds names such as `lending:L4`. `spec-proof links --json` gives, for each name, the file and line of the spec and the hash of its words. Joining the two turns a finding into **a place in a document**. See [link tags](/spec-proof/reference/link-tags/).

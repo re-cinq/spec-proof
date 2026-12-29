@@ -16,7 +16,7 @@ The four, from `spec-proof check examples/library/check.maude LIBRARY-CHECK`:
 | `HOLE` | `reservations:R6` | a book stays held for a member with no reservation |
 | `HOLE` | `reservations:R9` | a held book is never collected |
 
-The older spec, lending, is not touched. Only `reservations/spec.md` and its model change.
+The older spec, lending, is **not touched**. Only `reservations/spec.md` and its model change.
 
 ## 1. The conflict: say the change
 
@@ -43,7 +43,7 @@ R5 turns a member away from a held book. Lending's L3 says a member who asks for
 - Another member who asks for a held book is turned away, instead of getting it.
 ```
 
-L3 is behaviour, not a saying. For the check to see that the change is needed, the model has to say what would happen under lending as written, and give R5 a statement that can break:
+L3 is behaviour, *not* a saying. For the check to see that the change is needed, the model has to say what would happen under lending as written, and give R5 a statement that can break:
 
 ```maude
   *** bookkeeping for R5: the book went to another member than the one it was held for
@@ -64,8 +64,8 @@ L3 is behaviour, not a saying. For the check to see that the change is needed, t
   eq holds("reservations:R5", SOUP) = true [owise] .
 ```
 
-- `askFor` is the effect. With the amendment in force the member is refused. With lending as written (`[owise]`), the member gets the book and the holder is passed over.
-- `passedOver` is bookkeeping: a fact that exists only so a statement can see something happen. The equation above it makes two of the same collapse into one, so the world stays finite.
+- `askFor` is the **effect**. With the amendment in force the member is refused. With lending as written (`[owise]`), the member gets the book and the holder is passed over.
+- `passedOver` is **bookkeeping**: a fact that exists only so a statement can see something happen. The equation above it makes two of the same collapse into one, so the world stays finite.
 - R5's statement breaks when anybody is passed over.
 
 All of this sits under one tag with no blank line in between, because one statement states it all. Add the phrases:
@@ -77,7 +77,7 @@ All of this sits under one tag with no blank line in between, because one statem
 
 ## 3. The hole: decide
 
-R6 is not a change to declare. The spec contradicts itself: a member may give a reservation up, and a held book must be held for a member with a reservation. Somebody has to decide what happens to the held book. A sensible answer: it goes back on the shelf.
+R6 is not a change to declare. The spec **contradicts itself**: a member may give a reservation up, and a held book must be held for a member with a reservation. Somebody has to decide what happens to the held book. A sensible answer: it goes back on the shelf.
 
 ```md
 - A member gives a reservation up, and a book held for that member goes back on the shelf.
@@ -91,7 +91,7 @@ R6 is not a change to declare. The spec contradicts itself: a member may give a 
   rl [member-cancels] : { reserved(MEMBER) SOUP } => { release(MEMBER, SOUP) } .
 ```
 
-This is the one finding where the answer was not in either spec. The model did not invent it. The check asked the question, and a person answered it in the spec.
+This is the one finding where the answer was not in either spec. The model did not invent it. The check asked the question, and **a person answered it in the spec**.
 
 ## 4. The promise settles itself
 
@@ -149,11 +149,11 @@ promises
 nothing to settle
 ```
 
-The command now exits with code 0. The findings did not disappear: the four `AMENDS` lines are still there, with their stories. They are now changes the spec says it makes, and each is shown to be `needed`.
+The command now **exits with code 0**. The findings did *not* disappear: the four `AMENDS` lines are still there, with their stories. They are now changes the spec says it makes, and each is shown to be `needed`.
 
 ## What not to do
 
-A finding can be silenced in three cheap ways: weaken the statement until it always holds, declare an amendment the spec's words do not make, or skip the statement. Each makes the report green and the spec no better. The check catches two of them: an amendment that changes nothing comes back `UNNEEDED`, and a statement skipped without a `@skip` reason is reported by `links`.
+A finding can be silenced in three cheap ways: weaken the statement until it always holds, declare an amendment the spec's words do not make, or skip the statement. Each makes **the report green and the spec no better**. The check catches two of them: an amendment that changes nothing comes back `UNNEEDED`, and a statement skipped without a `@skip` reason is reported by `links`.
 
 ## Next
 

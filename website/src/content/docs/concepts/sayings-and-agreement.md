@@ -17,7 +17,7 @@ answers("lending:L6", "POST /loans", "status", "409")
 | `shows` | `lending:L5` | the screen part `on-loan` | `label` | `On loan` |
 | `answers` | `lending:L6` | the request `POST /loans` | `status` | `409` |
 
-A screen is structure only: which part shows what, and where it sits. A service is one request and one answer in one state. Nothing here knows a framework or a protocol library.
+A screen is **structure only**: which part shows what, and where it sits. A service is one request and one answer in one state. Nothing here knows a framework or a protocol library.
 
 ## Saying it per state
 
@@ -41,7 +41,7 @@ The check module joins the sayings of every loaded spec:
 
 ## Four ways to disagree
 
-In every reachable state the check compares all sayings with each other.
+In *every* reachable state the check **compares all sayings with each other**.
 
 | Conflict | When | Example |
 |---|---|---|
@@ -75,7 +75,7 @@ shows("lending:L5", "borrow", "action", "member-borrows")
 answers("lending:L6", "POST /loans", "action", "member-borrows")
 ```
 
-In every reachable state where this is said, the rule must be able to fire. If the page offers Borrow in a state where nobody can borrow, the check reports `cannot happen for action member-borrows of screen borrow`. Say the action only in the states where the spec offers it, next to the label or the status that goes with it. The check asks whether the rule can fire for anyone in that state, not for one member in particular.
+In every reachable state where this is said, the rule **must be able to fire**. If the page offers Borrow in a state where nobody can borrow, the check reports `cannot happen for action member-borrows of screen borrow`. Say the action only in the states where the spec offers it, next to the label or the status that goes with it. The check asks whether the rule can fire for *anyone* in that state, not for one member in particular.
 
 ## One caller, another answer
 
@@ -86,7 +86,7 @@ answers("orders:O3", "GET /orders", "status", "200")
 answersTo("guests:G2", "guest", "GET /orders", "status", "403")
 ```
 
-The answer for everyone takes in the answer for each caller, so these two disagree: `two values for status of request GET /orders as guest`. Two callers with two answers do not disagree. When callers really get different answers, say each of them with `answersTo` and leave `answers` out.
+The answer for everyone takes in the answer for each caller, so these two disagree: `two values for status of request GET /orders as guest`. Two callers with two answers do *not* disagree. When callers really get different answers, say each of them with `answersTo` and leave `answers` out.
 
 ## Your own properties
 
@@ -101,7 +101,7 @@ A model adds its own with `eq exclusive("address") = true .` or `eq refers("open
 
 ## Several things of one kind
 
-A slot holds one part in the whole world. When each job has its own page with a toolbar, name the part and the slot per thing:
+A slot holds **one part in the whole world**. When each job has its own page with a toolbar, name the part and the slot per thing:
 
 ```maude
 shows("jobs:J4", "toolbar of " + called(JOB), "slot", "actions of " + called(JOB))

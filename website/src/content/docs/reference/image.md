@@ -11,7 +11,7 @@ The image is for a pipeline station or a machine without Node and [Maude](https:
 docker pull ghcr.io/re-cinq/spec-proof:v0.1.2
 ```
 
-The `Dockerfile` at the root of the repository builds the same image from source:
+The `Dockerfile` at the root of the repository builds the *same* image from source:
 
 ```sh
 docker build -t spec-proof:local .
@@ -42,7 +42,7 @@ docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:v0.1.2 check examples
 docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:v0.1.2 story examples/library/check.maude LIBRARY-CHECK library lending:L3
 ```
 
-The examples of the repository load the kernel by a relative path, which points into the mounted folder. For specs in another repository, load the kernel the image carries, by name:
+The examples of the repository load the kernel by a relative path, which points into the mounted folder. For specs in another repository, load the kernel the image carries, **by name**:
 
 ```maude
 load spec-proof.maude
@@ -57,9 +57,9 @@ spec-proof workspace .
 spec-proof prompt gate
 ```
 
-The image carries no model client and is tied to none: the station brings its own agent, of any vendor, and gives it the printed instruction. `agents/convert-spec.md` is that converter as an agent file for pipelines that read one. See [the convert-spec skill](/spec-proof/reference/convert-spec-skill/).
+The image carries **no model client** and is tied to none: the station brings its own agent, of any vendor, and gives it the printed instruction. `agents/convert-spec.md` is that converter as an agent file for pipelines that read one. See [the convert-spec skill](/spec-proof/reference/convert-spec-skill/).
 
-`links --fix` writes to the mounted files as the user `node`, so that user must be allowed to write there.
+`links --fix` writes to the mounted files as the user `node`, so that user **must be allowed to write** there.
 
 ## Build arguments
 
@@ -70,7 +70,7 @@ The image carries no model client and is tied to none: the station brings its ow
 
 ## Publishing
 
-`.github/workflows/release.yml` builds the image and pushes it to `ghcr.io/re-cinq/spec-proof` when a tag starting with `v` is pushed. It carries two tags: the version, such as `v0.1.2`, and `latest`. The image is built for Linux on x86-64 only, because that is the [Maude](https://maude.cs.illinois.edu/) build it downloads.
+`.github/workflows/release.yml` builds the image and pushes it to `ghcr.io/re-cinq/spec-proof` when a tag starting with `v` is pushed. It carries two tags: the version, such as `v0.1.2`, and `latest`. The image is built for **Linux on x86-64 only**, because that is the [Maude](https://maude.cs.illinois.edu/) build it downloads.
 
 ## Check what you pulled
 
@@ -82,4 +82,4 @@ cosign verify ghcr.io/re-cinq/spec-proof:v0.1.2 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-The command fails when the image was not built by that workflow on a version tag. An image built from the `Dockerfile` on your own machine, or released with `scripts/release.sh`, is not signed.
+The command fails when the image was not built by that workflow on a version tag. An image built from the `Dockerfile` on your own machine, or released with `scripts/release.sh`, is **not signed**.

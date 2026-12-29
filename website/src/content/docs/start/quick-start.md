@@ -54,7 +54,7 @@ promises
 4 to settle
 ```
 
-The command exits 1, because four judgements are left to settle: one `CONFLICT`, one `BREAKS` and two `HOLE`. The words in capitals are the [verdicts](/spec-proof/reference/verdicts/).
+The command **exits 1**, because four **judgements** are left to settle: one `CONFLICT`, one `BREAKS` and two `HOLE`. The words in capitals are the [verdicts](/spec-proof/reference/verdicts/).
 
 ## 2. Read one story
 
@@ -78,7 +78,7 @@ Given:
 Broken: reservations:R6, a held book is held for a member who still has a reservation.
 ```
 
-The spec says a member may give a reservation up, and it says a held book is held for a member with a reservation. It never says what happens to the held book when that member gives up. That is a hole in the spec, found before a line of code.
+The spec says a member may give a reservation up, and it says a held book is held for a member with a reservation. It *never* says what happens to the held book when that member gives up. That is **a hole in the spec**, found before a line of code.
 
 ## 3. See that every statement is modelled
 

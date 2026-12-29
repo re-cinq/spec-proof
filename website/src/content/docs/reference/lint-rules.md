@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-`spec-proof lint` prints one line per finding: `<file>:<line>  <rule>  <message>`. Rules that look across files (duplicates, phrases) need all the files in one run.
+`spec-proof lint` prints one line per finding: `<file>:<line>  <rule>  <message>`. Rules that look across files (duplicates, phrases) need **all the files in one run**.
 
 ## Format
 
@@ -54,14 +54,14 @@ sidebar:
 
 ## Requests
 
-The check compares requests as they are written. One request spelled two ways is two requests to it, and their answers are never compared.
+The check compares requests **as they are written**. One request spelled two ways is two requests to it, and their answers are never compared.
 
 | Rule | Reports |
 |---|---|
 | `route-trailing-slash` | a request in `answers(...)` that ends with a slash: `POST /loans/` |
 | `route-spelling` | a request that another `answers(...)` writes differently: `GET /loans/42` beside `GET /loans/{id}`, or `GET /loans/{loan}` beside `GET /loans/{id}` |
 
-Both rules read only requests written as one string. A request joined from pieces, such as `"GET /jobs/" + called(JOB)`, is left alone.
+Both rules read *only* requests written as one string. A request joined from pieces, such as `"GET /jobs/" + called(JOB)`, is left alone.
 
 ## Maude itself
 
@@ -69,7 +69,7 @@ Both rules read only requests written as one string. A request joined from piece
 |---|---|
 | `maude` | with `--load <check.maude>`: every `Warning:` and `Advisory:` [Maude](https://maude.cs.illinois.edu/) prints while loading that file |
 
-[Maude](https://maude.cs.illinois.edu/) does not stop for a warning. A misspelled operator or a variable of the wrong sort loads, and then quietly matches nothing. That is why the warnings are findings here.
+[Maude](https://maude.cs.illinois.edu/) does not stop for a warning. A misspelled operator or a variable of the wrong sort loads, and then **quietly matches nothing**. That is why the warnings are findings here.
 
 ## An example
 

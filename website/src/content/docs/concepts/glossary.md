@@ -9,7 +9,7 @@ sidebar:
 |---|---|
 | **Spec** | A text in prose, one statement per list item. |
 | **Statement** | One list item of a spec. Named `"<spec>:<id>"` in a model, such as `"lending:L4"`. |
-| **Model** | The spec written a second time in [Maude](https://maude.cs.illinois.edu/), `spec.maude`, on the kernel. |
+| **Model** | The mathematical form of a spec, converted from its plain language into [Maude](https://maude.cs.illinois.edu/): `spec.maude`, built on the kernel. |
 | **Kernel** | The shared [Maude](https://maude.cs.illinois.edu/) modules in `kernel/`. They name no product. |
 | **Fact** | One thing that is true at a moment: `book(onShelf)`. |
 | **Soup** | A state: facts side by side in braces, in no order. |

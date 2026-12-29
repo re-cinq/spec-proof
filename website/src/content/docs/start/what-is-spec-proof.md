@@ -5,9 +5,9 @@ sidebar:
   order: 1
 ---
 
-A spec says what a system does. A second spec, written months later, says what a new feature does. Somewhere the two disagree, and nobody notices until the code is written and a tester falls into the gap.
+spec-proof is a command-line tool that checks whether the specs of a system contradict each other. Each spec, written in plain language, is *converted* into a **mathematical model** in [Maude](https://maude.cs.illinois.edu/), by hand or by an agent that follows the `convert-spec` skill. spec-proof then plays out everything the specs allow to happen, step by step and in every order, and stops at any moment where two of their sentences contradict each other.
 
-spec-proof finds that gap before any code exists. You write each spec a second time as a mathematical model, and a machine looks at every state the model can reach.
+For example, the spec of a library says that *a member who asks for a book nobody has gets it*. A second spec, written months later, adds reservations: *a returned book is held for the member who reserved it, and any other member who asks for it is turned away*. Each spec reads well on its own. *Together* they contradict each other, because a held book is a book nobody has, and a member who asks for it does not get it. A contradiction like this is usually noticed when the code is written and a tester runs into it. spec-proof reports it from the two specs alone, **before any code exists**.
 
 ## What it finds
 
@@ -20,7 +20,7 @@ spec-proof finds that gap before any code exists. You write each spec a second t
 | A rule that can never fire | The model, or the world it starts from, is wrong. |
 | A declared change that changes nothing | The spec claims to rewrite a statement it leaves alone. |
 
-Each finding names the statements involved, lists the rules that lead to it, and tells it as a story:
+Each finding names the statements involved, lists the rules that lead to it, and tells it as a **story**:
 
 ```
 Given:
@@ -49,7 +49,7 @@ Broken: reservations:R6, a held book is held for a member who still has a reserv
 
 - It does not read prose. A person or an agent writes the model, and [link tags](/spec-proof/reference/link-tags/) tie every statement of the spec to the part of the model that states it, so a statement left out is reported.
 - It does not test code. It checks specs against each other. Generating tests from a model is not built yet.
-- It does not prove anything about worlds larger than the one you start it in. It walks every state reachable from the starting soup you give, and no others.
+- It does not prove anything about worlds larger than the one you start it in. It walks every state reachable from the starting soup you give, **and no others**.
 
 ## Where to go next
 

@@ -27,7 +27,7 @@ usage:
 spec-proof check [--json] <check.maude> <CHECK-MODULE>
 ```
 
-Checks one spec's model against the specs it includes, in six passes:
+Checks one spec's model against the specs it includes, in **six passes**:
 
 | Pass | What it judges |
 |---|---|
@@ -46,7 +46,7 @@ Checks one spec's model against the specs it includes, in six passes:
 
 Exits 0 with `nothing to settle`, 1 with `<n> to settle`. See [verdicts](/spec-proof/reference/verdicts/).
 
-It refuses to run when the module does not say `eq checked = "<spec>" .`, or states no `start("<name>")`.
+It **refuses to run** when the module does not say `eq checked = "<spec>" .`, or states no `start("<name>")`.
 
 ## story
 
@@ -54,7 +54,7 @@ It refuses to run when the module does not say `eq checked = "<spec>" .`, or sta
 spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
 ```
 
-Tells the shortest way from one start to a state that breaks one statement.
+Tells the **shortest way** from one start to a state that breaks one statement.
 
 ```sh
 spec-proof story examples/library/check.maude LIBRARY-CHECK library reservations:R6
@@ -73,13 +73,13 @@ Prints the story, or `Kept: <statement> holds in every state the model reaches.`
 spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
 ```
 
-Links every statement of each spec to the part of its model that states it. This command does not run [Maude](https://maude.cs.illinois.edu/).
+Links every statement of each spec to the part of its model that states it. This command does *not* run [Maude](https://maude.cs.illinois.edu/).
 
 | Argument | Meaning |
 |---|---|
 | `<spec.maude>...` | one or more models, each with a `@spec` tag |
-| `--fix` | first rewrite each file with what needs no judgement: `@L<line>` anchors become hashes, the tag of a removed statement under which the model states nothing is deleted, a `@skip` of a statement that is gone is deleted, and the claim of a renamed heading is rewritten. It never writes a model stamp |
-| `--agree` | write or refresh the model stamp (`=<8 hex digits>`) of every tag, after a person has read the model against its statements |
+| `--fix` | first rewrite each file with what needs no judgement: `@L<line>` anchors become hashes, the tag of a removed statement under which the model states nothing is deleted, a `@skip` of a statement that is gone is deleted, and the claim of a renamed heading is rewritten. It *never* writes a model stamp |
+| `--agree` | write or refresh the **model stamp** (`=<8 hex digits>`) of every tag, after a person has read the model against its statements |
 | `--since <git-ref>` | read each spec as it was at that commit, so a broken link is told exactly as reworded or removed, with the old and the present words. Without it, or where git has no answer, the kind is guessed from the words in the tag. An unknown commit is an error |
 | `--json` | print links and problems as JSON |
 
@@ -110,7 +110,7 @@ Checks that [Maude](https://maude.cs.illinois.edu/) files are formatted, readabl
 
 | Argument | Meaning |
 |---|---|
-| `<file.maude>...` | the files to read; give all of them in one run, because some rules look across files |
+| `<file.maude>...` | the files to read; give **all of them in one run**, because some rules look across files |
 | `--load <check.maude>` | also load that file in [Maude](https://maude.cs.illinois.edu/) and report every warning and advisory it prints |
 
 Prints one line per finding, `<file>:<line>  <rule>  <message>`. Exits 0 with `<n> files, nothing to fix`, 1 with `<n> to fix`. See [lint rules](/spec-proof/reference/lint-rules/).

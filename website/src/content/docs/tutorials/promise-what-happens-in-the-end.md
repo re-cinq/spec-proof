@@ -5,17 +5,17 @@ sidebar:
   order: 6
 ---
 
-You will give the gate a promise, break it with a rule that can repeat forever, and settle it. The finished files are in `examples/tutorials/gate/`. You need the gate from [model a screen and a service](/spec-proof/tutorials/model-a-screen-and-a-service/).
+You will give the gate a **promise**, break it with a rule that can repeat forever, and settle it. The finished files are in `examples/tutorials/gate/`. You need the gate from [model a screen and a service](/spec-proof/tutorials/model-a-screen-and-a-service/).
 
 ## 1. A statement about the end
 
-`holds` is about single states: in no state is somebody inside without having paid. Some statements are about what happens later:
+`holds` is about *single* states: in no state is somebody inside without having paid. Some statements are about what happens later:
 
 ```md
 - A visitor who paid is inside in the end.
 ```
 
-No single state breaks this. A path breaks it: one where the visitor has paid and never gets inside.
+No single state breaks this. **A path breaks it**: one where the visitor has paid and never gets inside.
 
 ## 2. Write the promise
 
@@ -89,16 +89,16 @@ promises
 1 to settle
 ```
 
-Under a broken promise the report gives a path that ends in a loop: Anna pays, the gate shuts again, and that can go on forever. Anna has paid and is never inside.
+Under a broken promise the report gives a path that **ends in a loop**: Anna pays, the gate shuts again, and that can go on forever. Anna has paid and is never inside.
 
 ## 4. Is it real?
 
-The checker assumes nothing about fairness. If any rule can repeat forever, there is a path where the promised thing never happens. So ask what the spec's words allow:
+The checker assumes **nothing about fairness**. If *any* rule can repeat forever, there is a path where the promised thing never happens. So ask what the spec's words allow:
 
 - **The spec bounds the loop** ("shuts again once", "at most twice"). Then the model is missing the bound. Add a bookkeeping fact that counts, and the promise holds.
 - **The spec does not bound it.** Then the finding is real as far as the words go. Here it is: a visitor who paid and was too slow has to pay again, and nothing says how often.
 
-A person has to decide which it is. For this tutorial the decision is that the gate waits: remove G8 from the spec and the model.
+A *person* has to decide which it is. For this tutorial the decision is that the gate waits: remove G8 from the spec and the model.
 
 ```
 check of gate
@@ -122,7 +122,7 @@ nothing to settle
 | X until Y | `x U y` |
 | both, either, not | `x /\ y`, `x \/ y`, `~ x` |
 
-A state where nothing more can happen counts as lasting forever. So `<> [] there(inside(anna))` holds on a path that ends with Anna inside.
+A state where nothing more can happen **counts as lasting forever**. So `<> [] there(inside(anna))` holds on a path that ends with Anna inside.
 
 When the fact carries something that varies, such as a count, declare your own proposition and say when it holds:
 

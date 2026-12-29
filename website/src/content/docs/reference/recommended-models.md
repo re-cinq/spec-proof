@@ -50,7 +50,7 @@ Every model converted the same 8 specs 3 times each: 2 originals and 6 copies wi
 - **False alarms** are findings on an original spec that has none.
 - **Stable** counts the specs whose three runs agreed on the verdict of every line.
 
-Every model found every planted contradiction. They differ in how often the agent stops before its own tools are satisfied. Nearly every invalid run is a lint finding the agent saw and left, which `spec-proof lint` catches when you judge the result.
+Every model found *every* planted contradiction. They differ in how often the agent stops before its own tools are satisfied. Nearly every invalid run is a lint finding the agent saw and left, which `spec-proof lint` catches when you judge the result.
 
 Two models went on to the full set of 20 specs, 60 conversions each. Both kept 59 of 60 valid and raised no false alarm. On the 16 specs that stayed the same between the two runs, each found 39 of 39 planted contradictions.
 
@@ -63,7 +63,7 @@ Two models went on to the full set of 20 specs, 60 conversions each. Both kept 5
 ## What these numbers do not tell you
 
 - **The specs are small and synthetic.** A real spec with thirty statements and three older specs under it costs more and takes longer. Measure one of your own before you plan a budget.
-- **The runs were not all taken on the same day.** The four Claude and Gemini rows ran on 26 and 27 December 2026. GPT-6.1 Sol ran on 28 December 2026, after small additions to the skill and the linter. Its row is close to the others, and it is not the identical exam.
+- **The runs were not all taken on the same day.** The four Claude and Gemini rows ran on 26 and 27 December 2026. GPT-6.1 Sol ran on 28 December 2026, after small additions to the skill and the linter. Its row is close to the others, and it is *not* the identical exam.
 - **Twenty-four runs is a small sample.** One invalid run moves a score by four points, so 23 of 24 and 24 of 24 are not far apart.
 - **Three agent tools were used**, one per vendor, on the same skill and the same instruction. Part of the difference in time and tokens belongs to the tool and not to the model.
 - **Models change.** A name that scores well here may behave differently after its vendor updates it.

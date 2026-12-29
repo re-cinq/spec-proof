@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-Some statements are about paths, not states: "a held book is collected in the end". No single state breaks that. A path breaks it, one on which the book is held and never collected.
+Some statements are about *paths*, not states: "a held book is collected in the end". No single state breaks that. A path breaks it, one on which the book is held and never collected.
 
 Such a statement is a **promise**, a temporal formula:
 
@@ -38,7 +38,7 @@ A model that makes promises includes the kernel module `PROMISE`.
 
 ## Your own propositions
 
-`there` needs the exact fact. When a fact carries something that varies, declare a proposition and say when it holds:
+`there` needs the *exact* fact. When a fact carries something that varies, declare a proposition and say when it holds:
 
 ```maude
   op settled : Job -> Prop [ctor] .
@@ -47,7 +47,7 @@ A model that makes promises includes the kernel module `PROMISE`.
 
 ## The end of a path
 
-A state where nothing more can happen counts as lasting forever. So `<> [] settled(job)` holds for a job that ends and stays ended. In a report such an end shows as `deadlock`:
+A state where nothing more can happen counts as **lasting forever**. So `<> [] settled(job)` holds for a job that ends and stays ended. In a report such an end shows as `deadlock`:
 
 ```
   HOLE      reservations:R9 (from library)
@@ -57,9 +57,9 @@ A state where nothing more can happen counts as lasting forever. So `<> [] settl
 
 ## No fairness
 
-The checker assumes nothing about what is likely. If any rule can repeat forever, there is a path where the promised thing never happens, and the promise is a `HOLE`.
+The checker assumes **nothing about what is likely**. If *any* rule can repeat forever, there is a path where the promised thing never happens, and the promise is a `HOLE`.
 
-Before writing a promise, look for rules that can fire without end: select a tab, file again, requeue.
+Before writing a promise, look for **rules that can fire without end**: select a tab, file again, requeue.
 
 - **The spec bounds them** ("once", "at most twice"): model the bound with a bookkeeping fact.
 - **The spec does not bound them**, and only such a loop breaks the promise: the finding is real as far as the spec's words go. Leave it for a person to decide.

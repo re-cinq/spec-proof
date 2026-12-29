@@ -28,7 +28,7 @@
 
 A spec says what a system does. A second spec, written months later, says what a new feature does. Somewhere the two disagree, and nobody notices until the code is written and a tester falls into the gap.
 
-With spec-proof you write each spec a second time as a mathematical model in [Maude](https://maude.cs.illinois.edu/). A machine then looks at every state the model can reach and tells you where the specs disagree, as the shortest list of steps that gets there.
+With spec-proof each spec, written in plain language, is converted into a mathematical model in [Maude](https://maude.cs.illinois.edu/), by hand or by an agent. A machine then looks at every state the model can reach and tells you where the specs disagree, as the shortest list of steps that gets there.
 
 ## What it answers
 

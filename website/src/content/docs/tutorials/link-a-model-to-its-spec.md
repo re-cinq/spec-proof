@@ -9,7 +9,7 @@ You will see what `spec-proof links` reports when a spec is reworded, when a sta
 
 ## 1. The three tags
 
-The link is written once, in the model, and the spec stays prose.
+The **link** is written *once*, in the model, and the spec stays prose.
 
 ```maude
 *** @spec gate spec.md
@@ -32,15 +32,15 @@ leaves a statement out on purpose, with the reason.
 
 ## 2. You write line numbers, the command writes hashes
 
-When you write a tag, cite the line of the spec: `@stmt G3 @L9 ...`. Then:
+When you write a **tag**, cite the line of the spec: `@stmt G3 @L9 ...`. Then:
 
 ```sh
 spec-proof links --fix examples/tutorials/my-gate/spec.maude
 ```
 
-replaces every `@L<line>` with the hash of that line. Never write a hash by hand.
+replaces every `@L<line>` with the hash of that line. *Never* write a hash by hand.
 
-The hash is taken from the words in lower case, letters and digits only, without the list marker and without a closing group of links. So the link follows the statement when the spec is reordered, when its punctuation changes, and when a link is added at its end.
+The hash is taken from the words in lower case, letters and digits only, without the list marker and without a closing group of links. So **the link follows the statement** when the spec is reordered, when its punctuation changes, and when a link is added at its end.
 
 ## 3. Reword a statement
 
@@ -52,7 +52,7 @@ gate/spec.md:9  unmodelled-statement  no @stmt tag of gate/spec.maude cites this
 2 to fix
 ```
 
-Two problems for one change. The tag cites words that are gone, and the new words have no model. That is the point: when the meaning of a statement changes, somebody has to look at the model again. When you have, write `@L9` in the tag and run `--fix`. Had the tag's words been close to the new line, the problem would be `statement-reworded`, naming the line, and `--fix` would not touch it.
+Two problems for one change. The tag cites words that are gone, and the new words have no model. That is the point: when the meaning of a statement changes, **somebody has to look at the model again**. When you have, write `@L9` in the tag and run `--fix`. Had the tag's words been close to the new line, the problem would be `statement-reworded`, naming the line, and `--fix` would not touch it.
 
 ## 4. Add a statement
 
@@ -63,7 +63,7 @@ gate/spec.md:14  unmodelled-statement  no @stmt tag of gate/spec.maude cites thi
 1 to fix
 ```
 
-Every list item of the spec is a statement. A model that leaves part of the spec out does not pass.
+*Every* list item of the spec is a statement. A model that leaves part of the spec out **does not pass**.
 
 A radio call cannot be a fact, a rule or a saying, so skip it, with the hash the message gives:
 
@@ -71,7 +71,7 @@ A radio call cannot be a fact, a rule or a saying, so skip it, with the hash the
   *** @skip @b16ceaf4 a radio call is outside what the model walks
 ```
 
-Skip only what truly cannot be modelled. A skipped statement is never checked.
+Skip *only* what truly cannot be modelled. A skipped statement is **never checked**.
 
 ## 5. What a link carries
 

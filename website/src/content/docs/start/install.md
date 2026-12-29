@@ -9,7 +9,7 @@ spec-proof comes as an npm package and as a container image. The package needs [
 
 ## From npm
 
-You need Node 22 or newer and [Maude](https://maude.cs.illinois.edu/) 3.5.1.
+You need **Node 22 or newer** and [Maude](https://maude.cs.illinois.edu/) 3.5.1.
 
 ```sh
 npm install -g @re-cinq/spec-proof
@@ -32,7 +32,7 @@ Check that it works:
 spec-proof version
 ```
 
-The package carries the kernel. A check file in any folder loads it by name, with `load spec-proof.maude` as its first line, and `spec-proof kernel` prints the folder it is in.
+The package carries the **kernel**. A **check file** in any folder loads it by name, with `load spec-proof.maude` as its first line, and `spec-proof kernel` prints the folder it is in.
 
 ## In a container
 
@@ -44,7 +44,7 @@ docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:latest check check.ma
 
 ## From source
 
-The examples and the tutorials' models are in the repository, not in the package. Clone it to follow the tutorials, or to change spec-proof itself:
+The examples and the tutorials' models are in the repository, *not* in the package. Clone it to follow the tutorials, or to change spec-proof itself:
 
 ```sh
 git clone https://github.com/re-cinq/spec-proof.git && cd spec-proof
@@ -65,4 +65,4 @@ With the npm package installed you can skip the build and the alias, and run `sp
 |---|---|
 | `MAUDE` | The [Maude](https://maude.cs.illinois.edu/) binary. Default: `maude` on the path. |
 | `MAUDE_LIB` | Folders where [Maude](https://maude.cs.illinois.edu/) looks for a loaded file, after the folder of the check file. The command puts its own kernel in front of whatever is set. |
-| `SPEC_PROOF_MAUDE_TIMEOUT_MS` | Stops a [Maude](https://maude.cs.illinois.edu/) run after this many milliseconds. Not set: no limit. A check that does not end usually means the model's world grows without bound. |
+| `SPEC_PROOF_MAUDE_TIMEOUT_MS` | Stops a [Maude](https://maude.cs.illinois.edu/) run after this many milliseconds. Not set: no limit. A check that does not end usually means the model's world **grows without bound**. |

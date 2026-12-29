@@ -13,7 +13,7 @@ A state is everything that is true at one moment. spec-proof writes it as a **so
 
 ## Facts
 
-A fact is a constructor of sort `Fact`. You declare the ones your spec speaks of:
+A **fact** is a constructor of sort `Fact`. You declare the ones your spec speaks of:
 
 ```maude
   sorts Member Shelf .
@@ -25,7 +25,7 @@ A fact is a constructor of sort `Fact`. You declare the ones your spec speaks of
   op book : Shelf -> Fact [ctor] .
 ```
 
-`book(onShelf)` and `book(lentTo(anna))` are two facts about the one book. A rule replaces one with the other.
+`book(onShelf)` and `book(lentTo(anna))` are two facts about the *one* book. A rule replaces one with the other.
 
 ## Matching a soup
 
@@ -49,7 +49,7 @@ This matches any state that contains `book(onShelf)`, wherever it stands. `SOUP`
 
 ## Keep the world finite
 
-The check walks every reachable state, so there must be finitely many.
+The check walks every reachable state, so there must be **finitely many**.
 
 - **A counter must stop.** Use `upTo(3, COUNT)`, never `s COUNT`.
 - **A fact added twice must collapse.** `eq refused(MEMBER) refused(MEMBER) = refused(MEMBER) .`
@@ -66,7 +66,7 @@ Some statements forbid something: "a member who asks for a book nobody has gets 
   op refused : Member -> Fact [ctor] .
 ```
 
-Without such a fact the statement can never fail, and checks nothing. Mark bookkeeping with a comment, so a reader knows the spec does not speak of it.
+Without such a fact the statement can *never* fail, and checks nothing. Mark **bookkeeping** with a comment, so a reader knows the spec does not speak of it.
 
 ## Time
 

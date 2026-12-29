@@ -5,11 +5,11 @@ sidebar:
   order: 9
 ---
 
-A model states a spec a second time. From the day both exist, either can change without the other. That is drift, and `spec-proof links` reports every kind of it.
+A model states a spec a *second* time. From the day both exist, either can change without the other. That is **drift**, and `spec-proof links` reports every kind of it.
 
 ## How a link notices
 
-A `@stmt` tag cites the hash of its statement's words. The hash ignores case, spacing and punctuation, and it follows the sentence when the sentence moves. So a moved line or a fixed comma is not drift. A changed word is.
+A `@stmt` tag cites **the hash of its statement's words**. The hash ignores case, spacing and punctuation, and it follows the sentence when the sentence moves. So a moved line or a fixed comma is not drift. A changed word *is*.
 
 ## The kinds
 
@@ -27,7 +27,7 @@ A `@stmt` tag cites the hash of its statement's words. The hash ignores case, sp
 
 ## Why a reworded statement is never repaired
 
-"Within 5 minutes" becomes "within 10 minutes". Writing the new hash into the tag would declare that the rule under it, which still says five, states the new sentence. The tool cannot know whether a changed word changed the meaning, so it does not guess: a person or a converter reads the model again against the new words, changes it or not, and then the tag gets its new hash.
+"Within 5 minutes" becomes "within 10 minutes". Writing the new hash into the tag would declare that the rule under it, which still says five, states the new sentence. The tool cannot know whether a changed word changed the meaning, so it **does not guess**: a person or a converter reads the model again against the new words, changes it or not, and then the tag gets its new hash.
 
 ## Reworded or removed
 
@@ -45,19 +45,19 @@ It reads the spec at that commit, finds the line that carried the hash, and foll
 
 One reworded statement is one problem: its present line is not also reported as unmodelled.
 
-Without `--since`, or when the spec is not in a git repository, was not there at that commit, or never carried the hash, `links` guesses from the few words written in the tag. A tag holds a summary, not the sentence, so that guess often says removed for a rewording. Both are errors either way.
+Without `--since`, or when the spec is not in a git repository, was not there at that commit, or never carried the hash, `links` guesses from the few words written in the tag. A tag holds a summary, not the sentence, so that guess often says *removed* for a rewording. Both are errors either way.
 
 ## A model edited under an unchanged statement
 
-The hash of the statement cannot see this. A tag can therefore carry a second hash, of the model text under it:
+The hash of the statement cannot see this. A tag can therefore carry a **second hash**, of the model text under it:
 
 ```maude
   *** @stmt G3 @9e82c4af =1c0d77aa the gate closes after a while
 ```
 
-`links --agree` writes it, on every tag, once someone has read the model against the spec. From then on an edit to what stands under the tag is `model-changed` until `--agree` is run again. `--fix` never writes this stamp, so the change of a stamp is always a line in a diff that a reviewer sees.
+`links --agree` writes it, on every tag, once someone has read the model against the spec. From then on an edit to what stands under the tag is `model-changed` until `--agree` is run again. `--fix` never writes this stamp, so the change of a stamp is always **a line in a diff that a reviewer sees**.
 
-A tag with no stamp is not a problem. `links` prints how many there are.
+A tag with no stamp is *not* a problem. `links` prints how many there are.
 
 ## On a pull request
 
