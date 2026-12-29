@@ -17,6 +17,24 @@ The skill as fixed after the first stage A (`stage-a2-*.jsonl`).
 
 Gemini 4 Carbon ran once (stage 0): valid, one false alarm, 15 minutes. It was not taken further.
 
+## Stage A again, nine models on one day
+
+The skill as it stood on 29 December 2026 (`stage-a4-*.jsonl`), 24 runs a model. The Codex runner now works out a cost from the tokens, as the Gemini one does.
+
+| Model | Valid | Found | False alarms per original | Stable | Cost per run | Minutes per run |
+|---|---|---|---|---|---|---|
+| Sonnet 5.6 | 24 of 24 | 18 of 18 | 0 | 8 of 8 | $0.27 | 1.1 |
+| Opus 5.6 | 23 of 24 | 18 of 18 | 0 | 8 of 8 | $0.55 | 1.4 |
+| Haiku 5.5 | 20 of 24 | 17 of 18 | 0 | 4 of 8 | $0.05 | 3.4 |
+| Gemini 4 Hydrogen | 23 of 24 | 18 of 18 | 0 | 8 of 8 | $0.31 | 2.9 |
+| GPT-6.1 Sol | 24 of 24 | 18 of 18 | 0 | 8 of 8 | $0.27 | 4.8 |
+| GPT-6 Astra | 24 of 24 | 18 of 18 | 0 | 7 of 8 | $1.84 | 4.5 |
+| GPT-6.1 Terra | 24 of 24 | 18 of 18 | 0.33 | 7 of 8 | $0.17 | 5.9 |
+| GPT-6 Luna | 8 of 24 | 1 of 18 | 0.5 | 3 of 8 | $0.03 | 11.4 |
+| GPT-Reserve | 2 of 24 | 1 of 18 | 0 | 6 of 8 | no price listed | 7.1 |
+
+`stage-a3-gpt-6-1-sol.jsonl` is GPT-6.1 Sol one day earlier, with the same scores and no cost. GPT-6.2 Sol and GPT-6.3 Astra were refused by Codex for a ChatGPT account. The lanes ran side by side, so the minutes are a little high.
+
 ## Stage B: three pairs, every mutant, 60 runs a model
 
 | | Sonnet 5.6 (`stage-b-sonnet-5-6.jsonl`) | Gemini 4 Hydrogen (`stage-b2-gemini-4-hydrogen.jsonl`) |
