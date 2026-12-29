@@ -11,11 +11,12 @@ mod LIBRARY-SETTLED-CHECK is
   vars SOUP : Soup .
 
   eq checked = "reservations" .
-  eq start("library") = member(anna) member(ben) book(onShelf) .
+  eq start("library") = member(Member.anna) member(Member.ben) book(Shelf.onShelf) .
   eq said(SOUP) = lendingSaid(SOUP) ;; reservationsSaid(SOUP) .
 
   eq scenario("a borrowed book is with its borrower") =
-    lend(anna, member(anna) book(onShelf)) == member(anna) book(lentTo(anna)) .
+    lend(Member.anna, member(Member.anna) book(Shelf.onShelf)) == member(Member.anna) book(lentTo(Member.anna)) .
   eq scenario("a returned book with a reservation is held") =
-    giveBack(anna, book(lentTo(anna)) reserved(ben)) == book(heldFor(ben)) reserved(ben) .
+    giveBack(Member.anna, book(lentTo(Member.anna)) reserved(Member.ben)) ==
+      book(heldFor(Member.ben)) reserved(Member.ben) .
 endm

@@ -13,19 +13,20 @@ mod LENDING is
   vars SOUP : Soup .
 
   op called : Member -> String .
-  eq called(anna) = "Anna" .
-  eq called(ben) = "Ben" .
+  eq called(Member.anna) = "Anna" .
+  eq called(Member.ben) = "Ben" .
 
   eq refused(MEMBER) refused(MEMBER) = refused(MEMBER) .
 
   *** @stmt L1 @32724857 a member borrows the book from the shelf
   op lend : Member Soup -> Soup .
-  eq lend(MEMBER, book(onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .
-  rl [member-borrows] : { member(MEMBER) book(onShelf) SOUP } => { lend(MEMBER, member(MEMBER) book(onShelf) SOUP) } .
+  eq lend(MEMBER, book(Shelf.onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .
+  rl [member-borrows] : { member(MEMBER) book(Shelf.onShelf) SOUP } =>
+    { lend(MEMBER, member(MEMBER) book(Shelf.onShelf) SOUP) } .
 
   *** @stmt L2 @19e80632 the member who has the book returns it, and it is back on the shelf
   op giveBack : Member Soup -> Soup .
-  eq giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) = book(onShelf) SOUP [owise] .
+  eq giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) = book(Shelf.onShelf) SOUP [owise] .
   rl [member-returns] : { book(lentTo(MEMBER)) SOUP } => { giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) } .
 
   *** @stmt L3 @d0a6d048 a member who asks for a book that nobody has gets it
@@ -33,7 +34,7 @@ mod LENDING is
   eq holds("lending:L3", SOUP) = true [owise] .
 
   *** @stmt L4 @7bb97f50 the book is on the shelf or with a member, nowhere else
-  eq holds("lending:L4", book(onShelf) SOUP) = true .
+  eq holds("lending:L4", book(Shelf.onShelf) SOUP) = true .
   eq holds("lending:L4", book(lentTo(MEMBER)) SOUP) = true .
   eq holds("lending:L4", SOUP) = false [owise] .
 
@@ -48,7 +49,7 @@ mod LENDING is
     answers("lending:L6", "POST /loans", "status", "201") [owise] .
 
   eq say(member(MEMBER)) = called(MEMBER) + " is a member." .
-  eq say(book(onShelf)) = "The book is on the shelf." .
+  eq say(book(Shelf.onShelf)) = "The book is on the shelf." .
   eq say(book(lentTo(MEMBER))) = called(MEMBER) + " has the book." .
   eq say(refused(MEMBER)) = called(MEMBER) + " asks for the book and is turned away." .
   eq act('member-borrows) = "A member borrows the book." .

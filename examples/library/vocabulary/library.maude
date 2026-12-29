@@ -4,9 +4,9 @@ mod LIBRARY-WORDS is
   including SOUP .
 
   sorts Member Shelf .
-  ops anna ben : -> Member [ctor] .
+  ops Member.anna Member.ben : -> Member [ctor] .
   *** the book stands on the shelf
-  op onShelf : -> Shelf [ctor] .
+  op Shelf.onShelf : -> Shelf [ctor] .
   *** the book is with this member
   op lentTo : Member -> Shelf [ctor] .
 

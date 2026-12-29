@@ -10,7 +10,7 @@ Some statements are about paths, not states: "a held book is collected in the en
 Such a statement is a **promise**, a temporal formula:
 
 ```maude
-  eq promise("reservations:R9") = [] (there(book(heldFor(ben))) -> <> ~ there(book(heldFor(ben)))) .
+  eq promise("reservations:R9") = [] (there(book(heldFor(Member.ben))) -> <> ~ there(book(heldFor(Member.ben)))) .
 ```
 
 Always, if the book is held for Ben, then at some later point it is not.
@@ -52,7 +52,7 @@ A state where nothing more can happen counts as lasting forever. So `<> [] settl
 ```
   HOLE      reservations:R9 (from library)
       member-borrows > member-reserves > member-returns > member-cancels > member-asks-for-held-book > deadlock
-      reaches: member(anna) member(ben) book(heldFor(ben)) refused(anna)
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna)
 ```
 
 ## No fairness

@@ -71,7 +71,7 @@ Both lines are about what the specs say of a screen and a service.
 holes
   BREAKS    lending:L3 (from library)
       member-borrows > member-reserves > member-returns > member-asks-for-held-book
-      reaches: member(anna) member(ben) book(heldFor(ben)) refused(anna) reserved(ben)
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna) reserved(Member.ben)
       | Given:
       |      Anna is a member.
       |      Ben is a member.
@@ -117,7 +117,7 @@ For every change the spec declares, the check asks: is it needed? It takes the o
 promises
   HOLE      reservations:R9 (from library)
       member-borrows > member-reserves > member-returns > member-cancels > member-asks-for-held-book > deadlock
-      reaches: member(anna) member(ben) book(heldFor(ben)) refused(anna)
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna)
 ```
 
 R9 promises that a held book is collected in the end. The path shows a way it never is: the book is held for Ben, Ben gives up, and then nothing more can happen (`deadlock`) while the book is still held.

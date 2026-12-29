@@ -11,7 +11,7 @@ A finding is only useful when the person who wrote the spec can read it. So ever
 
 | Phrase | For | Example |
 |---|---|---|
-| `say(fact)` | a fact that starts to hold | `eq say(book(onShelf)) = "The book is on the shelf." .` |
+| `say(fact)` | a fact that starts to hold | `eq say(book(Shelf.onShelf)) = "The book is on the shelf." .` |
 | `unsay(fact, soup)` | a fact that stops holding, when that is worth saying | `eq unsay(reserved(MEMBER), SOUP) = called(MEMBER) + " no longer has a reservation." .` |
 | `act('label)` | what happens when a rule fires | `eq act('member-borrows) = "A member borrows the book." .` |
 | `claim("<spec>:<id>")` | the rule a statement states | `eq claim("lending:L4") = "the book is on the shelf or with a member, nowhere else." .` |

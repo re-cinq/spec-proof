@@ -21,7 +21,7 @@ mod LIBRARY-CHECK is
   vars SOUP : Soup .
 
   eq checked = "reservations" .
-  eq start("library") = member(anna) member(ben) book(onShelf) .
+  eq start("library") = member(Member.anna) member(Member.ben) book(Shelf.onShelf) .
   eq said(SOUP) = lendingSaid(SOUP) ;; reservationsSaid(SOUP) .
 endm
 ```

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.6
+
+- New lint rule `constant-name`: a constructor constant is named after its sort, `<Sort>.<value>` (`Outcome.success`, `Member.anna`), with a camelCase value starting in lower case. Identity elements such as `none` and constants of the kernel's sort `Fact` keep a plain name. Any other operator whose name is a word with a dot in it is reported too.
+- Breaking for existing models: `lint` now reports every constant not named so. Rename the constants, with every use, before upgrading a pipeline that fails on findings.
+- Names with a dot are read as one name by the other rules: `unused-variable` no longer takes `ABC` as used inside `ABC.zed`, and the shared-vocabulary and duplicate rules compare the whole name.
+- The examples, the tutorials and the `convert-spec` skill spell their constants this way.
+
 ## 0.1.5
 
 - `check` drives its rule pass and its agreement pass with Maude's built-in `search`. The rule pass reads the rules on the arcs of the search graph, from a temporary file line by line; the agreement pass searches for the states whose sayings conflict. Verdicts, their order and the report are unchanged: 78 models gave the same report before and after. Checking those models took 84 minutes before and 45 after, and one of 149,000 states went from 17 minutes to under 4. Most of what is left is the search for holes, which asks every statement in every state.

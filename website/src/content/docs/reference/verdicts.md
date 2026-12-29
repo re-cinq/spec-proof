@@ -61,7 +61,7 @@ In a promise, `FAILS` means Maude could not check the formula at all, and the re
 ```
   BREAKS    lending:L3 (from library)
       member-borrows > member-reserves > member-returns > member-asks-for-held-book
-      reaches: member(anna) member(ben) book(heldFor(ben)) refused(anna) reserved(ben)
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna) reserved(Member.ben)
       | Given:
       |      Anna is a member.
       ...
