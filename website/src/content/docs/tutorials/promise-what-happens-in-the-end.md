@@ -23,7 +23,7 @@ Swap `protecting PHRASES` for `including PROMISE` at the top of `GATE`, and add:
 
 ```maude
   *** @stmt G7 @L13 a visitor who paid is inside in the end
-  eq promise("gate:G7") = [] (there(paid(anna)) -> <> there(inside(anna))) .
+  eq promise("gate:G7") = [] (there(paid(Visitor.anna)) -> <> there(inside(Visitor.anna))) .
 ```
 
 ```maude
@@ -63,7 +63,7 @@ Add a statement that sounds harmless:
 
 ```maude
   *** @stmt G8 @L14 an open gate that nobody walks through shuts again
-  rl [gate-shuts-again] : { gate(openFor(VISITOR)) SOUP } => { gate(shut) SOUP } .
+  rl [gate-shuts-again] : { gate(openFor(VISITOR)) SOUP } => { gate(Gate.shut) SOUP } .
   eq paid(VISITOR) paid(VISITOR) = paid(VISITOR) .
 ```
 
@@ -85,7 +85,7 @@ holes
 promises
   HOLE      gate:G7 (from two visitors)
       visitor-pays > gate-shuts-again > visitor-pays > visitor-walks-in > visitor-pays > gate-shuts-again
-      reaches: outside(anna) inside(ben) paid(anna) paid(ben) gate(openFor(anna))
+      reaches: outside(Visitor.anna) inside(Visitor.ben) paid(Visitor.anna) paid(Visitor.ben) gate(openFor(Visitor.anna))
 1 to settle
 ```
 
@@ -122,7 +122,7 @@ nothing to settle
 | X until Y | `x U y` |
 | both, either, not | `x /\ y`, `x \/ y`, `~ x` |
 
-A state where nothing more can happen counts as lasting forever. So `<> [] there(inside(anna))` holds on a path that ends with Anna inside.
+A state where nothing more can happen counts as lasting forever. So `<> [] there(inside(Visitor.anna))` holds on a path that ends with Anna inside.
 
 When the fact carries something that varies, such as a count, declare your own proposition and say when it holds:
 

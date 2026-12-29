@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { runMaude } from "../maude/run-maude.js";
 import { privateNameFindings, unregisteredNameFindings } from "./closed-kind-rules.js";
+import { constantNameFindings } from "./constant-name-rules.js";
 import { duplicateFindings } from "./duplicate-rules.js";
 import { formatFindings } from "./format-rules.js";
 import { namingFindings } from "./naming-rules.js";
@@ -31,6 +32,7 @@ export function lintSources(sources: MaudeSource[], register?: SubjectRegister):
     ...unregisteredNameFindings(sources, register),
     ...privateNameFindings(sources, register),
     ...sameWordsApartFindings(sources),
+    ...constantNameFindings(sources),
   ];
 
   return [

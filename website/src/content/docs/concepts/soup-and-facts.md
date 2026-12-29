@@ -8,7 +8,7 @@ sidebar:
 A state is everything that is true at one moment. spec-proof writes it as a **soup**: facts side by side, in braces, in no order.
 
 ```maude
-{ member(anna) member(ben) book(onShelf) }
+{ member(Member.anna) member(Member.ben) book(Shelf.onShelf) }
 ```
 
 ## Facts
@@ -17,25 +17,25 @@ A fact is a constructor of sort `Fact`. The ones several specs speak of are decl
 
 ```maude
   sorts Member Shelf .
-  ops anna ben : -> Member [ctor] .
-  op onShelf : -> Shelf [ctor] .
+  ops Member.anna Member.ben : -> Member [ctor] .
+  op Shelf.onShelf : -> Shelf [ctor] .
   op lentTo : Member -> Shelf [ctor] .
 
   op member : Member -> Fact [ctor] .
   op book : Shelf -> Fact [ctor] .
 ```
 
-`book(onShelf)` and `book(lentTo(anna))` are two facts about the one book. A rule replaces one with the other.
+`book(Shelf.onShelf)` and `book(lentTo(Member.anna))` are two facts about the one book. A rule replaces one with the other.
 
 ## Matching a soup
 
 The soup is associative and commutative with `none` as the empty soup. A pattern names the facts it cares about and a variable for the rest:
 
 ```maude
-  eq holds("lending:L4", book(onShelf) SOUP) = true .
+  eq holds("lending:L4", book(Shelf.onShelf) SOUP) = true .
 ```
 
-This matches any state that contains `book(onShelf)`, wherever it stands. `SOUP` takes everything else, and may be empty.
+This matches any state that contains `book(Shelf.onShelf)`, wherever it stands. `SOUP` takes everything else, and may be empty.
 
 ## What the kernel gives
 

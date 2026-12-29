@@ -37,8 +37,8 @@ mod GATE is
   protecting PHRASES .
 
   sorts Visitor Gate .
-  ops anna ben : -> Visitor [ctor] .
-  op shut : -> Gate [ctor] .
+  ops Visitor.anna Visitor.ben : -> Visitor [ctor] .
+  op Gate.shut : -> Gate [ctor] .
   op openFor : Visitor -> Gate [ctor] .
 
   op outside : Visitor -> Fact [ctor] .
@@ -50,11 +50,11 @@ mod GATE is
   vars SOUP : Soup .
 
   op called : Visitor -> String .
-  eq called(anna) = "Anna" .
-  eq called(ben) = "Ben" .
+  eq called(Visitor.anna) = "Anna" .
+  eq called(Visitor.ben) = "Ben" .
 ```
 
-`called` gives each visitor a name for the stories. A state is a [soup of facts](/spec-proof/concepts/soup-and-facts/): `outside(anna) outside(ben) gate(shut)`. Two visitors are enough, because one visitor cannot show what happens between two.
+`called` gives each visitor a name for the stories. A state is a [soup of facts](/spec-proof/concepts/soup-and-facts/): `outside(Visitor.anna) outside(Visitor.ben) gate(Gate.shut)`. Two visitors are enough, because one visitor cannot show what happens between two.
 
 ## 3. What can happen: rules
 
@@ -62,11 +62,12 @@ G1 and G2 say something can happen, so each becomes a [rule](/spec-proof/concept
 
 ```maude
   *** @stmt G1 @L7 a visitor outside pays at a shut gate, and the gate opens for that visitor
-  rl [visitor-pays] : { outside(VISITOR) gate(shut) SOUP } =>
+  rl [visitor-pays] : { outside(VISITOR) gate(Gate.shut) SOUP } =>
     { outside(VISITOR) paid(VISITOR) gate(openFor(VISITOR)) SOUP } .
 
   *** @stmt G2 @L8 a visitor walks in through the open gate, and the gate shuts
-  rl [visitor-walks-in] : { outside(VISITOR) gate(openFor(OTHER)) SOUP } => { inside(VISITOR) gate(shut) SOUP } .
+  rl [visitor-walks-in] : { outside(VISITOR) gate(openFor(OTHER)) SOUP } =>
+    { inside(VISITOR) gate(Gate.shut) SOUP } .
 ```
 
 Read a rule as: a state that looks like the left side can become the right side. `SOUP` stands for whatever else is in the state.
@@ -91,7 +92,7 @@ A story is told in phrases you give: one per fact, per rule and per statement.
   eq say(outside(VISITOR)) = called(VISITOR) + " is outside." .
   eq say(inside(VISITOR)) = called(VISITOR) + " is inside." .
   eq say(paid(VISITOR)) = called(VISITOR) + " has paid." .
-  eq say(gate(shut)) = "The gate is shut." .
+  eq say(gate(Gate.shut)) = "The gate is shut." .
   eq say(gate(openFor(VISITOR))) = "The gate is open for " + called(VISITOR) + "." .
   eq act('visitor-pays) = "A visitor pays." .
   eq act('visitor-walks-in) = "A visitor walks in." .
@@ -113,7 +114,7 @@ mod GATE-CHECK is
   including STORY .
 
   eq checked = "gate" .
-  eq start("two visitors") = outside(anna) outside(ben) gate(shut) .
+  eq start("two visitors") = outside(Visitor.anna) outside(Visitor.ben) gate(Gate.shut) .
 endm
 ```
 
@@ -155,7 +156,7 @@ rules
 holes
   HOLE      gate:G3 (from two visitors)
       visitor-pays > visitor-walks-in
-      reaches: outside(anna) inside(ben) paid(anna) gate(shut)
+      reaches: outside(Visitor.anna) inside(Visitor.ben) paid(Visitor.anna) gate(Gate.shut)
       | Given:
       |      Anna is outside.
       |      Ben is outside.
@@ -184,7 +185,8 @@ So is the model wrong, or the spec? Here the spec's first statement says the gat
 ```
 
 ```maude
-  rl [visitor-walks-in] : { outside(VISITOR) gate(openFor(VISITOR)) SOUP } => { inside(VISITOR) gate(shut) SOUP } .
+  rl [visitor-walks-in] : { outside(VISITOR) gate(openFor(VISITOR)) SOUP } =>
+    { inside(VISITOR) gate(Gate.shut) SOUP } .
 ```
 
 Had the spec truly left it open, the finding would be real, and the fix would be a new sentence in the spec, not a guard in the model.

@@ -31,6 +31,28 @@ sidebar:
 | `operator-arguments` | at most five arguments; more cannot be read by position |
 | `variable-name` | a whole word in capitals, three letters or more: `MEMBER`, never `M` |
 | `unused-variable` | no variable declared and never used |
+| `constant-name` | a constructor constant named `<Sort>.<value>`, with a lower-case camelCase value: `Outcome.success`, never `success` |
+
+### `constant-name`
+
+A constructor constant, an operator with no arguments and `ctor` among its attributes, is named after its sort: the prefix is the exact name of the sort it has, then a dot, then the value in camelCase starting in lower case. The rule reports a constant named otherwise, and any other operator whose name is a word with a dot in it (`Pause.held : Repo -> Pause`), because only a constant carries its sort in its name. A mixfix name such as `_.size` is left alone.
+
+Two kinds of constant are exempt: an identity element, a name given in an `id:` attribute of any operator of the linted files (`none`, `noLine`), and a constant of the kernel's sort `Fact`, which keeps a plain camelCase name (`doorLocked`) because every element of a soup is a fact. A value that carries data is not a constant and keeps a plain name: `pause(Repo.app, Loop.triage)`.
+
+```maude
+ops success failure : -> Outcome [ctor] .
+```
+
+```
+outcomes.maude:2  constant-name  success: a constant of sort Outcome is named Outcome.success
+outcomes.maude:2  constant-name  failure: a constant of sort Outcome is named Outcome.failure
+```
+
+```maude
+ops Outcome.success Outcome.failure : -> Outcome [ctor] .
+```
+
+Maude reads `Outcome.success` as one name, and so does every other rule: a word of the shared vocabulary, a duplicate or an unused variable is judged by the whole name.
 
 ## Duplicates
 

@@ -26,7 +26,7 @@ mod RESERVATIONS is
 
   *** @stmt R2 @8456f434 a member gives a reservation up, and a book held for that member goes back on the shelf
   op release : Member Soup -> Soup .
-  eq release(MEMBER, book(heldFor(MEMBER)) SOUP) = book(onShelf) SOUP .
+  eq release(MEMBER, book(heldFor(MEMBER)) SOUP) = book(Shelf.onShelf) SOUP .
   eq release(MEMBER, SOUP) = SOUP [owise] .
   rl [member-cancels] : { reserved(MEMBER) SOUP } => { release(MEMBER, SOUP) } .
 
@@ -34,7 +34,7 @@ mod RESERVATIONS is
   ceq giveBack(MEMBER, book(lentTo(MEMBER)) reserved(OTHER) SOUP) = book(heldFor(OTHER)) reserved(OTHER) SOUP
     if not withdrawn("lending:L4", SOUP) .
   eq amendedBy("lending:L4") = "reservations:R3" .
-  eq holds("reservations:R3", book(onShelf) reserved(MEMBER) SOUP) = false .
+  eq holds("reservations:R3", book(Shelf.onShelf) reserved(MEMBER) SOUP) = false .
   eq holds("reservations:R3", SOUP) = true [owise] .
 
   *** @stmt R4 @1035f0f2 the member the book is held for collects it
@@ -52,7 +52,7 @@ mod RESERVATIONS is
   eq holds("reservations:R5", SOUP) = true [owise] .
 
   *** @stmt R9 @cf48dadb a held book is collected in the end
-  eq promise("reservations:R9") = [] (there(book(heldFor(ben))) -> <> ~ there(book(heldFor(ben)))) .
+  eq promise("reservations:R9") = [] (there(book(heldFor(Member.ben))) -> <> ~ there(book(heldFor(Member.ben)))) .
 
   *** @stmt R6 @f98e031c a held book is held for a member who still has a reservation
   eq holds("reservations:R6", book(heldFor(MEMBER)) SOUP) = has(reserved(MEMBER), SOUP) .

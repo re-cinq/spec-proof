@@ -12,7 +12,7 @@ A statement is one list item of a spec. In a model it has a name, `"<spec>:<id>"
 "The book is on the shelf or with a member, nowhere else" is true or false of a single state. It becomes `holds`:
 
 ```maude
-  eq holds("lending:L4", book(onShelf) SOUP) = true .
+  eq holds("lending:L4", book(Shelf.onShelf) SOUP) = true .
   eq holds("lending:L4", book(lentTo(MEMBER)) SOUP) = true .
   eq holds("lending:L4", SOUP) = false [owise] .
 ```
@@ -37,7 +37,8 @@ A spec often gives an example: "when Anna returns the book and Ben has a reserva
 
 ```maude
   eq scenario("a returned book with a reservation is held") =
-    giveBack(anna, book(lentTo(anna)) reserved(ben)) == book(heldFor(ben)) reserved(ben) .
+    giveBack(Member.anna, book(lentTo(Member.anna)) reserved(Member.ben)) ==
+      book(heldFor(Member.ben)) reserved(Member.ben) .
 ```
 
 A scenario that is false gets the verdict `FAILS`: the spec's own example disagrees with the spec's model, so one of the two is modelled wrong.

@@ -72,7 +72,7 @@ holes
   ok        reservations:R3
   HOLE      reservations:R6 (from library)
       member-borrows > member-reserves > member-returns > member-cancels
-      reaches: member(anna) member(ben) book(heldFor(ben))
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben))
       | Given:
       |      Anna is a member.
       |      Ben is a member.
@@ -122,19 +122,20 @@ and what states them in [`spec.maude`](examples/library/lending/spec.maude):
 ```maude
   *** @stmt L1 @32724857 a member borrows the book from the shelf
   op lend : Member Soup -> Soup .
-  eq lend(MEMBER, book(onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .
-  rl [member-borrows] : { member(MEMBER) book(onShelf) SOUP } => { lend(MEMBER, member(MEMBER) book(onShelf) SOUP) } .
+  eq lend(MEMBER, book(Shelf.onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .
+  rl [member-borrows] : { member(MEMBER) book(Shelf.onShelf) SOUP } =>
+    { lend(MEMBER, member(MEMBER) book(Shelf.onShelf) SOUP) } .
 
   *** @stmt L2 @19e80632 the member who has the book returns it, and it is back on the shelf
   op giveBack : Member Soup -> Soup .
-  eq giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) = book(onShelf) SOUP [owise] .
+  eq giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) = book(Shelf.onShelf) SOUP [owise] .
   rl [member-returns] : { book(lentTo(MEMBER)) SOUP } => { giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) } .
 
   *** @stmt L3 @d0a6d048 a member who asks for a book that nobody has gets it
   eq holds("lending:L3", refused(MEMBER) SOUP) = false .
   eq holds("lending:L3", SOUP) = true [owise] .
 
-  eq say(book(onShelf)) = "The book is on the shelf." .
+  eq say(book(Shelf.onShelf)) = "The book is on the shelf." .
   eq act('member-borrows) = "A member borrows the book." .
   eq claim("lending:L3") = "a member who asks for a book that nobody has gets it." .
 ```

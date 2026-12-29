@@ -19,9 +19,9 @@ mod LIBRARY-WORDS is
   including SOUP .
 
   sorts Member Shelf .
-  ops anna ben : -> Member [ctor] .
+  ops Member.anna Member.ben : -> Member [ctor] .
   *** the book stands on the shelf
-  op onShelf : -> Shelf [ctor] .
+  op Shelf.onShelf : -> Shelf [ctor] .
   *** the book is with this member
   op lentTo : Member -> Shelf [ctor] .
 
@@ -61,7 +61,7 @@ A kind can also name a sort, which closes it: the things of that kind are the co
 }
 ```
 
-Each constant of a closed kind says its name once, `eq called(enrol) = "enrol" .`, and the name must be in the register. A spec that declares its own `enrolAt` of that sort is refused, so two specs cannot each keep a word of their own for one station.
+Each constant of a closed kind says its name once, `eq called(Station.enrol) = "enrol" .`, and the name must be in the register. A constant of a shared sort is written `<Sort>.<value>`, `Member.anna` or `Station.enrol`, so a word of the vocabulary is told by its sort wherever it is used. A spec that declares its own `Station.enrolAt` of that sort is refused, so two specs cannot each keep a word of their own for one station.
 
 ## What the linter holds
 

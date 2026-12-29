@@ -34,23 +34,23 @@ agreement
 holes
   BREAKS    lending:L3 (from library)
       member-borrows > member-reserves > member-returns > member-asks-for-held-book
-      reaches: member(anna) member(ben) book(heldFor(ben)) refused(anna) reserved(ben)
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna) reserved(Member.ben)
   AMENDS    lending:L4 (amended by reservations:R3; from library)
       member-borrows > member-reserves > member-returns
-      reaches: member(anna) member(ben) book(heldFor(ben)) reserved(ben)
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) reserved(Member.ben)
   ok        reservations:R3
   HOLE      reservations:R6 (from library)
       member-borrows > member-reserves > member-returns > member-cancels
-      reaches: member(anna) member(ben) book(heldFor(ben))
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben))
 amendments
   needed    lending:L4 (amended by reservations:R3; as written it breaks reservations:R3; from library)
       member-borrows > member-reserves > member-returns
-      reaches: without("lending:L4") member(anna) member(ben) book(onShelf) reserved(ben)
+      reaches: without("lending:L4") member(Member.anna) member(Member.ben) book(Shelf.onShelf) reserved(Member.ben)
   needed    lending:L5 (amended by reservations:R7; as written it disagrees with what the spec says)
 promises
   HOLE      reservations:R9 (from library)
       member-borrows > member-reserves > member-returns > member-cancels > member-asks-for-held-book > deadlock
-      reaches: member(anna) member(ben) book(heldFor(ben)) refused(anna)
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna)
 4 to settle
 ```
 

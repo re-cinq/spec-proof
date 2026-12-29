@@ -86,7 +86,7 @@ R6 is not a change to declare. The spec contradicts itself: a member may give a 
 ```maude
   *** @stmt R2 @L8 a member gives a reservation up, and a book held for that member goes back on the shelf
   op release : Member Soup -> Soup .
-  eq release(MEMBER, book(heldFor(MEMBER)) SOUP) = book(onShelf) SOUP .
+  eq release(MEMBER, book(heldFor(MEMBER)) SOUP) = book(Shelf.onShelf) SOUP .
   eq release(MEMBER, SOUP) = SOUP [owise] .
   rl [member-cancels] : { reserved(MEMBER) SOUP } => { release(MEMBER, SOUP) } .
 ```
@@ -129,20 +129,20 @@ agreement
 holes
   AMENDS    lending:L3 (amended by reservations:R5; from library)
       member-borrows > member-reserves > member-returns > member-asks-for-held-book
-      reaches: member(anna) member(ben) book(heldFor(ben)) refused(anna) reserved(ben)
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna) reserved(Member.ben)
   AMENDS    lending:L4 (amended by reservations:R3; from library)
       member-borrows > member-reserves > member-returns
-      reaches: member(anna) member(ben) book(heldFor(ben)) reserved(ben)
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) reserved(Member.ben)
   ok        reservations:R3
   ok        reservations:R5
   ok        reservations:R6
 amendments
   needed    lending:L4 (amended by reservations:R3; as written it breaks reservations:R3; from library)
       member-borrows > member-reserves > member-returns
-      reaches: without("lending:L4") member(anna) member(ben) book(onShelf) reserved(ben)
+      reaches: without("lending:L4") member(Member.anna) member(Member.ben) book(Shelf.onShelf) reserved(Member.ben)
   needed    lending:L3 (amended by reservations:R5; as written it breaks reservations:R5; from library)
       member-borrows > member-reserves > member-returns > member-asks-for-held-book
-      reaches: without("lending:L3") member(anna) member(ben) book(lentTo(anna)) reserved(ben) passedOver(ben)
+      reaches: without("lending:L3") member(Member.anna) member(Member.ben) book(lentTo(Member.anna)) reserved(Member.ben) passedOver(Member.ben)
   needed    lending:L5 (amended by reservations:R7; as written it disagrees with what the spec says)
   needed    lending:L6 (amended by reservations:R8; as written it disagrees with what the spec says)
 promises

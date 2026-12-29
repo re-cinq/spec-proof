@@ -38,7 +38,7 @@ describe("checkSpec on the library example", () => {
       by: "reservations:R3",
       start: "library",
       path: ["member-borrows", "member-reserves", "member-returns"],
-      reaches: "member(anna) member(ben) book(heldFor(ben)) reserved(ben)",
+      reaches: "member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) reserved(Member.ben)",
     });
   });
 
@@ -51,14 +51,14 @@ describe("checkSpec on the library example", () => {
   it("finds lending:L4 needed because the return as written puts a reserved book back on the shelf", () => {
     expect(judged("lending:L4", "amendments")).toMatchObject({
       detail: "as written it breaks reservations:R3",
-      reaches: 'without("lending:L4") member(anna) member(ben) book(onShelf) reserved(ben)',
+      reaches: 'without("lending:L4") member(Member.anna) member(Member.ben) book(Shelf.onShelf) reserved(Member.ben)',
     });
   });
 
   it("shows the promise reservations:R9 stuck in a deadlock after the reservation is given up", () => {
     expect(judged("reservations:R9", "promises")).toMatchObject({
       path: ["member-borrows", "member-reserves", "member-returns", "member-cancels", "member-asks-for-held-book", "deadlock"],
-      reaches: "member(anna) member(ben) book(heldFor(ben)) refused(anna)",
+      reaches: "member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna)",
     });
   });
 

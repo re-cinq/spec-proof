@@ -11,7 +11,7 @@ sidebar:
 | **Statement** | One list item of a spec. Named `"<spec>:<id>"` in a model, such as `"lending:L4"`. |
 | **Model** | The spec written a second time in Maude, `spec.maude`, on the kernel. |
 | **Kernel** | The shared Maude modules in `kernel/`. They name no product. |
-| **Fact** | One thing that is true at a moment: `book(onShelf)`. |
+| **Fact** | One thing that is true at a moment: `book(Shelf.onShelf)`. |
 | **Soup** | A state: facts side by side in braces, in no order. |
 | **Rule** | What can happen: a soup of one shape becomes another. Has a label. |
 | **Effect** | An operator a rule calls for its outcome, so a later spec can change the outcome. |

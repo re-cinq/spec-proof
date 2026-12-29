@@ -64,7 +64,7 @@ Give `lint` the vocabulary's files together with yours, so it can see a word dec
 | The statement says | It becomes | Shape |
 |---|---|---|
 | something can happen | a rule with a label | `rl [member-borrows] : { ... } => { ... } .` |
-| what an action does, where a later spec may change it | an effect operator the rule calls, with an `[owise]` equation | `eq lend(MEMBER, book(onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .` |
+| what an action does, where a later spec may change it | an effect operator the rule calls, with an `[owise]` equation | `eq lend(MEMBER, book(Shelf.onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .` |
 | something is always true, or never happens | an invariant | `eq holds("lending:L4", SOUP) = ... .` |
 | something happens in the end | a promise | `eq promise("reservations:R9") = [] (there(...) -> <> ~ there(...)) .` |
 | what a screen shows in some state | a saying | `shows("lending:L5", "<part>", "<property>", "<value>")` |
@@ -150,7 +150,7 @@ mod RESERVATIONS-CHECK is
   vars SOUP : Soup .
 
   eq checked = "reservations" .
-  eq start("library") = member(anna) member(ben) book(onShelf) .
+  eq start("library") = member(Member.anna) member(Member.ben) book(Shelf.onShelf) .
   eq said(SOUP) = lendingSaid(SOUP) ;; reservationsSaid(SOUP) .
 endm
 ```
@@ -166,7 +166,7 @@ endm
 
 Every fact, rule and statement gets a phrase, at the bottom of the module, so a finding can be told as a story:
 
-- `eq say(book(onShelf)) = "The book is on the shelf." .` Use `""` for a fact not worth saying.
+- `eq say(book(Shelf.onShelf)) = "The book is on the shelf." .` Use `""` for a fact not worth saying.
 - `eq unsay(reserved(MEMBER), SOUP) = "..." .` when a fact going away is worth saying ("Ben no longer has a reservation.").
 - A number becomes text with `string(COUNT, 10)`.
 - `eq act('member-borrows) = "A member borrows the book." .`
@@ -176,6 +176,7 @@ Every fact, rule and statement gets a phrase, at the bottom of the module, so a 
 
 - Variables are whole words in capitals, three letters or more: `MEMBER`, `SOUP`, `OTHER`. Never `M` or `S`.
 - Rule labels in `lower-case-with-hyphens`, operators in `camelCase` with three letters or more (`jobOne`, `enabled`; never `j1` or `on`), modules in `CAPITALS`.
+- A constant is written `<Sort>.<value>`: `Outcome.success`, `Member.anna`. The prefix is the sort's exact name and the value is camelCase starting in lower case. The exceptions are the identity elements such as `none` (named in an `id:` attribute) and the constants of the kernel's `Fact` sort, which keep a plain camelCase name (`doorLocked`). A value that carries data keeps a plain camelCase name too: `pause(Repo.app, Loop.triage)`. Only a constant carries a dot; no other operator has one.
 - Two spaces before a statement, four or more before its continuation, lines up to 120 characters.
 - Comments start with `*** `. The file's first line is a comment saying what it holds.
 - Every `holds("<id>", ...)` has an equation that answers for any soup, usually `eq holds("<id>", SOUP) = true [owise] .`
