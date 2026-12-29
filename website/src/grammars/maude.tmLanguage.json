@@ -1,0 +1,33 @@
+{
+  "name": "maude",
+  "scopeName": "source.maude",
+  "patterns": [
+    {
+      "begin": "\\*\\*\\*|---(?!>)",
+      "end": "$",
+      "name": "comment.line.maude",
+      "patterns": [
+        { "match": "@(?:spec|stmt|skip)\\b", "name": "keyword.other.tag.maude" },
+        { "match": "(?<=\\s)(?:[@=][0-9a-f]{8}|@L\\d+)\\b", "name": "constant.other.anchor.maude" }
+      ]
+    },
+    { "match": "\"(?:\\\\.|[^\"\\\\])*\"", "name": "string.quoted.double.maude" },
+    {
+      "match": "\\b(fmod|mod|fth|th|view|including|protecting|extending|in)\\s+([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*)\\b",
+      "captures": { "1": { "name": "keyword.control.module.maude" }, "2": { "name": "entity.name.namespace.maude" } }
+    },
+    { "match": "\\b(?:fmod|mod|endfm|endm|fth|th|endfth|endth|view|endv|is|including|protecting|extending|load)\\b", "name": "keyword.control.module.maude" },
+    { "match": "^\\s*(?:reduce|red|rewrite|rew|frewrite|frew|search|match|show path|quit)\\b", "name": "keyword.control.command.maude" },
+    { "match": "^(?:result|Solution \\d+|Matcher \\d+|No match\\.|No more solutions\\.|No solution\\.|state \\d+|states:|rewrites:|Bye\\.)", "name": "markup.heading.result.maude" },
+    { "match": "\\b(?:sorts?|subsorts?|ops?|vars?|eq|ceq|rl|crl|mb|cmb|if|such that)\\b", "name": "storage.type.maude" },
+    { "match": "\\[([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\\](?=\\s*:)", "captures": { "1": { "name": "entity.name.function.label.maude" } } },
+    { "match": "\\b(?:ctor|assoc|comm|idem|owise|memo|iter|nonexec|frozen|prec|gather|format|strat|metadata|label)\\b|\\bid:", "name": "storage.modifier.maude" },
+    { "match": "=>[*!+]?|-->|->|:=|=/=|==|\\|=|/\\\\|\\\\/|<=|>=|<>|\\[\\]|[=<>~]", "name": "keyword.operator.maude" },
+    { "match": "'[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*", "name": "constant.other.symbol.maude" },
+    { "match": "\\b[A-Z][A-Z0-9]{2,}'*(?![A-Za-z0-9-])", "name": "variable.other.maude" },
+    { "match": "\\b[A-Z][a-z][A-Za-z0-9]*\\b", "name": "entity.name.type.maude" },
+    { "match": "\\b[a-z][A-Za-z0-9]*(?=\\()", "name": "entity.name.function.maude" },
+    { "match": "\\b(?:true|false)\\b", "name": "constant.language.maude" },
+    { "match": "(?<![A-Za-z])-?\\d+\\b", "name": "constant.numeric.maude" }
+  ]
+}
