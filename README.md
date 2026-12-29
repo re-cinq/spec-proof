@@ -189,7 +189,7 @@ The pages are in [`website/src/content/docs/`](website/src/content/docs/) and re
 | `spec-proof` | The command: `check`, `story`, `links`, `lint` |
 | [`examples/library/`](examples/library/) | Two specs of a lending library with planted findings |
 | [`examples/tutorials/`](examples/tutorials/) | The models the tutorials build, checked in CI |
-| [`skills/convert-spec/`](skills/convert-spec/SKILL.md) | The instructions an agent follows to turn a spec in prose into a model |
+| [`skills/convert-spec/`](skills/convert-spec/SKILL.md) | The instructions an agent follows to turn a spec in prose into a mathematical model |
 | [`eval/`](eval/) | A corpus with planted contradictions that measures that skill; see [how](docs/conversion-eval.md) |
 | [`Dockerfile`](Dockerfile) | An image with Node, a pinned [Maude](https://maude.cs.illinois.edu/) and the command |
 

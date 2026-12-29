@@ -25,7 +25,7 @@ docker build -t spec-proof:local .
 | [Maude](https://maude.cs.illinois.edu/) | 3.5.1 for Linux x86_64, downloaded from the [Maude releases](https://github.com/maude-lang/Maude/releases) and checked against a pinned SHA-256 |
 | The command | `spec-proof` on the path, built from `src/` |
 | The kernel | `/opt/spec-proof/kernel` |
-| The skill | `/opt/spec-proof/skills/convert-spec/SKILL.md`, what a converter follows to turn a spec into a model |
+| The skill | `/opt/spec-proof/skills/convert-spec/SKILL.md`, what a converter follows to turn a spec into a mathematical model |
 | The agent file | `/opt/spec-proof/agents/convert-spec.md`, the converter as an agent: model, fallback, time limit, prompt |
 | The worked example | `/opt/spec-proof/examples/library`, which the skill tells the converter to read |
 | `MAUDE` | `/opt/maude/maude` |

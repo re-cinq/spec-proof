@@ -1,6 +1,6 @@
 ---
 title: The convert-spec skill
-description: The instructions an agent follows to turn a spec in prose into a model, and how they are measured.
+description: The instructions an agent follows to turn a spec in prose into a mathematical model, and how they are measured.
 sidebar:
   order: 8
 ---

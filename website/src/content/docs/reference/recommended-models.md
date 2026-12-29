@@ -1,6 +1,6 @@
 ---
 title: Recommended models
-description: Which models convert a spec into a model reliably, what one conversion costs, and how that was measured.
+description: Which models convert a spec into a mathematical model reliably, what one conversion costs, and how that was measured.
 sidebar:
   order: 9
 ---

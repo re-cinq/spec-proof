@@ -47,8 +47,12 @@ Broken: reservations:R6, a held book is held for a member who still has a reserv
 ## The parts
 
 - **The kernel** is nine short [Maude](https://maude.cs.illinois.edu/) modules: state as a soup of facts, a clock, agreement between statements, a screen, a service, phrases, promises and the story teller. See the [kernel modules](/spec-proof/reference/kernel-modules/).
-- **The command** `spec-proof` has four parts: [`check`, `story`, `links` and `lint`](/spec-proof/reference/cli/).
-- **The skill** `convert-spec` tells an agent how to turn a spec in prose into a model. It lives in `skills/convert-spec/SKILL.md`.
+- **The command** `spec-proof` does its work in four commands, each answering one question:
+  - [`check`](/spec-proof/reference/cli/#check) plays out everything the models allow and reports, with one verdict per statement, where a spec contradicts an older spec or itself.
+  - [`story`](/spec-proof/reference/cli/#story) tells one finding as the shortest list of steps that leads to it, in plain words.
+  - [`links`](/spec-proof/reference/cli/#links) checks that every sentence of the spec is stated somewhere in the model, and reports a sentence that was left out or reworded since.
+  - [`lint`](/spec-proof/reference/cli/#lint) checks that a person can read the model: its format, its names, and that every fact and rule has a phrase to be told in.
+- **The skill** `convert-spec` tells an agent how to turn a spec in prose into a mathematical model. It lives in `skills/convert-spec/SKILL.md`.
 - **The examples**: a lending library with planted findings in `examples/library/`, and the files the tutorials build in `examples/tutorials/`.
 
 ## What it is not

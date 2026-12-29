@@ -1,6 +1,6 @@
 ---
 title: Write your first model
-description: Turn a three-line spec into a model, find the mistake in it, and fix it.
+description: Turn a three-line spec into a mathematical model, find the mistake in it, and fix it.
 sidebar:
   order: 2
 ---
