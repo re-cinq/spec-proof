@@ -187,7 +187,7 @@ The pages are in [`website/src/content/docs/`](website/src/content/docs/) and re
 | Piece | What it is |
 |---|---|
 | [`kernel/`](kernel/) | Nine Maude modules: state, phrases, clock, agreement, screen, service, reach, story, promise |
-| `spec-proof` | The command: `check`, `story`, `links`, `lint`, `vocabulary`, and `workspace` and `prompt` for running the skill under any agent tool |
+| `spec-proof` | The command: `check`, `story`, `links`, `lint` (`--fix` rewrites a stale generated index), `index`, `vocabulary`, and `workspace` and `prompt` for running the skill under any agent tool |
 | [`examples/library/`](examples/library/) | Two specs of a lending library with planted findings |
 | [`examples/tutorials/`](examples/tutorials/) | The models the tutorials build, checked in CI |
 | [`skills/convert-spec/`](skills/convert-spec/SKILL.md) | The instructions an agent follows to turn a spec in prose into a model |

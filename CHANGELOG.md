@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.7
+
+- File kinds. A part may move its statements of one kind into `<part>.rules.maude`, `<part>.statements.maude`, `<part>.words.maude` or `<part>.worlds.maude`; the logic stays in `<part>.maude`, which has no kind in its name. Three new lint rules enforce it: `file-kind` (the kind is one of the four), `kind-content` (a kind file holds only its kind, and some of it) and `kind-partner` (the part exists, the kind file's module is `<PART-MODULE>-<KIND>` and includes the part, and no statement of a kind stays in the part once its kind file exists).
+- Breaking for existing models: a file with an unknown second extension, `x.stuff.maude`, is now a `file-kind` finding.
+- New command `spec-proof index [--check] <folder>` writes `all.maude`, which loads the `check.maude` of every child folder, a model after the models it loads. New rule `stale-index` reports a generated `all.maude` that is out of date; `spec-proof lint --fix` rewrites such a file and creates none. A hand-written `all.maude` is never touched.
+- The `convert-spec` skill teaches the file kinds, and the website has a page, `reference/conventions`, that holds every convention a model follows.
+
 ## 0.1.6
 
 - New lint rule `constant-name`: a constructor constant is named after its sort, `<Sort>.<value>` (`Outcome.success`, `Member.anna`), with a camelCase value starting in lower case. Identity elements such as `none` and constants of the kernel's sort `Fact` keep a plain name. Any other operator whose name is a word with a dot in it is reported too.

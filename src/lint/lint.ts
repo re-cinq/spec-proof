@@ -1,9 +1,11 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { indexFindings } from "../index/index-lint.js";
 import { runMaude } from "../maude/run-maude.js";
 import { privateNameFindings, unregisteredNameFindings } from "./closed-kind-rules.js";
 import { constantNameFindings } from "./constant-name-rules.js";
 import { duplicateFindings } from "./duplicate-rules.js";
+import { fileKindFindings } from "./file-kind-rules.js";
 import { formatFindings } from "./format-rules.js";
 import { namingFindings } from "./naming-rules.js";
 import { ownershipFindings } from "./ownership-rules.js";
@@ -17,7 +19,7 @@ import { privateWordFindings, vocabularyStatesFindings } from "./vocabulary-rule
 
 const sameLine = (one: Finding, other: Finding): boolean => one.file === other.file && one.line === other.line;
 
-export function lintSources(sources: MaudeSource[], register?: SubjectRegister): Finding[] {
+export function lintSources(sources: MaudeSource[], register?: SubjectRegister, existsOnDisk: (file: string) => boolean = () => false): Finding[] {
   const privateWords = privateWordFindings(sources);
   const findings = [
     ...sources.flatMap(formatFindings),
@@ -33,6 +35,7 @@ export function lintSources(sources: MaudeSource[], register?: SubjectRegister):
     ...privateNameFindings(sources, register),
     ...sameWordsApartFindings(sources),
     ...constantNameFindings(sources),
+    ...fileKindFindings(sources, existsOnDisk),
   ];
 
   return [
@@ -54,5 +57,5 @@ export function lintFiles(files: string[], entry?: string, subjectsFile?: string
   const registerFile = subjectsFile ?? registerBesideVocabulary(files);
   const register = registerFile === undefined ? undefined : loadRegister(registerFile);
 
-  return [...lintSources(sources, register), ...(entry ? loadFindings(entry) : [])];
+  return [...lintSources(sources, register, existsSync), ...indexFindings(files), ...(entry ? loadFindings(entry) : [])];
 }
