@@ -2,7 +2,7 @@
 title: Drift
 description: How a spec and its model come apart, what links reports for each case, and what it repairs by itself.
 sidebar:
-  order: 10
+  order: 11
 ---
 
 A model states a spec a second time. From the day both exist, either can change without the other. That is drift, and `spec-proof links` reports every kind of it.

@@ -56,3 +56,5 @@ Choose the smallest world in which every rule can fire.
 The same older model is loaded by many checks, each with its own newer spec on top. Keeping `load` out of the models means none of them decides what it is combined with.
 
 Maude finds files relative to the folder of the file it was given, so the `load` paths are relative to `check.maude`.
+
+A model too long for one file is cut into parts, and a part by kind; `check.maude` then loads each part and its kind files. See [Parts and file kinds](/spec-proof/concepts/parts-and-file-kinds/).

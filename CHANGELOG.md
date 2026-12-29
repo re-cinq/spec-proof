@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.8
+
+- Docs only: a new concept page, `concepts/parts-and-file-kinds`, walks through cutting a model into parts and a part by kind, and the check-file and conventions pages point to it. The example of a words file on the conventions page states a phrase of a rule.
+
 ## 0.1.7
 
 - File kinds. A part may move its statements of one kind into `<part>.rules.maude`, `<part>.statements.maude`, `<part>.words.maude` or `<part>.worlds.maude`; the logic stays in `<part>.maude`, which has no kind in its name. Three new lint rules enforce it: `file-kind` (the kind is one of the four), `kind-content` (a kind file holds only its kind, and some of it) and `kind-partner` (the part exists, the kind file's module is `<PART-MODULE>-<KIND>` and includes the part, and no statement of a kind stays in the part once its kind file exists).

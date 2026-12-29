@@ -41,11 +41,11 @@ The kinds are exactly these four, and optional. The module of a kind file is the
 mod PAUSING-WORDS is
   including PAUSING .
 
-  eq say(Loop.paused) = "The loop is paused." .
+  eq act('loop-pauses) = "The loop is paused." .
 endm
 ```
 
-Enforced by [`file-kind`, `kind-content` and `kind-partner`](/spec-proof/reference/lint-rules/#file-kinds).
+Enforced by [`file-kind`, `kind-content` and `kind-partner`](/spec-proof/reference/lint-rules/#file-kinds). [Parts and file kinds](/spec-proof/concepts/parts-and-file-kinds/) walks through cutting a model this way.
 
 ## Names
 
