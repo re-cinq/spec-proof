@@ -1,14 +1,9 @@
 import { instruction } from "../convert/converter.js";
+import { costOfTokens, type Price } from "./price.js";
 
 interface GeminiModelStats {
   api?: { totalRequests?: number };
   tokens?: { total?: number; input?: number; cached?: number; candidates?: number; thoughts?: number };
-}
-
-interface Price {
-  input: number;
-  output: number;
-  cacheRead: number;
 }
 
 /** US dollars per million tokens. The Gemini CLI reports no price, so a run's cost is worked out from its tokens. */
@@ -25,10 +20,12 @@ function costOf(model: string, { tokens }: GeminiModelStats): number | null {
     return null;
   }
   const cached = tokens.cached ?? 0;
-  const fresh = Math.max((tokens.input ?? 0) - cached, 0);
-  const written = (tokens.candidates ?? 0) + (tokens.thoughts ?? 0);
 
-  return (fresh * price.input + cached * price.cacheRead + written * price.output) / 1_000_000;
+  return costOfTokens(price, {
+    fresh: Math.max((tokens.input ?? 0) - cached, 0),
+    cached,
+    written: (tokens.candidates ?? 0) + (tokens.thoughts ?? 0),
+  });
 }
 
 interface GeminiAnswer {

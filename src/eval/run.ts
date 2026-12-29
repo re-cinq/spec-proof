@@ -112,7 +112,7 @@ export function runConversion({ pair, variant, repetition, model, resultsFile, m
     timeout: minutes * 60_000,
     maxBuffer: 1 << 28,
   });
-  const usage = usageOf(agent.stdout ?? "");
+  const usage = usageOf(agent.stdout ?? "", model);
   const result: RunResult = {
     ...score(pair, variant, work),
     repetition,

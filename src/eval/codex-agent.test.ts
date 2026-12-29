@@ -27,16 +27,22 @@ describe("codexUsage", () => {
       '{"type":"turn.completed","usage":{"input_tokens":22676,"cached_input_tokens":7296,"output_tokens":5,"reasoning_output_tokens":0}}',
     ].join("\n");
 
-    expect(codexUsage(stdout)).toEqual({ turns: 1, tokens: 22681, costUsd: null, ended: "success" });
+    expect(codexUsage(stdout, "gpt-no-price")).toEqual({ turns: 1, tokens: 22681, costUsd: null, ended: "success" });
+  });
+
+  it("prices 15380 fresh, 7296 cached and 5 written tokens of gpt-6.1-sol at 0.0315396 dollars", () => {
+    const stdout = '{"type":"turn.completed","usage":{"input_tokens":22676,"cached_input_tokens":7296,"output_tokens":5,"reasoning_output_tokens":0}}';
+
+    expect(codexUsage(stdout, "gpt-6.1-sol").costUsd).toBeCloseTo(0.0315396, 9);
   });
 
   it("ends with the error of a failed turn, model not supported", () => {
     const stdout = ['{"type":"turn.started"}', '{"type":"turn.failed","error":{"message":"model not supported"}}'].join("\n");
 
-    expect(codexUsage(stdout)).toEqual({ turns: 0, tokens: null, costUsd: null, ended: "error: model not supported" });
+    expect(codexUsage(stdout, "gpt-6.1-sol")).toEqual({ turns: 0, tokens: null, costUsd: null, ended: "error: model not supported" });
   });
 
   it("knows nothing of a run that printed no event", () => {
-    expect(codexUsage("")).toEqual({ turns: null, tokens: null, costUsd: null, ended: null });
+    expect(codexUsage("", "gpt-6.1-sol")).toEqual({ turns: null, tokens: null, costUsd: null, ended: null });
   });
 });

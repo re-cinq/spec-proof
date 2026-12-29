@@ -29,7 +29,7 @@ Copy the models of the specs it builds on into `work/specs/` too. Then judge wha
 
 The agent needs three abilities and no more: read files, write files inside the folder, and run `spec-proof`. Keep it from starting other agents, whose cost and context the run would not show.
 
-`agents/convert-spec.md` is the same converter written as an agent file for one kind of pipeline: the model that was measured, its fallback, a time limit, and the prompt with `{spec}` for the spec's name. A pipeline with another format takes the prompt from `spec-proof prompt` and sets the rest in its own way. The measurements in this page were taken with two different agent tools on the same skill and prompt.
+`agents/convert-spec.md` is the same converter written as an agent file for one kind of pipeline: the model that was measured, its fallback, a time limit, and the prompt with `{spec}` for the spec's name. A pipeline with another format takes the prompt from `spec-proof prompt` and sets the rest in its own way. The measurements were taken with three different agent tools on the same skill and prompt.
 
 ## What it writes
 
@@ -64,4 +64,4 @@ It ends by listing the remaining findings, one line each, with the reason each i
 
 A model can load, lint clean, tag every statement and still say nothing true. So the skill is measured with planted contradictions: each spec of a small corpus exists as an original and as several copies with one statement changed so that it contradicts something. The agent converts each without being told which it has, and a planted contradiction counts as found when the check reports a finding on the changed line.
 
-The corpus is in `eval/corpus/`, the scorer in `src/eval/`, and the method with its scores and stages in [docs/conversion-eval.md](https://github.com/re-cinq/spec-proof/blob/main/docs/conversion-eval.md). The measurement is in progress; that document says where it stands.
+The corpus is in `eval/corpus/`, the scorer in `src/eval/`, and the method with its scores and stages in [docs/conversion-eval.md](https://github.com/re-cinq/spec-proof/blob/main/docs/conversion-eval.md). Which models passed, and what one conversion costs with each, is on [Recommended models](/spec-proof/reference/recommended-models/).
