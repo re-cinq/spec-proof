@@ -29,7 +29,7 @@ These are failures of specification or design, the kind of mistake a search thro
 
 ### The language itself
 
-[Maude](https://maude.cs.illinois.edu/) has been developed since 1991 by SRI International, the University of Illinois at Urbana-Champaign, and universities in Madrid, Málaga, València and Oslo. It is free software. Its [manual](https://github.com/maude-lang/maude-lang.github.io/releases/download/maude/Maude3.5.1-manual.pdf) names the United States Office of Naval Research as its longest supporter, with DARPA, the National Science Foundation and the Spanish ministry of education beside it.
+[Maude](https://maude.cs.illinois.edu/) has been developed since 1991 by SRI International, the University of Illinois at Urbana-Champaign, and universities in Madrid, Málaga, València and Oslo. It is free software. Its [manual](https://github.com/maude-lang/maude-lang.github.io/releases/download/maude/Maude3.5.1-manual.pdf) says that the longest support has perhaps come from the United States Office of Naval Research, and it names DARPA, the National Science Foundation and the Spanish ministry of education and science beside it.
 
 No total budget is published. The National Science Foundation's records list 11 awards led by the language's main designer, José Meseguer, between 1987 and 2016, which add up to about **$2.4 million**. Not all of them are for the language alone. Two examples are [award 1319109](https://www.nsf.gov/awardsearch/showAward?AWD_ID=1319109) for $250,000 and [award 0716638](https://www.nsf.gov/awardsearch/showAward?AWD_ID=0716638) for $500,000. The team keeps its own [list of applications](https://maude.cs.illinois.edu/applications).
 
@@ -49,7 +49,7 @@ Tamarin is a tool that checks security protocols, and it [needs Maude installed 
 
 PLEXIL is the language in which NASA writes plans that a spacecraft carries out on its own. NASA Langley wrote the exact meaning of PLEXIL in [Maude](https://maude.cs.illinois.edu/), and the [paper](https://arxiv.org/abs/1002.2872) reports "two issues at the design level of the original PLEXIL semantics" found that way. The work is listed on [NASA's PLEXIL page](https://shemesh.larc.nasa.gov/fm/PLEXIL/). No budget is published. As an estimate, three authors and one language definition come to about one person-year, or about **$250,000**.
 
-The manual tells a smaller story from NASA Ames. A component that checks a log of events against a rule was written in about one page of this language, and it replaced about 5,000 lines of Java that had taken more than a month to write.
+The manual tells a smaller story from NASA Ames. A component that checks a log of events against a formula of temporal logic was written in about one page of this language. It replaced about 5,000 lines of Java that had taken an experienced programmer more than a month to write, and the Java ran about three times more slowly.
 
 ### Cassandra, Megastore and other cloud databases
 

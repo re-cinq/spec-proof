@@ -16,13 +16,13 @@ A program in most languages is a list of instructions: do this, then do that. A 
 - An **equation** says that two things are the same. A spreadsheet formula is an equation: the total *is* the sum of the lines.
 - A **rule** says that one situation can turn into another. An arrow in a workflow diagram is a rule: an approved request *can* be paid.
 
-<Figure name="equation-and-rule" caption="The two kinds of statement. An equation works in both directions, a rule in one." />
+<Figure name="equation-and-rule" caption="The two kinds of statement. The sameness an equation states holds in both directions, although the machine applies it from left to right. A rule goes one way only." />
 
 Running the program means applying equations and rules to a starting situation. Both are statements of logic, so every step the machine takes is also a step of a proof. That is the whole trick. The question "can this ever happen?" becomes a question the machine answers by trying every step, and the answer is a proof and not an opinion.
 
 ## Everything is a term
 
-There are no objects and there is no memory to change. The state of the whole system is written as one expression, called a **term**: a name, applied to other terms.
+There is no memory to change. The state of the whole system is written as one expression, called a **term**: a name, applied to other terms. What the manual calls an object is also a term, and changing an object means replacing that term by another one.
 
 ```maude
 balance(100)
@@ -64,7 +64,7 @@ result Number: next(next(next(next(zero))))
 
 <Figure name="peano-reduction" caption="The three replacements. The highlighted part is what an equation fits at that step." />
 
-Two plus two is four, in three replacements. This half of the language is **equational logic**, which is the algebra everybody learned at school: you may always replace a thing by its equal. A set of equations that always ends, and always ends in the same answer whatever order they are applied in, defines a function. That is how the helper operators of a spec-proof model are written.
+Two plus two is four, in three replacements. This part of the language is **equational logic**, which is the algebra everybody learned at school: you may always replace a thing by its equal. The manual calls the exact form that the language uses *membership equational logic*. A set of equations that always ends, and always ends in the same answer whatever order they are applied in, defines a function. The manual calls the first property *termination* and the second the *Church-Rosser property*. That is how the helper operators of a spec-proof model are written.
 
 ## Rules: what can happen
 
@@ -74,7 +74,7 @@ An equation changes nothing in the world: two plus two was always four. A **rule
 - A rule *may* fire, and nothing says it must.
 - Several rules can fit the same situation, and the logic does *not* choose between them. Every one of them is a possible next step.
 
-The mathematics of such rules is rewriting logic, introduced by José Meseguer in 1992. Its central idea is short: a proof that situation A leads to situation B is the same thing as a run of the system from A to B.
+The mathematics of such rules is rewriting logic, introduced by José Meseguer in 1992. Rewriting logic does not stand beside equational logic, it contains it: a module with rules may hold equations as well, and a module with equations only is the special case that has no rules. Its central idea is short: a proof that situation A leads to situation B is the same thing as a run of the system from A to B.
 
 Here is a bank account as a second complete program. The state is a bag of facts, and there are two rules: a withdrawal that was asked for is approved when the balance covers it, and an approved withdrawal is paid.
 
@@ -241,14 +241,14 @@ One limit remains, and it is not a mathematical one. The proof is about the *mod
 | **Equation** | A statement that two terms are the same. Applied left to right, it computes. |
 | **Rule** | A statement that a state of one shape can become a state of another. |
 | **Matching modulo** | Fitting a pattern to a term while ignoring order and grouping where the program says they do not matter. |
-| **Equational logic** | The mathematics of equations: replace equals by equals. |
-| **Rewriting logic** | The mathematics of rules: a proof that A leads to B is a run from A to B. |
+| **Equational logic** | The mathematics of equations: replace equals by equals. It is a part of rewriting logic. |
+| **Rewriting logic** | The mathematics of rules, with equational logic inside it: a proof that A leads to B is a run from A to B. |
 | **Search** | Trying every order of rules from a start, looking for a state of a given shape. |
 | **Turing complete** | Able to compute everything any computer can. |
 
 ## Read further
 
-- The [Maude manual](https://github.com/maude-lang/maude-lang.github.io/releases/download/maude/Maude3.5.1-manual.pdf), version 3.5.1, is the reference for the language.
+- The [Maude manual](https://github.com/maude-lang/maude-lang.github.io/releases/download/maude/Maude3.5.1-manual.pdf), version 3.5.1, is the reference for the language. Its [introduction](https://maude.lcc.uma.es/maude-manual/maude-manualch1.html) covers the ground of this page in the words of the people who built the language.
 - José Meseguer, [Conditional rewriting logic as a unified model of concurrency](https://doi.org/10.1016/0304-3975%2892%2990182-F), 1992, is the paper that introduced rewriting logic.
 - José Meseguer, [Twenty years of rewriting logic](https://doi.org/10.1016/j.jlap.2012.06.003), 2012, surveys the logic and what it has been used for.
 - Nachum Dershowitz and Jean-Pierre Jouannaud, [Rewrite Systems](https://www.cs.tau.ac.il/~nachum/papers/survey-draft.pdf), 1990, is the classic survey. It states the result proved above in one sentence: "rewrite systems have the full power of Turing machines".
