@@ -13,7 +13,7 @@ A state is everything that is true at one moment. spec-proof writes it as a **so
 
 ## Facts
 
-A fact is a constructor of sort `Fact`. The ones several specs speak of are declared once, in the [shared vocabulary](/spec-proof/concepts/shared-vocabulary/); the library's are in `examples/library/vocabulary/library.maude`:
+A **fact** is a constructor of sort `Fact`. The ones several specs speak of are declared once, in the [shared vocabulary](/spec-proof/concepts/shared-vocabulary/); the library's are in `examples/library/vocabulary/library.maude`:
 
 ```maude
   sorts Member Shelf .
@@ -25,7 +25,7 @@ A fact is a constructor of sort `Fact`. The ones several specs speak of are decl
   op book : Shelf -> Fact [ctor] .
 ```
 
-`book(Shelf.onShelf)` and `book(lentTo(Member.anna))` are two facts about the one book. A rule replaces one with the other.
+`book(Shelf.onShelf)` and `book(lentTo(Member.anna))` are two facts about the *one* book. A rule replaces one with the other.
 
 ## Matching a soup
 
@@ -49,7 +49,7 @@ This matches any state that contains `book(Shelf.onShelf)`, wherever it stands. 
 
 ## Keep the world finite
 
-The check walks every reachable state, so there must be finitely many.
+The check walks every reachable state, so there must be **finitely many**.
 
 - **A counter must stop.** Use `upTo(3, COUNT)`, never `s COUNT`.
 - **A fact added twice must collapse.** `eq refused(MEMBER) refused(MEMBER) = refused(MEMBER) .`
@@ -59,14 +59,14 @@ A check that does not end within a minute almost always means the world grows wi
 
 ## Bookkeeping facts
 
-Some statements forbid something: "a member who asks for a book nobody has gets it". That can only be seen to break if being turned away leaves a trace. The library adds a fact only for that:
+Some statements forbid something: *a member who asks for a book nobody has gets it*. That can only be seen to break if being turned away leaves a trace. The library adds a fact only for that:
 
 ```maude
   *** bookkeeping for L3: a member who asked for the book was turned away
   op refused : Member -> Fact [ctor] .
 ```
 
-Without such a fact the statement can never fail, and checks nothing. Mark bookkeeping with a comment, so a reader knows the spec does not speak of it.
+Without such a fact the statement can *never* fail, and checks nothing. Mark **bookkeeping** with a comment, so a reader knows the spec does not speak of it.
 
 ## Time
 

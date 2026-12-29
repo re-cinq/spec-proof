@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-A newer spec often changes what an older one says. spec-proof never edits the older model. The newer model **declares** the change, and the check tests the declaration.
+A newer spec often changes what an older one says. spec-proof *never* edits the older model. The newer model **declares** the change, and the check tests the declaration.
 
 ```maude
   eq amendedBy("lending:L4") = "reservations:R3" .
@@ -22,11 +22,11 @@ When an older statement breaks, or two sayings disagree, the verdict depends on 
 | An older statement breaks | `BREAKS`, to settle | `AMENDS`, settled |
 | Two sayings disagree | `CONFLICT`, to settle | `AMENDS`, settled |
 
-A declaration settles only its own pair. `amendedBy("lending:L5") = "reservations:R7"` says nothing about a conflict between L5 and any other statement.
+A declaration settles **only its own pair**. `amendedBy("lending:L5") = "reservations:R7"` says nothing about a conflict between L5 and any other statement.
 
 ## The check does not take your word
 
-For every declared amendment the check asks: is it needed? There are two ways it finds out.
+For every declared **amendment** the check asks: is it needed? There are two ways it finds out.
 
 **The older statement is behaviour.** The newer model overrides an effect, guarded by `withdrawn`:
 
@@ -48,9 +48,9 @@ The check adds `without("lending:L4")` to the starting soup. The guard is then f
 
 ## When to declare
 
-Declare an amendment only where the spec's words say it changes or replaces something: "instead of", "no longer", "moves to".
+Declare an amendment *only* where the spec's words say it changes or replaces something: "instead of", "no longer", "moves to".
 
-If the spec does not mean to change the older one, declare nothing. The check must be allowed to report the break. An amendment declared only to turn `BREAKS` into `AMENDS` hides the very thing the tool exists to find.
+If the spec does not mean to change the older one, declare nothing. The check must be allowed to report the break. An amendment declared only to turn `BREAKS` into `AMENDS` hides **the very thing the tool exists to find**.
 
 ## Walk-through
 

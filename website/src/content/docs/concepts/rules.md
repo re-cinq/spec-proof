@@ -5,18 +5,18 @@ sidebar:
   order: 2
 ---
 
-A rule says that a state of one shape can become a state of another shape.
+A **rule** says that a state of one shape can become a state of another shape.
 
 ```maude
   rl [member-borrows] : { member(MEMBER) book(Shelf.onShelf) SOUP } =>
     { lend(MEMBER, member(MEMBER) book(Shelf.onShelf) SOUP) } .
 ```
 
-Read: where there is a member and the book is on the shelf, that member may borrow it. Nothing says the member must. The check follows every rule that can fire, in every order.
+Read: where there is a member and the book is on the shelf, that member may borrow it. Nothing says the member *must*. The check follows every rule that can fire, in every order.
 
 ## Labels
 
-Every rule has a label in lower case joined by hyphens: `[member-borrows]`. The report names a path by its labels, and a story tells a step with the phrase `act('member-borrows)`.
+Every rule has a **label** in lower case joined by hyphens: `[member-borrows]`. The report names a path by its labels, and a story tells a step with the phrase `act('member-borrows)`.
 
 ## Conditions
 
@@ -37,7 +37,7 @@ What a rule does can be written into the rule, or into an operator the rule call
   eq lend(MEMBER, book(Shelf.onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .
 ```
 
-A later spec then adds a more specific equation for `lend` and the older file is never edited. See [amendments](/spec-proof/concepts/amendments/).
+A later spec then adds a more specific equation for `lend` and the older file is **never edited**. See [amendments](/spec-proof/concepts/amendments/).
 
 ## Dead rules
 
@@ -49,7 +49,7 @@ rules
   ok        door-opens
 ```
 
-A dead rule means the model is wrong or the starting soup is too small. Either way, nothing that depends on that rule was checked. `DEAD` is left to settle.
+A dead rule means the model is wrong or the starting soup is too small. Either way, **nothing that depends on that rule was checked**. `DEAD` is left to settle.
 
 ## What is not a rule
 

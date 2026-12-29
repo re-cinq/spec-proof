@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-A finding is only useful when the person who wrote the spec can read it. So every fact, rule and statement of a model carries a phrase, and a finding is told in those phrases.
+A finding is only useful when the person who wrote the spec can read it. So every fact, rule and statement of a model carries a **phrase**, and a finding is told in those phrases.
 
 ## The four kinds of phrase
 
@@ -22,7 +22,7 @@ Phrases sit at the bottom of the module that declares what they describe.
 
 ## How a story is built
 
-The story teller asks Maude for the shortest path from the starting soup to a state that breaks the statement. Then:
+The story teller asks [Maude](https://maude.cs.illinois.edu/) for the **shortest path** from the starting soup to a state that breaks the statement. Then:
 
 ```
 Given:
@@ -45,11 +45,11 @@ Kept: gate:G3 holds in every state the model reaches.
 
 ## A missing phrase is said, never skipped
 
-When a phrase is missing the story prints `[no phrase for ...]` in its place, and the linter reports it before that: `fact-phrase`, `rule-phrase`, `statement-phrase`. Two phrases with the same words are reported as well (`duplicate-phrase`), because a reader could not tell the two steps apart.
+When a phrase is missing the story prints `[no phrase for ...]` in its place, and the linter reports it before that: `fact-phrase`, `rule-phrase`, `statement-phrase`. Two phrases with the same words are reported as well (`duplicate-phrase`), because **a reader could not tell the two steps apart**.
 
 ## Writing good phrases
 
-- Write `act` phrases from the outside: "A member borrows the book." The facts under it say who.
-- Write `say` phrases as full sentences that are true after the step: "Anna has the book."
+- Write `act` phrases from the *outside*: "A member borrows the book." The facts under it say who.
+- Write `say` phrases as full sentences that are true *after* the step: "Anna has the book."
 - Write `claim` in lower case with a full stop. It is read after `Broken: <name>, `.
-- Use the spec's own words. The reader should recognise each line.
+- Use **the spec's own words**. The reader should recognise each line.

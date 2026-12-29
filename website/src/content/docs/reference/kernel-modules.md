@@ -5,11 +5,11 @@ sidebar:
   order: 6
 ---
 
-The kernel is in `kernel/`. `kernel/all.maude` loads all of it in order. Nothing in it names a product, a language or a framework.
+The **kernel** is in `kernel/`. `kernel/all.maude` loads all of it in order. *Nothing* in it names a product, a language or a framework.
 
 | Module | File | In one line |
 |---|---|---|
-| `SOUP` | `soup.maude` | the state of any model: a soup of facts in braces |
+| `SOUP` | `soup.maude` | the state of any model: a **soup** of facts in braces |
 | `PHRASES` | `phrases.maude` | the words a model is told in |
 | `CLOCK` | `clock.maude` | time as a counter of steps that stops at the horizon |
 | `AGREEMENT` | `agreement.maude` | what specs say about one thing must agree |
@@ -19,7 +19,7 @@ The kernel is in `kernel/`. `kernel/all.maude` loads all of it in order. Nothing
 | `STORY` | `story.maude` | tells the shortest way to a broken statement |
 | `PROMISE` | `promise.maude` | what a spec promises will happen in the end |
 
-A model includes what it uses: `SOUP` always, `SCREEN` and `SERVICE` for sayings, `PROMISE` for promises, `CLOCK` for time. A check module includes the model and `STORY`.
+A model includes what it uses: `SOUP` *always*, `SCREEN` and `SERVICE` for sayings, `PROMISE` for promises, `CLOCK` for time. A check module includes the model and `STORY`.
 
 ## SOUP
 
@@ -47,7 +47,7 @@ A model includes what it uses: `SOUP` always, `SCREEN` and `SERVICE` for sayings
 | `act('label)` | `"?"` | what happens when the rule with that label fires |
 | `claim("<statement>")` | `"?"` | the rule a statement states, as a sentence |
 
-`"?"` means no phrase was given. A story prints that as missing.
+`"?"` means **no phrase was given**. A story prints that as missing.
 
 ## CLOCK
 
@@ -61,7 +61,7 @@ A model includes what it uses: `SOUP` always, `SCREEN` and `SERVICE` for sayings
 
 | Declared | Meaning |
 |---|---|
-| `says(statement, subject, property, value)` | one saying |
+| `says(statement, subject, property, value)` | one **saying** |
 | `_;;_`, `nothingSaid` | sayings joined, and none |
 | `said(soup)` | everything every loaded spec says in that state; a check module joins its specs' sayings |
 | `exclusive("<property>")` | only one subject may hold a given value of it |
@@ -92,15 +92,15 @@ A model includes what it uses: `SOUP` always, `SCREEN` and `SERVICE` for sayings
 | `there(fact)` | a proposition: the fact is in the state |
 | `kept("<statement>")` | a proposition: the statement holds in the state |
 
-It includes Maude's `MODEL-CHECKER`, so the operators of linear temporal logic are at hand: `[]`, `<>`, `U`, `->`, `/\`, `\/`, `~`.
+It includes [Maude](https://maude.cs.illinois.edu/)'s `MODEL-CHECKER`, so the operators of linear temporal logic are at hand: `[]`, `<>`, `U`, `->`, `/\`, `\/`, `~`.
 
 ## REACH and STORY
 
-The command calls these; a model seldom does.
+The command calls these; a model *seldom* does.
 
 | Declared | Meaning |
 |---|---|
 | `conflictsAt('MODULE, soup)` | every conflict between the sayings of one state, and every `action` that `cannot happen` there; the command asks it of every state Maude's own `search` reaches |
 | `story('MODULE, soup, "<statement>")` | the story of the shortest way to break the statement, or one line saying it is kept |
 
-`conflictsAt` looks at a state through Maude's own view of the model (the meta level) only when a saying names an `action`, which is why the kernel needs to know nothing about your facts and rules. `conflictsIn` is memoised, so a set of sayings that repeats across states is compared once. The dead rules are not found in the kernel: the command reads the rules on the arcs of the search graph.
+`conflictsAt` looks at a state through [Maude](https://maude.cs.illinois.edu/)'s own view of the model (the meta level) only when a saying names an `action`, which is why the kernel needs to know **nothing about your facts and rules**. `conflictsIn` is memoised, so a set of sayings that repeats across states is compared once. The dead rules are not found in the kernel: the command reads the rules on the arcs of the search graph.

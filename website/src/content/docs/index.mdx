@@ -22,20 +22,20 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 <img class="light:sl-hidden" src="/spec-proof/banner-dark.svg" alt="Two sentences of a spec, and the four steps by which they contradict each other." width="1200" height="400" />
 <img class="dark:sl-hidden" src="/spec-proof/banner-light.svg" alt="Two sentences of a spec, and the four steps by which they contradict each other." width="1200" height="400" />
 
-A spec is written as a small model. A machine then walks every state the model can reach and reports where a new spec contradicts an older one, where it breaks its own rule, and where two specs say different things about one screen or one request. Every finding comes as a short story in plain words.
+A spec, written in plain language, is converted into a **mathematical model**: the facts that can be true, and the steps that change them. The model is written in [Maude](https://maude.cs.illinois.edu/), a programming language whose interpreter can search *every* state a program reaches. It starts from a small starting situation and applies every step the specs allow, in every order, until no new situation appears, and in each one it tests every statement of every spec. Because the model is finite, **nothing is left untried**: if the specs allow a contradiction, it is found, along with the shortest list of steps that leads to it, told in plain words.
 
 <CardGrid>
 	<Card title="Every reachable state" icon="magnifier">
-		The library example has two specs and 15 statements. The check walks all 36 states they allow and finds 4 things to settle.
+		The library example has two specs and 15 statements. The check walks **all 36 states** they allow and finds 4 things to settle.
 	</Card>
 	<Card title="Findings told as stories" icon="document">
-		A finding is the shortest list of steps that leads to it, in the phrases the spec itself gives, so nobody has to read a trace.
+		A finding is the **shortest list of steps** that leads to it, in the phrases the spec itself gives, so nobody has to read a trace.
 	</Card>
 	<Card title="A newer spec on top of an older one" icon="add-document">
-		The older model is never edited. The newer one says which statements it rewrites, and the check tells whether each of those is needed.
+		The older model is *never* edited. The newer one says which statements it rewrites, and the check tells whether each of those is needed.
 	</Card>
 	<Card title="Nothing about your product" icon="puzzle">
-		The kernel knows facts, rules, screens and services. It names no product, language or framework.
+		The **kernel** knows facts, rules, screens and services. It names no product, language or framework.
 	</Card>
 </CardGrid>
 

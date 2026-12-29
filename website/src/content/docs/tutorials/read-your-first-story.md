@@ -22,7 +22,7 @@ You will read the check of the library example and know what each section tells 
 
 `examples/library/reservations/spec.md` builds on it with ten more. A member reserves the book while another has it, and a returned book is then held for that member.
 
-Each spec has its model beside it, `spec.maude`. One file, `examples/library/check.maude`, says which spec is checked and where the search starts: two members, and the book on the shelf.
+Each spec has its **model** beside it, `spec.maude`. One file, `examples/library/check.maude`, says which spec is checked and where the search starts: two members, and the book on the shelf.
 
 ## 2. Run the check
 
@@ -37,7 +37,7 @@ check of reservations
   walked    library: 36 states
 ```
 
-`library` is the name of the starting soup. From it the two specs allow 36 different states, and the check looked at every one.
+`library` is the name of the starting soup. From it the two specs allow 36 different states, and the check looked at *every* one.
 
 ## 3. Scenarios and rules
 
@@ -50,7 +50,7 @@ rules
   ...
 ```
 
-A scenario is an example the spec gives, and `ok` means the model agrees with it. A rule is `ok` when it fires in at least one state. A rule that never fires is `DEAD`: nothing the model says about it was checked.
+A **scenario** is an example the spec gives, and `ok` means the model agrees with it. A rule is `ok` when it fires in at least one state. A rule that never fires is `DEAD`: nothing the model says about it was checked.
 
 ## 4. Agreement
 
@@ -62,8 +62,8 @@ agreement
 
 Both lines are about what the specs say of a screen and a service.
 
-- The first: lending puts a Borrow button in the slot `book.action`, and reservations puts a Held label in the same slot. Reservations declares that R7 rewrites L5, so this is a change the spec owns up to: `AMENDS`, settled.
-- The second: while the book is held, lending answers 201 to `POST /loans` and reservations answers 409. No statement declares the change: `CONFLICT`, to settle.
+- The first: lending puts a Borrow button in the slot `book.action`, and reservations puts a Held label in the same slot. Reservations declares that R7 rewrites L5, so this is **a change the spec owns up to**: `AMENDS`, settled.
+- The second: while the book is held, lending answers 201 to `POST /loans` and reservations answers 409. *No* statement declares the change: `CONFLICT`, to settle.
 
 ## 5. Holes
 
@@ -87,7 +87,7 @@ holes
       | Broken: lending:L3, a member who asks for a book that nobody has gets it.
 ```
 
-Under a finding you get three things: the labels of the rules that lead to it, the state reached, and the story.
+Under a finding you get three things: the labels of the rules that lead to it, the state reached, and the **story**.
 
 The word in capitals says whose statement broke:
 
@@ -99,7 +99,7 @@ The word in capitals says whose statement broke:
 
 `lending:L3` is `BREAKS`: nobody has a held book, Anna asks for it, and she is turned away. Reservations never says it changes that.
 
-`reservations:R6` is `HOLE`: the spec contradicts itself. You read its story in the [quick start](/spec-proof/start/quick-start/).
+`reservations:R6` is `HOLE`: the spec **contradicts itself**. You read its story in the [quick start](/spec-proof/start/quick-start/).
 
 ## 6. Amendments
 
@@ -109,7 +109,7 @@ amendments
   needed    lending:L5 (amended by reservations:R7; as written it disagrees with what the spec says)
 ```
 
-For every change the spec declares, the check asks: is it needed? It takes the older statement as written, leaves the newer one out, and looks for a break. `needed` means the declaration is true. `UNNEEDED` would mean the spec claims a change it does not make.
+For every change the spec declares, the check asks: is it *needed*? It takes the older statement as written, leaves the newer one out, and looks for a break. `needed` means the declaration is true. `UNNEEDED` would mean the spec claims a change it does not make.
 
 ## 7. Promises
 
@@ -120,7 +120,7 @@ promises
       reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna)
 ```
 
-R9 promises that a held book is collected in the end. The path shows a way it never is: the book is held for Ben, Ben gives up, and then nothing more can happen (`deadlock`) while the book is still held.
+R9 promises that a held book is collected in the end. The path shows a way it *never* is: the book is held for Ben, Ben gives up, and then nothing more can happen (`deadlock`) while the book is still held.
 
 ## 8. The last line
 
@@ -128,7 +128,7 @@ R9 promises that a held book is collected in the end. The path shows a way it ne
 4 to settle
 ```
 
-The command exits 1 while anything is left to settle, and 0 with `nothing to settle`. That exit code is what a pipeline reads.
+The command **exits 1** while anything is left to settle, and 0 with `nothing to settle`. That exit code is what a pipeline reads.
 
 ## Next
 

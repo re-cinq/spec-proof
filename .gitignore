@@ -1,4 +1,3 @@
 node_modules
 dist
-dist-gemini
-dist-port
+dist-*

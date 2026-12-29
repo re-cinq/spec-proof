@@ -18,11 +18,11 @@ Add to `spec.md`:
 - The display shows Welcome while the gate is open.
 ```
 
-The first and the last cannot both be true. Leave that in for now.
+The first and the last **cannot both be true**. Leave that in for now.
 
 ## 2. Sayings
 
-A statement about a screen or a service is not a rule and not an invariant. It is a [saying](/spec-proof/concepts/sayings-and-agreement/): in this state, this statement gives this subject this value.
+A statement about a screen or a service is not a rule and not an invariant. It is a **[saying](/spec-proof/concepts/sayings-and-agreement/)**: in this state, this statement gives this subject this value.
 
 ```maude
 shows(statement, part, property, value)
@@ -57,7 +57,7 @@ Then write one operator that gives everything the spec says in a state:
 
 Sayings are joined with `;;`. Four statements stated by one block get four tag lines, one under the other.
 
-A screen here is structure only: a part named `display` with a property `label`, without pixels and without a framework. A part that is not there in some state is said with `hides`, as the pay button is while the gate is open.
+A screen here is **structure only**: a part named `display` with a property `label`, without pixels and without a framework. A part that is not there in some state is said with `hides`, as the pay button is while the gate is open.
 
 ## 3. Tell the check what is said
 
@@ -98,11 +98,11 @@ holes
 1 to settle
 ```
 
-G4 and G7 give the label of one part two values in one state. The check looked at what is said in every one of the 8 states, so a conflict that only shows up after three steps is found as well.
+G4 and G7 give the label of one part two values in one state. The check looked at what is said in *every* one of the 8 states, so a conflict that only shows up after three steps is found as well.
 
 ## 5. Settle it
 
-Both statements are in one spec, so there is nothing to amend: one of them is wrong. Remove the Welcome line from `spec.md`, its tag and its saying from the model, and check again:
+Both statements are in one spec, so there is nothing to amend: **one of them is wrong**. Remove the Welcome line from `spec.md`, its tag and its saying from the model, and check again:
 
 ```
 check of gate
@@ -119,7 +119,7 @@ The `agreement` section is gone because nothing disagrees.
 
 ## 6. A hidden part cannot show anything
 
-Every `shows` also says that its part is there. So a statement that gives a hidden part a label disagrees with the statement that hides it, even though one speaks of a label and the other of the part itself. Suppose the spec also said that the pay button reads Paid while the gate is open, as a statement G7:
+Every `shows` also says that its part is there. So a statement that gives a hidden part a label **disagrees with the statement that hides it**, even though one speaks of a label and the other of the part itself. Suppose the spec also said that the pay button reads Paid while the gate is open, as a statement G7:
 
 ```maude
     hides("gate:G6", "pay-button") ;; shows("gate:G7", "pay-button", "label", "Paid") [owise] .
@@ -141,7 +141,7 @@ The pay button cannot be hidden and read Paid in one state. Take the line out ag
 | `leads nowhere` | a `link` or a `redirect` names a page or a request no spec defines |
 | `cannot happen` | an `action` names a rule that cannot fire in the state where the part or the request offers it |
 
-When there are several things of one kind, each with its own screen, name the part per thing, such as `"toolbar of " + called(JOB)`. A slot holds one part in the whole world, so two jobs with a plain `"toolbar"` would conflict with each other.
+When there are several things of one kind, each with its own screen, name the part per thing, such as `"toolbar of " + called(JOB)`. A slot holds *one* part in the whole world, so two jobs with a plain `"toolbar"` would conflict with each other.
 
 ## Next
 

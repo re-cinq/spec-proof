@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-A tag is a Maude comment on a line of its own.
+A **tag** is a [Maude](https://maude.cs.illinois.edu/) comment on a line of its own.
 
 ## The tags
 
@@ -24,11 +24,11 @@ A tag is a Maude comment on a line of its own.
 
 ## The model stamp
 
-A tag may carry a second stamp after the anchor: `*** @stmt R6 @f98e031c =3b9a41c7 words`. It is the first 8 hex digits of SHA-256 over the Maude text the tag covers, with comments removed and runs of whitespace collapsed. `links --agree <spec.maude>...` writes or refreshes it on every tag whose anchor is stamped; `--fix` never touches it. When the text changes under a stamped tag, `links` reports `model-changed`. A tag with no stamp is not a problem; `links` prints how many statements carry none (`withoutModelStamp` in the JSON).
+A tag may carry a *second* stamp after the anchor: `*** @stmt R6 @f98e031c =3b9a41c7 words`. It is the first 8 hex digits of SHA-256 over the [Maude](https://maude.cs.illinois.edu/) text the tag covers, with comments removed and runs of whitespace collapsed. `links --agree <spec.maude>...` writes or refreshes it on every tag whose anchor is stamped; `--fix` *never* touches it. When the text changes under a stamped tag, `links` reports `model-changed`. A tag with no stamp is **not a problem**; `links` prints how many statements carry none (`withoutModelStamp` in the JSON).
 
 ## What a tag covers
 
-A `@stmt` tag covers the Maude statements under it, up to the next blank line. Tags that follow each other directly cover the same block, so one block can state two statements. One statement that states two things, such as a rule and an invariant, gets one tag over both with no blank line between.
+A `@stmt` tag covers the [Maude](https://maude.cs.illinois.edu/) statements under it, up to the **next blank line**. Tags that follow each other directly cover the same block, so one block can state two statements. One statement that states two things, such as a rule and an invariant, gets one tag over both with no blank line between.
 
 ## The anchor
 
@@ -44,11 +44,11 @@ The hash is the first 8 hex digits of SHA-256 over the statement's words, after 
 3. everything is put in lower case,
 4. everything but `a` to `z` and `0` to `9` is removed.
 
-So a link survives when the spec is reordered, repunctuated or given links at the end of a line, and it breaks when a word changes. A line with fewer than 8 letters and digits has no hash.
+So a link survives when the spec is reordered, repunctuated or given links at the end of a line, and it **breaks when a word changes**. A line with fewer than 8 letters and digits has no hash.
 
 ## What counts as a statement
 
-Every list item of the spec, outside fenced code blocks. One with no `@stmt` and no `@skip` is reported.
+Every **list item** of the spec, outside fenced code blocks. One with no `@stmt` and no `@skip` is reported.
 
 ## What states a statement
 
@@ -71,7 +71,7 @@ Every list item of the spec, outside fenced code blocks. One with no `@stmt` and
 | `spec-missing` | the file the `@spec` tag names does not exist |
 | `unlinked-tag` | a `@stmt` tag has no anchor |
 | `unstamped-tag` | a `@stmt` tag still cites `@L<line>`; run `links --fix` |
-| `statement-reworded` | no line of the spec carries the hash a tag cites, but a statement no other tag links shares at least 60% of the words written in the tag (Jaccard over lower-case letters and digits). The message names the line and its present words. Never fixed by a tool: write `@L<line>` again only after you have read the model against the new words. With `--since <git-ref>` the answer is exact: the line that carried the hash at that commit is followed through `git diff` to the statement that replaced it, and the message quotes the old and the new words; a hunk with the same number of statements on both sides maps them by position, any other by word overlap with the old line (at least 50%) |
+| `statement-reworded` | no line of the spec carries the hash a tag cites, but a statement no other tag links shares at least 60% of the words written in the tag (Jaccard over lower-case letters and digits). The message names the line and its present words. *Never* fixed by a tool: write `@L<line>` again only after you have read the model against the new words. With `--since <git-ref>` the answer is exact: the line that carried the hash at that commit is followed through `git diff` to the statement that replaced it, and the message quotes the old and the new words; a hunk with the same number of statements on both sides maps them by position, any other by word overlap with the old line (at least 50%) |
 | `statement-removed` | no line of the spec carries the hash a tag cites, and no such statement is near. A tag under which the model states nothing, and whose statement nothing names, is deleted by `links --fix`; any other stays an error. With `--since <git-ref>` a statement that is gone from the diff is reported removed with the words it read at that commit |
 | `skip-stale` | no line of the spec carries the hash a `@skip` cites. `links --fix` deletes the skip, except when `--since` shows the statement was reworded: then the message quotes its present words and a person decides again |
 | `section-missing` | no heading of the spec starts with a section the `@spec` tag claims. `links --fix` rewrites the claim when all statements the part links sit under one heading that no part claims |

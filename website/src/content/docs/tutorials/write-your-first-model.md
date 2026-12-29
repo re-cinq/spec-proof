@@ -1,6 +1,6 @@
 ---
 title: Write your first model
-description: Turn a three-line spec into a model, find the mistake in it, and fix it.
+description: Turn a three-line spec into a mathematical model, find the mistake in it, and fix it.
 sidebar:
   order: 2
 ---
@@ -23,7 +23,7 @@ A gate lets in the visitors who paid.
 - Nobody is inside without having paid.
 ```
 
-Every list item is one statement. Give them ids in order: G1, G2, G3.
+Every list item is one **statement**. Give them ids in order: G1, G2, G3.
 
 ## 2. The things and the facts
 
@@ -54,7 +54,7 @@ mod GATE is
   eq called(Visitor.ben) = "Ben" .
 ```
 
-`called` gives each visitor a name for the stories. A state is a [soup of facts](/spec-proof/concepts/soup-and-facts/): `outside(Visitor.anna) outside(Visitor.ben) gate(Gate.shut)`. Two visitors are enough, because one visitor cannot show what happens between two.
+`called` gives each visitor a name for the stories. A state is a [soup of facts](/spec-proof/concepts/soup-and-facts/): `outside(Visitor.anna) outside(Visitor.ben) gate(Gate.shut)`. Two visitors are enough, because *one* visitor cannot show what happens between two.
 
 ## 3. What can happen: rules
 
@@ -70,11 +70,11 @@ G1 and G2 say something can happen, so each becomes a [rule](/spec-proof/concept
     { inside(VISITOR) gate(Gate.shut) SOUP } .
 ```
 
-Read a rule as: a state that looks like the left side can become the right side. `SOUP` stands for whatever else is in the state.
+Read a **rule** as: a state that looks like the left side can become the right side. `SOUP` stands for whatever else is in the state.
 
 ## 4. What must always be true: a statement
 
-G3 says something is never the case, so it becomes `holds`, with an answer for every soup:
+G3 says something is *never* the case, so it becomes `holds`, with an answer for every soup:
 
 ```maude
   *** @stmt G3 @L9 nobody is inside without having paid
@@ -86,7 +86,7 @@ The first line: when somebody is inside, G3 holds exactly when that visitor has 
 
 ## 5. The words
 
-A story is told in phrases you give: one per fact, per rule and per statement.
+A story is told in **phrases** you give: one per fact, per rule and per statement.
 
 ```maude
   eq say(outside(VISITOR)) = called(VISITOR) + " is outside." .
@@ -102,7 +102,7 @@ endm
 
 ## 6. The check file
 
-`check.maude` loads the kernel and the model, and says where a search starts:
+`check.maude` loads the kernel and the model, and says **where a search starts**:
 
 ```maude
 *** What the check of the gate spec runs: the kernel, the spec, where a search starts.
@@ -133,7 +133,7 @@ gate:G3  examples/tutorials/my-gate/spec.md:9  examples/tutorials/my-gate/spec.m
 3 statements linked
 ```
 
-`--fix` replaced each `@L7` with a hash of the statement's words, so the link survives when lines move.
+`--fix` replaced each `@L7` with a hash of the statement's words, so **the link survives when lines move**.
 
 ```sh
 spec-proof lint --load examples/tutorials/my-gate/check.maude kernel/*.maude examples/tutorials/my-gate/*.maude
@@ -176,9 +176,9 @@ holes
 Anna pays, and Ben walks in. Compare each step with the spec's words:
 
 - Step 1 is what G1 says.
-- Step 2: G2 says "a visitor walks in through the open gate". It does not say which visitor.
+- Step 2: G2 says *a visitor walks in through the open gate*. It does *not* say which visitor.
 
-So is the model wrong, or the spec? Here the spec's first statement says the gate "opens for that visitor", and the model lets anybody through. The model says more than the spec means. Fix the model: the visitor who walks in is the one the gate is open for.
+So is the model wrong, or the spec? Here the spec's first statement says the gate "opens for that visitor", and the model lets anybody through. The model says **more than the spec means**. Fix the model: the visitor who walks in is the one the gate is open for.
 
 ```maude
   vars VISITOR : Visitor .
