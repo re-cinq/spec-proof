@@ -11,6 +11,7 @@ Writing a model by hand is how you learn the tool. For a real set of specs, **an
 
 - `kernel/`, to read before writing.
 - `examples/library/`, the worked example whose shape it copies.
+- `specs/vocabulary/`, the words the project's specs share, when it has one. See [the shared vocabulary](/spec-proof/concepts/shared-vocabulary/).
 - `specs/<name>/spec.md`, the spec to convert.
 - The specs it builds on, with their models, which it may read and *never* edit.
 - The command `spec-proof`.

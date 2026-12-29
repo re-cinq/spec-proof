@@ -26,13 +26,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Lint the kernel and the examples with the built command
-        run: node dist/cli.js lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/*/spec.maude
+        run: node dist/cli.js lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/vocabulary/*.maude examples/library/*/spec.maude
       - name: Link the examples to their specs
         run: node dist/cli.js links examples/library/*/spec.maude
       - name: Lint, link and check the models the tutorials build
         run: |
           node dist/cli.js lint --load examples/tutorials/gate/check.maude kernel/*.maude examples/tutorials/gate/*.maude
-          node dist/cli.js lint --load examples/tutorials/library-settled/check.maude kernel/*.maude examples/library/lending/spec.maude examples/tutorials/library-settled/reservations/spec.maude examples/tutorials/library-settled/check.maude
+          node dist/cli.js lint --load examples/tutorials/library-settled/check.maude kernel/*.maude examples/library/vocabulary/library.maude examples/library/lending/spec.maude examples/tutorials/library-settled/reservations/spec.maude examples/tutorials/library-settled/check.maude
           node dist/cli.js links examples/tutorials/gate/spec.maude examples/tutorials/library-settled/reservations/spec.maude
           node dist/cli.js check examples/tutorials/gate/check.maude GATE-CHECK
           node dist/cli.js check examples/tutorials/library-settled/check.maude LIBRARY-SETTLED-CHECK

@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-`spec-proof lint` prints one line per finding: `<file>:<line>  <rule>  <message>`. Rules that look across files (duplicates, phrases) need **all the files in one run**.
+`spec-proof lint` prints one line per finding: `<file>:<line>  <rule>  <message>`. Rules that look across files (duplicates, phrases) need **all the files in one run**. The conventions the rules enforce are told in one place on [conventions](/spec-proof/reference/conventions/).
 
 ## Format
 
@@ -31,6 +31,28 @@ sidebar:
 | `operator-arguments` | at most five arguments; more cannot be read by position |
 | `variable-name` | a whole word in capitals, three letters or more: `MEMBER`, never `M` |
 | `unused-variable` | no variable declared and never used |
+| `constant-name` | a constructor constant named `<Sort>.<value>`, with a lower-case camelCase value: `Outcome.success`, never `success` |
+
+### `constant-name`
+
+A constructor constant, an operator with no arguments and `ctor` among its attributes, is named after its sort: the prefix is the exact name of the sort it has, then a dot, then the value in camelCase starting in lower case. The rule reports a constant named otherwise, and any other operator whose name is a word with a dot in it (`Pause.held : Repo -> Pause`), because only a constant carries its sort in its name. A mixfix name such as `_.size` is left alone.
+
+Two kinds of constant are exempt: an identity element, a name given in an `id:` attribute of any operator of the linted files (`none`, `noLine`), and a constant of the kernel's sort `Fact`, which keeps a plain camelCase name (`doorLocked`) because every element of a soup is a fact. A value that carries data is not a constant and keeps a plain name: `pause(Repo.app, Loop.triage)`.
+
+```maude
+ops success failure : -> Outcome [ctor] .
+```
+
+```
+outcomes.maude:2  constant-name  success: a constant of sort Outcome is named Outcome.success
+outcomes.maude:2  constant-name  failure: a constant of sort Outcome is named Outcome.failure
+```
+
+```maude
+ops Outcome.success Outcome.failure : -> Outcome [ctor] .
+```
+
+Maude reads `Outcome.success` as one name, and so does every other rule: a word of the shared vocabulary, a duplicate or an unused variable is judged by the whole name.
 
 ## Duplicates
 
@@ -62,6 +84,70 @@ The check compares requests **as they are written**. One request spelled two way
 | `route-spelling` | a request that another `answers(...)` writes differently: `GET /loans/42` beside `GET /loans/{id}`, or `GET /loans/{loan}` beside `GET /loans/{id}` |
 
 Both rules read *only* requests written as one string. A request joined from pieces, such as `"GET /jobs/" + called(JOB)`, is left alone.
+
+## Shared vocabulary
+
+A project may keep Maude modules in a folder named `vocabulary` that only name things, and a register of subjects, `subjects.json`, in that folder. The rules below need the vocabulary files among the files of the run.
+
+| Rule | Reports |
+|---|---|
+| `vocabulary-states` | a file in a `vocabulary` folder that states something: an equation for `holds`, `scenario`, `promise`, `claim`, `amendedBy`, `says`, `shows`, `hides`, `answers` or `answersTo`, a `rl` or `crl`, or a `@spec`, `@stmt` or `@skip` tag. Operators, sorts, subsorts, variables and helper equations are fine; specs state things |
+| `private-word` | an operator or a sort declared outside the vocabulary under a name the vocabulary declares, whatever an operator's arguments (sort names are shared by every module a check loads): use the vocabulary's word, or name a different thing differently. It replaces `shared-operator-name` on the same line |
+| `unregistered-subject` | a saying whose subject (the request of `answers`, `answersTo`; the part of `shows`, `hides`; the subject of `says`) matches the pattern of a kind in `subjects.json` and is not among its names. A request with a query string is judged by the part before `?`. When one registered name differs only by the names in `{...}` or `:name` parameters or a trailing slash, the message says how the register spells it. A subject that matches no kind is free text and is not judged |
+| `unregistered-name` | a constant of a kind's sort (an operator with no arguments whose range is that sort) whose spoken name, the plain string of its `eq called(<constant>) = "<name>" .`, is not among the kind's names; or one with no such equation, which cannot be checked. Constants are read in every linted file, vocabulary included |
+| `private-name` | a constant of a kind's sort declared outside the vocabulary: the kind is closed, so declare the constant once in the shared vocabulary and use it |
+| `same-words-apart` | two equations `eq called(<term>) = "<string>" .` (also `described`, `say`) in different spec folders with the same function and the same plain string: one thing has one word, so declare it once in the shared vocabulary. An empty string, a string joined from pieces, a conditional equation, a vocabulary file and two equations in one folder are not judged. It needs no register |
+
+An operator with arguments is never judged by `unregistered-name` or `private-name`.
+
+`subjects.json` is found in a `vocabulary` folder that holds one of the linted files, or given with `--subjects <file>`:
+
+```json
+{
+  "routes": { "pattern": "^(GET|POST|PUT|PATCH|DELETE) /", "names": ["GET /jobs", "GET /jobs/{id}"] },
+  "tools": { "pattern": "^lore_", "names": ["lore_search_memory"] },
+  "stations": { "sort": "Station", "names": ["enrol", "author"] }
+}
+```
+
+A kind has a `pattern`, a `sort`, or both. A kind with a `sort` is closed: its names are the constants of that sort, and only the vocabulary declares them. A kind with only a `sort` takes no part in `unregistered-subject`.
+
+A malformed file, a kind with neither `pattern` nor `sort`, a `sort` that is no string, or a pattern that is no regular expression stops the run with one error.
+
+## File kinds
+
+A model folder holds parts. A part is `<part>.maude`; the statements of one kind can move out of it into `<part>.<kind>.maude`. The kinds are exactly these four, and they are optional: a part may keep everything in `<part>.maude`.
+
+| File | Holds |
+|---|---|
+| `<part>.maude` | the logic of the part: sorts, constructors, helper operators and their equations, and anything a kind file of the part does not hold. No kind in its name |
+| `<part>.rules.maude` | only the labelled rules, `rl` and `crl` |
+| `<part>.statements.maude` | only what the spec says of the logic: `holds(...)`, `scenario(...)` and `promise(...)` equations |
+| `<part>.words.maude` | only the phrases: `say`, `called`, `described`, `act` and `claim` equations |
+| `<part>.worlds.maude` | only the starting worlds: `start(...)` equations |
+
+`spec.maude` and `check.maude` are parts like any other: `spec.words.maude` holds the words of `spec.maude`. An equation is of a kind when its left side starts with that operator and an opening bracket, `say(` or `start(`. A kind file may also hold comments, `including`, `protecting` and `extending`, `var` and `vars`, and helper operators that are not constructors with their equations.
+
+| Rule | Reports |
+|---|---|
+| `file-kind` | a file `<part>.<word>.maude` whose word is not one of the four kinds, and a name with more than one extension after the part |
+| `kind-content` | in a kind file, one finding per statement that belongs elsewhere (a rule in a words file, a phrase in a rules file, a `sort`, `subsort` or `ctor` operator in any kind file), saying where it goes; and one at line 1 when the file holds none of what its kind is for |
+| `kind-partner` | a kind file with no `<part>.maude` among the files or beside it on disk; a kind file whose module includes neither the part's module nor the module of another kind file of the part; a kind file whose module is not `<PART-MODULE>-<KIND>` in capitals; a statement of a kind still standing in `<part>.maude` once `<part>.<kind>.maude` is among the files |
+
+The part's module is the first module `<part>.maude` declares. The module checks of `kind-partner` are made only when `<part>.maude` is among the linted files; a part that is not among them but exists beside the kind file raises no finding.
+
+```
+staged-questions.words.maude:5  kind-content  a rule in a words file: move it to staged-questions.rules.maude or staged-questions.maude
+staged-questions.words.maude:2  kind-partner  STAGED-WORDS is the module of a words file: name it STAGED-QUESTIONS-WORDS, the module of its part and the kind
+```
+
+## Generated index
+
+| Rule | Reports |
+|---|---|
+| `stale-index` | an `all.maude` that `spec-proof index` wrote and that differs from what it would write now |
+
+Given files, `lint` looks in the folder above each file's own folder. An `all.maude` whose first line is `*** Generated by spec-proof index: loads every model under this folder. Do not edit.` is checked; any other `all.maude`, such as the kernel's or a vocabulary's, is hand-written and never read. `lint --fix` rewrites a stale generated index and creates none. See [`index`](/spec-proof/reference/cli/#index).
 
 ## Maude itself
 

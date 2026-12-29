@@ -7,10 +7,12 @@ sidebar:
 
 ```
 usage:
-  spec-proof lint [--load <check.maude>] <file.maude>...
+  spec-proof lint [--fix] [--load <check.maude>] [--subjects <subjects.json>] <file.maude>...
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
+  spec-proof vocabulary [--min <n>] <model.maude>...
+  spec-proof index [--check] <folder>
   spec-proof workspace <folder>
   spec-proof prompt <spec>
   spec-proof kernel
@@ -103,7 +105,7 @@ The two commands a converter needs, whatever tool runs the agent.
 ## lint
 
 ```sh
-spec-proof lint [--load <check.maude>] <file.maude>...
+spec-proof lint [--fix] [--load <check.maude>] [--subjects <subjects.json>] <file.maude>...
 ```
 
 Checks that [Maude](https://maude.cs.illinois.edu/) files are formatted, readable and free of duplicates.
@@ -111,13 +113,39 @@ Checks that [Maude](https://maude.cs.illinois.edu/) files are formatted, readabl
 | Argument | Meaning |
 |---|---|
 | `<file.maude>...` | the files to read; give **all of them in one run**, because some rules look across files |
+| `--fix` | first rewrite every stale generated `all.maude` above the model folders of the files (see [`index`](#index)); it creates none and touches no hand-written one |
 | `--load <check.maude>` | also load that file in [Maude](https://maude.cs.illinois.edu/) and report every warning and advisory it prints |
+| `--subjects <subjects.json>` | the register of subjects to judge sayings against; without it, the `subjects.json` of a `vocabulary` folder that holds a linted file is used |
 
 Prints one line per finding, `<file>:<line>  <rule>  <message>`. Exits 0 with `<n> files, nothing to fix`, 1 with `<n> to fix`. See [lint rules](/spec-proof/reference/lint-rules/).
 
 ```sh
-spec-proof lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/*/spec.maude
+spec-proof lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/vocabulary/*.maude examples/library/*/spec.maude
 ```
+
+## index
+
+```sh
+spec-proof index [--check] <folder>
+```
+
+Writes `<folder>/all.maude`, which loads every model under the folder: one `load <child>/check.maude` line per direct child folder that holds a `check.maude`, after two comment lines and `set show advisories off .` (each check file loads the kernel and its parts again, which Maude would otherwise announce). A child whose `check.maude` loads `../<other child>/...` comes after that child; the rest go by name, and a cycle is broken by name. It prints how many models the file loads, and refuses a folder in which no child holds a `check.maude`.
+
+With `--check` nothing is written. A missing `all.maude`, or one that is not what `index` would write, prints one `stale-index` finding and exits 1; a current one prints nothing and exits 0.
+
+## vocabulary
+
+```sh
+spec-proof vocabulary [--min <n>] <model.maude>...
+```
+
+Helps a project start its shared vocabulary. Prints, as JSON, every operator name declared in `--min` or more different spec folders (the folder holding the file; default 3) among the files given, most-used first, each with where and how it is declared:
+
+```json
+[{ "name": "repoOf", "folders": 5, "declarations": [{ "file": "specs/a/model.maude", "line": 12, "arguments": ["Repo", "State"], "sort": "Fact" }] }]
+```
+
+Exits 0.
 
 ## Exit codes
 

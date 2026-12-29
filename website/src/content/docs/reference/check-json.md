@@ -47,7 +47,7 @@ prints one object. The exit code is the *same* as without `--json`.
   "by": "reservations:R3",
   "start": "library",
   "path": ["member-borrows", "member-reserves", "member-returns"],
-  "reaches": "member(anna) member(ben) book(heldFor(ben)) reserved(ben)",
+  "reaches": "member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) reserved(Member.ben)",
   "story": [
     "Given:",
     "     Anna is a member.",

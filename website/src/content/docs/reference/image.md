@@ -8,7 +8,7 @@ sidebar:
 The image is for a pipeline station or a machine without Node and [Maude](https://maude.cs.illinois.edu/). Every release pushes it under its version and as `latest`:
 
 ```sh
-docker pull ghcr.io/re-cinq/spec-proof:v0.1.2
+docker pull ghcr.io/re-cinq/spec-proof:v0.1.8
 ```
 
 The `Dockerfile` at the root of the repository builds the *same* image from source:
@@ -38,8 +38,8 @@ docker build -t spec-proof:local .
 Mount the folder that holds your specs at `/work`. What follows the image name are the arguments of [the command](/spec-proof/reference/cli/).
 
 ```sh
-docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:v0.1.2 check examples/library/check.maude LIBRARY-CHECK
-docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:v0.1.2 story examples/library/check.maude LIBRARY-CHECK library lending:L3
+docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:v0.1.8 check examples/library/check.maude LIBRARY-CHECK
+docker run --rm -v "$PWD":/work ghcr.io/re-cinq/spec-proof:v0.1.8 story examples/library/check.maude LIBRARY-CHECK library lending:L3
 ```
 
 The examples of the repository load the kernel by a relative path, which points into the mounted folder. For specs in another repository, load the kernel the image carries, **by name**:
@@ -77,7 +77,7 @@ The image carries **no model client** and is tied to none: the station brings it
 Every released image is signed with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), using the identity of the release workflow and no stored key. It also carries a list of what is in it (an SPDX SBOM) and a record of how it was built (SLSA provenance).
 
 ```sh
-cosign verify ghcr.io/re-cinq/spec-proof:v0.1.2 \
+cosign verify ghcr.io/re-cinq/spec-proof:v0.1.8 \
   --certificate-identity-regexp '^https://github.com/re-cinq/spec-proof/\.github/workflows/release\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

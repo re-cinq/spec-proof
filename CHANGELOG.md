@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+## 0.1.8
+
+- Docs only: a new concept page, `concepts/parts-and-file-kinds`, walks through cutting a model into parts and a part by kind, and the check-file and conventions pages point to it. The example of a words file on the conventions page states a phrase of a rule.
+
+## 0.1.7
+
+- File kinds. A part may move its statements of one kind into `<part>.rules.maude`, `<part>.statements.maude`, `<part>.words.maude` or `<part>.worlds.maude`; the logic stays in `<part>.maude`, which has no kind in its name. Three new lint rules enforce it: `file-kind` (the kind is one of the four), `kind-content` (a kind file holds only its kind, and some of it) and `kind-partner` (the part exists, the kind file's module is `<PART-MODULE>-<KIND>` and includes the part, and no statement of a kind stays in the part once its kind file exists).
+- Breaking for existing models: a file with an unknown second extension, `x.stuff.maude`, is now a `file-kind` finding.
+- New command `spec-proof index [--check] <folder>` writes `all.maude`, which loads the `check.maude` of every child folder, a model after the models it loads. New rule `stale-index` reports a generated `all.maude` that is out of date; `spec-proof lint --fix` rewrites such a file and creates none. A hand-written `all.maude` is never touched.
+- The `convert-spec` skill teaches the file kinds, and the website has a page, `reference/conventions`, that holds every convention a model follows.
+
+## 0.1.6
+
+- New lint rule `constant-name`: a constructor constant is named after its sort, `<Sort>.<value>` (`Outcome.success`, `Member.anna`), with a camelCase value starting in lower case. Identity elements such as `none` and constants of the kernel's sort `Fact` keep a plain name. Any other operator whose name is a word with a dot in it is reported too.
+- Breaking for existing models: `lint` now reports every constant not named so. Rename the constants, with every use, before upgrading a pipeline that fails on findings.
+- Names with a dot are read as one name by the other rules: `unused-variable` no longer takes `ABC` as used inside `ABC.zed`, and the shared-vocabulary and duplicate rules compare the whole name.
+- The examples, the tutorials and the `convert-spec` skill spell their constants this way.
+
+## 0.1.5
+
+- `check` drives its rule pass and its agreement pass with Maude's built-in `search`. The rule pass reads the rules on the arcs of the search graph, from a temporary file line by line; the agreement pass searches for the states whose sayings conflict. Verdicts, their order and the report are unchanged: 78 models gave the same report before and after. Checking those models took 84 minutes before and 45 after, and one of 149,000 states went from 17 minutes to under 4. Most of what is left is the search for holes, which asks every statement in every state.
+- `conflictsIn` is memoised, since the same sayings repeat across most states.
+- The kernel adds `conflictsAt` and drops `conflictsReached`, `gathered`, `deadRules`, `unfired` and `stillDead`.
+
+## 0.1.4
+
+- A kind of `subjects.json` may name a `sort`, which closes it: `unregistered-name` reports a constant of that sort whose `called` name the register lacks, or that has none, and `private-name` reports one a spec declares outside the vocabulary. A kind needs a `pattern`, a `sort`, or both; a kind with only a sort takes no part in `unregistered-subject`. The library example's register has such a kind, `members`.
+- `same-words-apart` reports a `called`, `described` or `say` equation whose plain string another spec folder words the same way, as the start of a shared word. It needs no register.
+
+## 0.1.3
+
+- The convert-spec skill has a section on the shared vocabulary: a converter uses the words in `specs/vocabulary/`, adds a finer state as a constructor, puts a missing shared word into the vocabulary, and spells a request, tool or page as `subjects.json` has it. The worked example carries a vocabulary of its own, `examples/library/vocabulary/`.
+- `lint` knows a shared vocabulary: Maude files in a folder named `vocabulary` that only name things. `vocabulary-states` reports a vocabulary file that states anything (an equation for `holds`, a saying, a rule, a `@spec`, `@stmt` or `@skip` tag); `private-word` reports an operator or a sort a spec declares under a name the vocabulary declares, and replaces `shared-operator-name` on that line.
+- `lint` judges sayings against a register of subjects, `subjects.json` in the vocabulary folder or given with `--subjects <file>`: `unregistered-subject` reports a route, tool or page that matches a kind's pattern and is not among its names, and says how the register spells it when only parameter names or a trailing slash differ.
+- `spec-proof vocabulary [--min <n>] <model.maude>...` prints the operator names declared in three or more spec folders, most-used first, as the start of a vocabulary.
 - `spec-proof workspace <folder>` lays out what a converter reads (kernel, skill, worked example) and `spec-proof prompt <spec>` prints its instruction, so a converter runs under any agent tool, from the package or the image.
 - The image carries the convert-spec skill, the agent file and the worked example under `/opt/spec-proof`, as the npm package does. Before, it held only the command and the kernel.
 

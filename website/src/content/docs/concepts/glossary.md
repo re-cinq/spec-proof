@@ -2,7 +2,7 @@
 title: Glossary
 description: The words of spec-proof, one line each.
 sidebar:
-  order: 10
+  order: 12
 ---
 
 | Word | Meaning |
@@ -11,7 +11,7 @@ sidebar:
 | **Statement** | One list item of a spec. Named `"<spec>:<id>"` in a model, such as `"lending:L4"`. |
 | **Model** | The mathematical form of a spec, converted from its plain language into [Maude](https://maude.cs.illinois.edu/): `spec.maude`, built on the kernel. |
 | **Kernel** | The shared [Maude](https://maude.cs.illinois.edu/) modules in `kernel/`. They name no product. |
-| **Fact** | One thing that is true at a moment: `book(onShelf)`. |
+| **Fact** | One thing that is true at a moment: `book(Shelf.onShelf)`. |
 | **Soup** | A state: facts side by side in braces, in no order. |
 | **Rule** | What can happen: a soup of one shape becomes another. Has a label. |
 | **Effect** | An operator a rule calls for its outcome, so a later spec can change the outcome. |
@@ -32,5 +32,7 @@ sidebar:
 | **Phrase** | The words for a fact (`say`, `unsay`), a rule (`act`) or a statement (`claim`). |
 | **Link** | The tie from a statement's line in the spec to the part of the model that states it. |
 | **Tag** | A comment that makes a link: `@spec`, `@stmt`, `@skip`. |
+| **Vocabulary** | The words a project's specs share, in `specs/vocabulary/`: modules that name things and state nothing. |
+| **Register** | `subjects.json` in the vocabulary: each request, tool and page spelled once. |
 | **Drift** | A spec and its model no longer saying the same: a statement reworded, removed or added, a heading renamed, a model edited. |
 | **Model stamp** | The hash of the model text under a tag, `=<8 hex digits>`, written by `links --agree`. |

@@ -13,7 +13,7 @@ verify() {
   npm run typecheck
   npm test
   npm run build
-  node dist/cli.js lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/*/spec.maude
+  node dist/cli.js lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/vocabulary/*.maude examples/library/*/spec.maude
   node dist/cli.js links examples/library/*/spec.maude
   node dist/cli.js lint --load examples/tutorials/gate/check.maude kernel/*.maude examples/tutorials/gate/*.maude
   node dist/cli.js links examples/tutorials/gate/spec.maude examples/tutorials/library-settled/reservations/spec.maude

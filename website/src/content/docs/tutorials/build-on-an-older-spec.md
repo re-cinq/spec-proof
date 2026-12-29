@@ -14,7 +14,7 @@ Lending says what returning a book does. It does *not* write that into the rule.
 ```maude
   *** @stmt L2 @19e80632 the member who has the book returns it, and it is back on the shelf
   op giveBack : Member Soup -> Soup .
-  eq giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) = book(onShelf) SOUP [owise] .
+  eq giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) = book(Shelf.onShelf) SOUP [owise] .
   rl [member-returns] : { book(lentTo(MEMBER)) SOUP } => { giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) } .
 ```
 
@@ -42,7 +42,7 @@ Reservations says: *a returned book with a reservation is held for the member wh
   ceq giveBack(MEMBER, book(lentTo(MEMBER)) reserved(OTHER) SOUP) = book(heldFor(OTHER)) reserved(OTHER) SOUP
     if not withdrawn("lending:L4", SOUP) .
   eq amendedBy("lending:L4") = "reservations:R3" .
-  eq holds("reservations:R3", book(onShelf) reserved(MEMBER) SOUP) = false .
+  eq holds("reservations:R3", book(Shelf.onShelf) reserved(MEMBER) SOUP) = false .
   eq holds("reservations:R3", SOUP) = true [owise] .
 ```
 
@@ -60,7 +60,7 @@ In the `holes` section, L4 breaks, and because it is *declared* the verdict is `
 ```
   AMENDS    lending:L4 (amended by reservations:R3; from library)
       member-borrows > member-reserves > member-returns
-      reaches: member(anna) member(ben) book(heldFor(ben)) reserved(ben)
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) reserved(Member.ben)
 ```
 
 In the `amendments` section, the check asks whether the declaration is true. It adds the fact `without("lending:L4")` to the start, which switches the override off, and looks for a break of one of the newer spec's own statements:
@@ -68,7 +68,7 @@ In the `amendments` section, the check asks whether the declaration is true. It 
 ```
   needed    lending:L4 (amended by reservations:R3; as written it breaks reservations:R3; from library)
       member-borrows > member-reserves > member-returns
-      reaches: without("lending:L4") member(anna) member(ben) book(onShelf) reserved(ben)
+      reaches: without("lending:L4") member(Member.anna) member(Member.ben) book(Shelf.onShelf) reserved(Member.ben)
 ```
 
 With lending as written, the returned book goes to the shelf while Ben has a reservation, which breaks R3. So the change is `needed`.

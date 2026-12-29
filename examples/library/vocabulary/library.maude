@@ -1,0 +1,17 @@
+*** The words every spec of the library shares: its members, the book, and where the book is.
+*** It names things and states nothing. A spec that needs a new place for the book adds a Shelf of its own.
+mod LIBRARY-WORDS is
+  including SOUP .
+
+  sorts Member Shelf .
+  ops Member.anna Member.ben : -> Member [ctor] .
+  *** the book stands on the shelf
+  op Shelf.onShelf : -> Shelf [ctor] .
+  *** the book is with this member
+  op lentTo : Member -> Shelf [ctor] .
+
+  *** this person is a member of the library
+  op member : Member -> Fact [ctor] .
+  *** where the one book is
+  op book : Shelf -> Fact [ctor] .
+endm

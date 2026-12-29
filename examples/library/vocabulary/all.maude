@@ -1,0 +1,2 @@
+*** The words the specs of the library share, loaded once before any spec.
+load library.maude

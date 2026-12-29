@@ -36,7 +36,7 @@ function operatorFindings(statements: Statement[]): Finding[] {
 }
 
 const uses = (name: string, text: string): boolean =>
-  new RegExp(`(?<![A-Za-z0-9'])${name.replaceAll("'", "\\'")}(?![A-Za-z0-9'])`).test(withoutStrings(text));
+  new RegExp(`(?<![A-Za-z0-9'.])${name.replaceAll("'", "\\'")}(?![A-Za-z0-9']|\\.[A-Za-z0-9])`).test(withoutStrings(text));
 
 function variableFindings(statements: Statement[]): Finding[] {
   return variablesOf(statements).flatMap(({ statement, name }) => {

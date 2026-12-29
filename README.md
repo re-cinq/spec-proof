@@ -72,7 +72,7 @@ holes
   ok        reservations:R3
   HOLE      reservations:R6 (from library)
       member-borrows > member-reserves > member-returns > member-cancels
-      reaches: member(anna) member(ben) book(heldFor(ben))
+      reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben))
       | Given:
       |      Anna is a member.
       |      Ben is a member.
@@ -122,19 +122,20 @@ and what states them in [`spec.maude`](examples/library/lending/spec.maude):
 ```maude
   *** @stmt L1 @32724857 a member borrows the book from the shelf
   op lend : Member Soup -> Soup .
-  eq lend(MEMBER, book(onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .
-  rl [member-borrows] : { member(MEMBER) book(onShelf) SOUP } => { lend(MEMBER, member(MEMBER) book(onShelf) SOUP) } .
+  eq lend(MEMBER, book(Shelf.onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .
+  rl [member-borrows] : { member(MEMBER) book(Shelf.onShelf) SOUP } =>
+    { lend(MEMBER, member(MEMBER) book(Shelf.onShelf) SOUP) } .
 
   *** @stmt L2 @19e80632 the member who has the book returns it, and it is back on the shelf
   op giveBack : Member Soup -> Soup .
-  eq giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) = book(onShelf) SOUP [owise] .
+  eq giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) = book(Shelf.onShelf) SOUP [owise] .
   rl [member-returns] : { book(lentTo(MEMBER)) SOUP } => { giveBack(MEMBER, book(lentTo(MEMBER)) SOUP) } .
 
   *** @stmt L3 @d0a6d048 a member who asks for a book that nobody has gets it
   eq holds("lending:L3", refused(MEMBER) SOUP) = false .
   eq holds("lending:L3", SOUP) = true [owise] .
 
-  eq say(book(onShelf)) = "The book is on the shelf." .
+  eq say(book(Shelf.onShelf)) = "The book is on the shelf." .
   eq act('member-borrows) = "A member borrows the book." .
   eq claim("lending:L3") = "a member who asks for a book that nobody has gets it." .
 ```
@@ -176,7 +177,7 @@ Under each line that needs you, the report gives the steps that lead there and t
 |---|---|
 | **Start** | [What spec-proof is](https://re-cinq.github.io/spec-proof/start/what-is-spec-proof/) · [Install](https://re-cinq.github.io/spec-proof/start/install/) · [Quick start](https://re-cinq.github.io/spec-proof/start/quick-start/) |
 | **Tutorials** | [Read your first story](https://re-cinq.github.io/spec-proof/tutorials/read-your-first-story/) · [Write your first model](https://re-cinq.github.io/spec-proof/tutorials/write-your-first-model/) · [Build on an older spec](https://re-cinq.github.io/spec-proof/tutorials/build-on-an-older-spec/) · [Settle the findings](https://re-cinq.github.io/spec-proof/tutorials/settle-the-findings/) · [Model a screen and a service](https://re-cinq.github.io/spec-proof/tutorials/model-a-screen-and-a-service/) · [Promise what happens in the end](https://re-cinq.github.io/spec-proof/tutorials/promise-what-happens-in-the-end/) · [Link a model to its spec](https://re-cinq.github.io/spec-proof/tutorials/link-a-model-to-its-spec/) · [Run it on every pull request](https://re-cinq.github.io/spec-proof/tutorials/run-it-on-every-pull-request/) |
-| **Concepts** | [Soup and facts](https://re-cinq.github.io/spec-proof/concepts/soup-and-facts/) · [Rules](https://re-cinq.github.io/spec-proof/concepts/rules/) · [Statements](https://re-cinq.github.io/spec-proof/concepts/statements/) · [Amendments](https://re-cinq.github.io/spec-proof/concepts/amendments/) · [Promises](https://re-cinq.github.io/spec-proof/concepts/promises/) · [Sayings and agreement](https://re-cinq.github.io/spec-proof/concepts/sayings-and-agreement/) · [Phrases and stories](https://re-cinq.github.io/spec-proof/concepts/phrases-and-stories/) · [The check file](https://re-cinq.github.io/spec-proof/concepts/the-check-file/) · [Drift](https://re-cinq.github.io/spec-proof/concepts/drift/) |
+| **Concepts** | [Soup and facts](https://re-cinq.github.io/spec-proof/concepts/soup-and-facts/) · [Rules](https://re-cinq.github.io/spec-proof/concepts/rules/) · [Statements](https://re-cinq.github.io/spec-proof/concepts/statements/) · [Amendments](https://re-cinq.github.io/spec-proof/concepts/amendments/) · [Promises](https://re-cinq.github.io/spec-proof/concepts/promises/) · [Sayings and agreement](https://re-cinq.github.io/spec-proof/concepts/sayings-and-agreement/) · [Phrases and stories](https://re-cinq.github.io/spec-proof/concepts/phrases-and-stories/) · [The check file](https://re-cinq.github.io/spec-proof/concepts/the-check-file/) · [The shared vocabulary](https://re-cinq.github.io/spec-proof/concepts/shared-vocabulary/) · [Drift](https://re-cinq.github.io/spec-proof/concepts/drift/) |
 | **Reference** | [The command](https://re-cinq.github.io/spec-proof/reference/cli/) · [Verdicts](https://re-cinq.github.io/spec-proof/reference/verdicts/) · [The check as JSON](https://re-cinq.github.io/spec-proof/reference/check-json/) · [Link tags](https://re-cinq.github.io/spec-proof/reference/link-tags/) · [Lint rules](https://re-cinq.github.io/spec-proof/reference/lint-rules/) · [Kernel modules](https://re-cinq.github.io/spec-proof/reference/kernel-modules/) · [The image](https://re-cinq.github.io/spec-proof/reference/image/) |
 
 The pages are in [`website/src/content/docs/`](website/src/content/docs/) and read as plain Markdown too.
@@ -186,12 +187,13 @@ The pages are in [`website/src/content/docs/`](website/src/content/docs/) and re
 | Piece | What it is |
 |---|---|
 | [`kernel/`](kernel/) | Nine [Maude](https://maude.cs.illinois.edu/) modules: state, phrases, clock, agreement, screen, service, reach, story, promise |
-| `spec-proof` | The command: `check`, `story`, `links`, `lint` |
+| `spec-proof` | The command: `check`, `story`, `links`, `lint` (`--fix` rewrites a stale generated index), `index`, `vocabulary`, and `workspace` and `prompt` for running the skill under any agent tool |
 | [`examples/library/`](examples/library/) | Two specs of a lending library with planted findings |
 | [`examples/tutorials/`](examples/tutorials/) | The models the tutorials build, checked in CI |
 | [`skills/convert-spec/`](skills/convert-spec/SKILL.md) | The instructions an agent follows to turn a spec in prose into a mathematical model |
 | [`eval/`](eval/) | A corpus with planted contradictions that measures that skill; see [how](docs/conversion-eval.md) |
-| [`Dockerfile`](Dockerfile) | An image with Node, a pinned [Maude](https://maude.cs.illinois.edu/) and the command |
+| [`examples/library/vocabulary/`](examples/library/vocabulary/) | The words both library specs share, as a module that only names things |
+| [`Dockerfile`](Dockerfile) | An image with Node, a pinned [Maude](https://maude.cs.illinois.edu/), the command, the skill and the worked example |
 
 **Not there yet:** generating tests from a model is not built.
 

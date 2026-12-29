@@ -8,7 +8,8 @@ sidebar:
 A **rule** says that a state of one shape can become a state of another shape.
 
 ```maude
-  rl [member-borrows] : { member(MEMBER) book(onShelf) SOUP } => { lend(MEMBER, member(MEMBER) book(onShelf) SOUP) } .
+  rl [member-borrows] : { member(MEMBER) book(Shelf.onShelf) SOUP } =>
+    { lend(MEMBER, member(MEMBER) book(Shelf.onShelf) SOUP) } .
 ```
 
 Read: where there is a member and the book is on the shelf, that member may borrow it. Nothing says the member *must*. The check follows every rule that can fire, in every order.
@@ -33,7 +34,7 @@ What a rule does can be written into the rule, or into an operator the rule call
 
 ```maude
   op lend : Member Soup -> Soup .
-  eq lend(MEMBER, book(onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .
+  eq lend(MEMBER, book(Shelf.onShelf) SOUP) = book(lentTo(MEMBER)) SOUP [owise] .
 ```
 
 A later spec then adds a more specific equation for `lend` and the older file is **never edited**. See [amendments](/spec-proof/concepts/amendments/).

@@ -69,7 +69,7 @@ fmod AGREEMENT is
   eq against(SAYING, nothingSaid) = noConflicts .
   eq against(SAYING, SAYING' ;; SAYINGS) = between(SAYING, SAYING') || against(SAYING, SAYINGS) .
 
-  op conflictsIn : Sayings -> Conflicts .
+  op conflictsIn : Sayings -> Conflicts [memo] .
   eq conflictsIn(nothingSaid) = noConflicts .
   eq conflictsIn(SAYING ;; SAYINGS) = dangling(SAYING) || against(SAYING, SAYINGS) || conflictsIn(SAYINGS) .
 

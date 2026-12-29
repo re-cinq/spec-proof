@@ -8,8 +8,9 @@ sidebar:
 Spec models carry no `load` lines. **One file per check**, `check.maude`, loads the kernel and the models, and says where a search starts.
 
 ```maude
-*** What the check of the reservations spec runs: the kernel, the specs it leans on, where a search starts.
+*** What the check of the reservations spec runs: the kernel, the shared words, the specs, where a search starts.
 load ../../kernel/all.maude
+load vocabulary/all.maude
 load lending/spec.maude
 load reservations/spec.maude
 
@@ -20,7 +21,7 @@ mod LIBRARY-CHECK is
   vars SOUP : Soup .
 
   eq checked = "reservations" .
-  eq start("library") = member(anna) member(ben) book(onShelf) .
+  eq start("library") = member(Member.anna) member(Member.ben) book(Shelf.onShelf) .
   eq said(SOUP) = lendingSaid(SOUP) ;; reservationsSaid(SOUP) .
 endm
 ```
@@ -55,3 +56,5 @@ Choose the **smallest world** in which *every* rule can fire.
 The same older model is loaded by many checks, each with its own newer spec on top. Keeping `load` out of the models means **none of them decides what it is combined with**.
 
 [Maude](https://maude.cs.illinois.edu/) finds files relative to the folder of the file it was given, so the `load` paths are relative to `check.maude`.
+
+A model too long for one file is cut into parts, and a part by kind; `check.maude` then loads each part and its kind files. See [Parts and file kinds](/spec-proof/concepts/parts-and-file-kinds/).

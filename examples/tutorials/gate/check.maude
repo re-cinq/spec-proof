@@ -9,6 +9,6 @@ mod GATE-CHECK is
   vars SOUP : Soup .
 
   eq checked = "gate" .
-  eq start("two visitors") = outside(anna) outside(ben) gate(shut) .
+  eq start("two visitors") = outside(Visitor.anna) outside(Visitor.ben) gate(Gate.shut) .
   eq said(SOUP) = gateSaid(SOUP) .
 endm

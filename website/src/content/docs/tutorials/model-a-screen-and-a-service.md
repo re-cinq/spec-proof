@@ -47,7 +47,7 @@ Then write one operator that gives everything the spec says in a state:
   *** @stmt G6 @L12 the pay button shows Pay now at a shut gate, and is hidden otherwise
   *** @stmt G7 @L13 the display shows Welcome while the gate is open
   op gateSaid : Soup -> Sayings .
-  eq gateSaid(gate(shut) SOUP) =
+  eq gateSaid(gate(Gate.shut) SOUP) =
     shows("gate:G4", "display", "label", "Pay") ;; answers("gate:G5", "POST /payments", "status", "200") ;;
     shows("gate:G6", "pay-button", "label", "Pay now") .
   eq gateSaid(SOUP) =
@@ -71,7 +71,7 @@ mod GATE-CHECK is
   vars SOUP : Soup .
 
   eq checked = "gate" .
-  eq start("two visitors") = outside(anna) outside(ben) gate(shut) .
+  eq start("two visitors") = outside(Visitor.anna) outside(Visitor.ben) gate(Gate.shut) .
   eq said(SOUP) = gateSaid(SOUP) .
 endm
 ```

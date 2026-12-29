@@ -100,8 +100,7 @@ The command calls these; a model *seldom* does.
 
 | Declared | Meaning |
 |---|---|
-| `conflictsReached('MODULE, soup)` | every conflict between sayings in any state reached from the soup, and every `action` that `cannot happen` there |
-| `deadRules('MODULE, soup)` | the rules that fire in no state reached from the soup |
+| `conflictsAt('MODULE, soup)` | every conflict between the sayings of one state, and every `action` that `cannot happen` there; the command asks it of every state Maude's own `search` reaches |
 | `story('MODULE, soup, "<statement>")` | the story of the shortest way to break the statement, or one line saying it is kept |
 
-Both look at a model through [Maude](https://maude.cs.illinois.edu/)'s own view of it (the meta level), which is why the kernel needs to know **nothing about your facts and rules**.
+`conflictsAt` looks at a state through [Maude](https://maude.cs.illinois.edu/)'s own view of the model (the meta level) only when a saying names an `action`, which is why the kernel needs to know **nothing about your facts and rules**. `conflictsIn` is memoised, so a set of sayings that repeats across states is compared once. The dead rules are not found in the kernel: the command reads the rules on the arcs of the search graph.
