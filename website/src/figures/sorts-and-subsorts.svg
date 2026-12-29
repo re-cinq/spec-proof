@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 760 280" role="img" aria-label="The sort Fact drawn inside the sort State, and the sort Car apart from both. The operator parked leads from a car to a fact.">
+<style>
+.fig { font-family: var(--sl-font, system-ui, sans-serif); }
+:where(.fig) text { fill: var(--sl-color-white, #0b0b0b); font-size: 14px; }
+.fig-panel { fill: var(--fig-panel, #f3f5ff); }
+.fig-card { fill: var(--fig-card, #fff); stroke: var(--fig-stroke, #d5dbf5); }
+.fig-chip { fill: var(--fig-panel, #f3f5ff); }
+.fig-ghost { fill: none; stroke-dasharray: 4 4; }
+.fig-dashed { stroke-dasharray: 5 4; }
+.fig-hot, .fig-done, .fig-part-left, .fig-part-head, .fig-part-control { stroke-width: 2; }
+.fig-hot { stroke: var(--fig-alert, #d9283a); }
+.fig-done, .fig-part-head { stroke: var(--fig-good, #128a4b); }
+.fig-part-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-part-control { stroke: var(--fig-warm, #c9560a); }
+.fig-mono, .fig-mono-small { font-family: var(--__sl-font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: 13px; }
+.fig-mono-small { font-size: 11px; fill: var(--sl-color-gray-2, #474747); }
+.fig-big { font-size: 20px; }
+.fig-strong { font-weight: 600; }
+.fig-kicker { font-family: var(--font-headings, system-ui, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; fill: var(--fig-accent, #4a55cc); }
+.fig-muted, .fig-small { fill: var(--sl-color-gray-3, #727272); font-size: 13px; }
+.fig-small { font-size: 12px; }
+.fig-accent { fill: var(--fig-accent, #4a55cc); font-weight: 600; }
+.fig-alert { fill: var(--fig-alert, #d9283a); }
+.fig-line, .fig-line-accent, .fig-line-hot, .fig-rule { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 1.5; }
+.fig-rule { stroke: var(--fig-stroke, #d5dbf5); stroke-dasharray: 3 5; }
+.fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
+.fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
+.fig-tip { fill: var(--sl-color-gray-3, #727272); }
+.fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
+.fig-tip-hot { fill: var(--fig-alert, #d9283a); }
+.fig-tip-warm { fill: var(--fig-warm, #c9560a); }
+.fig-under-left, .fig-under-control, .fig-under-head, .fig-under-right { stroke-width: 3; stroke-linecap: round; }
+.fig-under-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-under-control { stroke: var(--fig-warm, #c9560a); }
+.fig-under-head { stroke: var(--fig-good, #128a4b); }
+.fig-under-right { stroke: var(--sl-color-gray-3, #727272); }
+</style>
+<defs><marker id="sorts-and-subsorts-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="sorts-and-subsorts-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="sorts-and-subsorts-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="760" height="280" rx="20"/>
+<rect class="fig-card" x="24" y="48" width="172" height="184" rx="10"/>
+<text class="fig-kicker" x="40" y="74" text-anchor="start">CAR</text>
+<rect class="fig-card" x="48" y="92" width="124" height="40" rx="10"/><text class="fig-mono" x="110.0" y="117" text-anchor="middle">mini</text>
+<rect class="fig-card" x="48" y="148" width="124" height="40" rx="10"/><text class="fig-mono" x="110.0" y="173" text-anchor="middle">van</text>
+<rect class="fig-card" x="308" y="24" width="428" height="232" rx="10"/>
+<text class="fig-kicker" x="324" y="50" text-anchor="start">STATE</text>
+<rect class="fig-card fig-part-left fig-chip" x="324" y="64" width="196" height="176" rx="10"/>
+<text class="fig-kicker" x="340" y="90" text-anchor="start">FACT</text>
+<rect class="fig-card" x="344" y="108" width="156" height="40" rx="10"/><text class="fig-mono" x="422.0" y="133" text-anchor="middle">parked(mini)</text>
+<rect class="fig-card" x="344" y="164" width="156" height="40" rx="10"/><text class="fig-mono" x="422.0" y="189" text-anchor="middle">free(1)</text>
+<rect class="fig-card" x="540" y="108" width="180" height="40" rx="10"/><text class="fig-mono" x="630.0" y="133" text-anchor="middle">nothing</text>
+<rect class="fig-card" x="540" y="164" width="180" height="40" rx="10"/><text class="fig-mono" x="630.0" y="189" text-anchor="middle">parked(mini) free(1)</text>
+<text class="fig-small" x="630" y="228" text-anchor="middle">two facts side by side</text>
+<path class="fig-line-accent" d="M200 128 340 128" marker-end="url(#sorts-and-subsorts-tip-accent)"/>
+<text class="fig-mono fig-accent" x="252" y="118" text-anchor="middle">parked</text>
+<text class="fig-small" x="252" y="150" text-anchor="middle">makes a fact</text>
+<text class="fig-small" x="252" y="166" text-anchor="middle">about a car</text>
+</svg>

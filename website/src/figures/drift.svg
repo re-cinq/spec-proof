@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 760 276" role="img" aria-label="A tag in the model cites the hash of its sentence. When a word of the sentence changes, its hash changes and the tag no longer matches.">
+<style>
+.fig { font-family: var(--sl-font, system-ui, sans-serif); }
+:where(.fig) text { fill: var(--sl-color-white, #0b0b0b); font-size: 14px; }
+.fig-panel { fill: var(--fig-panel, #f3f5ff); }
+.fig-card { fill: var(--fig-card, #fff); stroke: var(--fig-stroke, #d5dbf5); }
+.fig-chip { fill: var(--fig-panel, #f3f5ff); }
+.fig-ghost { fill: none; stroke-dasharray: 4 4; }
+.fig-dashed { stroke-dasharray: 5 4; }
+.fig-hot, .fig-done, .fig-part-left, .fig-part-head, .fig-part-control { stroke-width: 2; }
+.fig-hot { stroke: var(--fig-alert, #d9283a); }
+.fig-done, .fig-part-head { stroke: var(--fig-good, #128a4b); }
+.fig-part-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-part-control { stroke: var(--fig-warm, #c9560a); }
+.fig-mono, .fig-mono-small { font-family: var(--__sl-font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: 13px; }
+.fig-mono-small { font-size: 11px; fill: var(--sl-color-gray-2, #474747); }
+.fig-big { font-size: 20px; }
+.fig-strong { font-weight: 600; }
+.fig-kicker { font-family: var(--font-headings, system-ui, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; fill: var(--fig-accent, #4a55cc); }
+.fig-muted, .fig-small { fill: var(--sl-color-gray-3, #727272); font-size: 13px; }
+.fig-small { font-size: 12px; }
+.fig-accent { fill: var(--fig-accent, #4a55cc); font-weight: 600; }
+.fig-alert { fill: var(--fig-alert, #d9283a); }
+.fig-line, .fig-line-accent, .fig-line-hot, .fig-rule { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 1.5; }
+.fig-rule { stroke: var(--fig-stroke, #d5dbf5); stroke-dasharray: 3 5; }
+.fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
+.fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
+.fig-tip { fill: var(--sl-color-gray-3, #727272); }
+.fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
+.fig-tip-hot { fill: var(--fig-alert, #d9283a); }
+.fig-tip-warm { fill: var(--fig-warm, #c9560a); }
+.fig-under-left, .fig-under-control, .fig-under-head, .fig-under-right { stroke-width: 3; stroke-linecap: round; }
+.fig-under-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-under-control { stroke: var(--fig-warm, #c9560a); }
+.fig-under-head { stroke: var(--fig-good, #128a4b); }
+.fig-under-right { stroke: var(--sl-color-gray-3, #727272); }
+</style>
+<defs><marker id="drift-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="drift-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="drift-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="760" height="276" rx="20"/>
+<text class="fig-kicker" x="24" y="34" text-anchor="start">IN STEP</text>
+<rect class="fig-card" x="24" y="44" width="296" height="76" rx="10"/>
+<text class="fig-small" x="40" y="68" text-anchor="start">spec.md</text>
+<text class="fig-mono" x="40" y="92" text-anchor="start">The gate closes after 5 minutes.</text>
+<text class="fig-small" x="40" y="110" text-anchor="start">hash of these words: a6415128</text>
+<rect class="fig-card" x="440" y="44" width="296" height="76" rx="10"/>
+<text class="fig-small" x="456" y="68" text-anchor="start">spec.maude</text>
+<text class="fig-mono" x="456" y="92" text-anchor="start">*** @stmt G3 @a6415128</text>
+<text class="fig-small" x="456" y="110" text-anchor="start">the rule under it says 5</text>
+<path class="fig-line-accent" d="M328 82H432"/>
+<text class="fig-small" x="380" y="72" text-anchor="middle">the same hash</text>
+<text class="fig-kicker" x="24" y="166" text-anchor="start">DRIFTED</text>
+<rect class="fig-card" x="24" y="176" width="296" height="76" rx="10"/>
+<text class="fig-small" x="40" y="200" text-anchor="start">spec.md</text>
+<text class="fig-mono" x="40" y="224" text-anchor="start">The gate closes after <tspan class="fig-alert fig-strong">10</tspan> minutes.</text>
+<text class="fig-small fig-alert" x="40" y="242" text-anchor="start">hash of these words: 2d7ab2c8</text>
+<rect class="fig-card fig-hot" x="440" y="176" width="296" height="76" rx="10"/>
+<text class="fig-small" x="456" y="200" text-anchor="start">spec.maude</text>
+<text class="fig-mono" x="456" y="224" text-anchor="start">*** @stmt G3 @a6415128</text>
+<text class="fig-small" x="456" y="242" text-anchor="start">the rule under it still says 5</text>
+<path class="fig-line-hot" d="M328 214H432" stroke-dasharray="5 5"/>
+<text class="fig-small fig-alert" x="380" y="204" text-anchor="middle">no longer the same</text>
+</svg>

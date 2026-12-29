@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 A state is everything that is true at one moment. spec-proof writes it as a **soup**: facts side by side, in braces, in no order.
 
 ```maude
@@ -36,6 +38,8 @@ The soup is associative and commutative with `none` as the empty soup. A pattern
 ```
 
 This matches any state that contains `book(Shelf.onShelf)`, wherever it stands. `SOUP` takes everything else, and may be empty.
+
+<Figure name="soup-matching" caption="The pattern of the equation above against one state. The book fact stands in the middle, and the pattern still fits." />
 
 ## What the kernel gives
 

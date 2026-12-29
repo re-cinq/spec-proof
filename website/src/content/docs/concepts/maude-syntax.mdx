@@ -5,6 +5,8 @@ sidebar:
   order: 0.5
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 This page teaches enough of [Maude](https://maude.cs.illinois.edu/) to read a spec-proof model and to change one. It follows a single program from the first line to the last: a garage with a fixed number of spaces. For the ideas behind the syntax, read [the mathematics behind Maude](/spec-proof/concepts/the-mathematics-behind-maude/) first.
 
 ## If you know another language
@@ -96,6 +98,8 @@ A **sort** is a type. The first line declares three sorts at once and says *noth
 ```
 
 Sorts named on one line are as unrelated as sorts declared in different places. Two sorts become related in only two ways. A `subsort` line says that everything of one sort is also of the other, and the second line above says exactly that: every `Fact` is also a `State`, so one fact alone is already a state. An operator can also take one sort and give another, as `op parked : Car -> Fact .` does further down: a car is still not a fact, but a fact can be *about* a car.
+
+<Figure name="sorts-and-subsorts" caption="The three sorts of the garage. Everything inside Fact is also inside State, and a car is in neither." />
 
 ### When to make a sort
 

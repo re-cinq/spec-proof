@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 760 258" role="img" aria-label="A state of three facts. The pattern names the book fact, and the variable SOUP takes the two member facts left over.">
+<style>
+.fig { font-family: var(--sl-font, system-ui, sans-serif); }
+:where(.fig) text { fill: var(--sl-color-white, #0b0b0b); font-size: 14px; }
+.fig-panel { fill: var(--fig-panel, #f3f5ff); }
+.fig-card { fill: var(--fig-card, #fff); stroke: var(--fig-stroke, #d5dbf5); }
+.fig-chip { fill: var(--fig-panel, #f3f5ff); }
+.fig-ghost { fill: none; stroke-dasharray: 4 4; }
+.fig-dashed { stroke-dasharray: 5 4; }
+.fig-hot, .fig-done, .fig-part-left, .fig-part-head, .fig-part-control { stroke-width: 2; }
+.fig-hot { stroke: var(--fig-alert, #d9283a); }
+.fig-done, .fig-part-head { stroke: var(--fig-good, #128a4b); }
+.fig-part-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-part-control { stroke: var(--fig-warm, #c9560a); }
+.fig-mono, .fig-mono-small { font-family: var(--__sl-font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: 13px; }
+.fig-mono-small { font-size: 11px; fill: var(--sl-color-gray-2, #474747); }
+.fig-big { font-size: 20px; }
+.fig-strong { font-weight: 600; }
+.fig-kicker { font-family: var(--font-headings, system-ui, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; fill: var(--fig-accent, #4a55cc); }
+.fig-muted, .fig-small { fill: var(--sl-color-gray-3, #727272); font-size: 13px; }
+.fig-small { font-size: 12px; }
+.fig-accent { fill: var(--fig-accent, #4a55cc); font-weight: 600; }
+.fig-alert { fill: var(--fig-alert, #d9283a); }
+.fig-line, .fig-line-accent, .fig-line-hot, .fig-rule { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 1.5; }
+.fig-rule { stroke: var(--fig-stroke, #d5dbf5); stroke-dasharray: 3 5; }
+.fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
+.fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
+.fig-tip { fill: var(--sl-color-gray-3, #727272); }
+.fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
+.fig-tip-hot { fill: var(--fig-alert, #d9283a); }
+.fig-tip-warm { fill: var(--fig-warm, #c9560a); }
+.fig-under-left, .fig-under-control, .fig-under-head, .fig-under-right { stroke-width: 3; stroke-linecap: round; }
+.fig-under-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-under-control { stroke: var(--fig-warm, #c9560a); }
+.fig-under-head { stroke: var(--fig-good, #128a4b); }
+.fig-under-right { stroke: var(--sl-color-gray-3, #727272); }
+</style>
+<defs><marker id="soup-matching-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="soup-matching-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="soup-matching-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="760" height="258" rx="20"/>
+<text class="fig-kicker" x="24" y="42" text-anchor="start">THE STATE</text>
+<text class="fig-mono fig-big" x="74" y="92" text-anchor="middle">{</text>
+<rect class="fig-card fig-part-control" x="92" y="66" width="176" height="40" rx="10"/><text class="fig-mono" x="180.0" y="91" text-anchor="middle">member(Member.anna)</text>
+<rect class="fig-card fig-part-left" x="292" y="66" width="176" height="40" rx="10"/><text class="fig-mono" x="380.0" y="91" text-anchor="middle">book(Shelf.onShelf)</text>
+<rect class="fig-card fig-part-control" x="492" y="66" width="176" height="40" rx="10"/><text class="fig-mono" x="580.0" y="91" text-anchor="middle">member(Member.ben)</text>
+<text class="fig-mono fig-big" x="686" y="92" text-anchor="middle">}</text>
+<path class="fig-line-accent" d="M380 172 380 112" marker-end="url(#soup-matching-tip-accent)"/>
+<text class="fig-small" x="396" y="146" text-anchor="start">fits this fact, wherever it stands</text>
+<text class="fig-kicker" x="24" y="202" text-anchor="start">THE PATTERN</text>
+<rect class="fig-card fig-part-left" x="292" y="176" width="176" height="40" rx="10"/><text class="fig-mono" x="380.0" y="201" text-anchor="middle">book(Shelf.onShelf)</text>
+<rect class="fig-card fig-part-control fig-dashed" x="492" y="176" width="176" height="40" rx="10"/><text class="fig-mono" x="580.0" y="201" text-anchor="middle">SOUP</text>
+<text class="fig-small" x="580" y="238" text-anchor="middle">takes the two facts left over</text>
+</svg>

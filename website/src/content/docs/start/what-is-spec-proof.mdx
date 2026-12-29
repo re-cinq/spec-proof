@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 spec-proof is a command-line tool that checks whether the specs of a system contradict each other. Each spec, written in plain language, is *converted* into a **mathematical model** in [Maude](https://maude.cs.illinois.edu/), by hand or by an agent that follows the `convert-spec` skill. spec-proof then plays out everything the specs allow to happen, step by step and in every order, and stops at any moment where two of their sentences contradict each other.
 
 For example, the spec of a library says that *a member who asks for a book nobody has gets it*.
@@ -12,6 +14,8 @@ For example, the spec of a library says that *a member who asks for a book nobod
 A second spec, written months later, adds reservations. While Anna has the book, Ben can reserve it. When Anna brings it back, the library does not put it on the shelf; it keeps it aside for Ben. If anyone else asks for the book in the meantime, the library turns them away.
 
 Each spec reads well on its own. *Together* they contradict each other. The book kept aside for Ben is a book nobody has, so the first spec says a member who asks for it gets it, and the second says that member is turned away.
+
+<Figure name="library-contradiction" caption="The two specs, played out. Each of the four steps is allowed, and the moment after them is the one spec-proof stops at." />
 
 A contradiction like this is usually noticed when the code is written and a tester runs into it. spec-proof reports it from the two specs alone, **before any code exists**.
 

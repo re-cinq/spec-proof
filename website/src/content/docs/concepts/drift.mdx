@@ -5,11 +5,15 @@ sidebar:
   order: 11
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 A model states a spec a *second* time. From the day both exist, either can change without the other. That is **drift**, and `spec-proof links` reports every kind of it.
 
 ## How a link notices
 
 A `@stmt` tag cites **the hash of its statement's words**. The hash ignores case, spacing and punctuation, and it follows the sentence when the sentence moves. So a moved line or a fixed comma is not drift. A changed word *is*.
+
+<Figure name="drift" caption="One sentence and its tag, before and after a word changes. Both hashes are the real ones for these two sentences." />
 
 ## The kinds
 
