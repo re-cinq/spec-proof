@@ -44,6 +44,8 @@ export interface RuleOfModel {
   label: string;
   /** an example of the values the rule offers, from the first step that fires it */
   offers: Record<string, PlainValue>;
+  /** every constant the model declares for the sort of a variable, for the variables whose sort has any */
+  declared: Record<string, PlainValue[]>;
   where: string;
 }
 
@@ -176,12 +178,22 @@ function metaStates({ checkFile, module }: Model, graph: Graph): Map<number, str
 
 const visibleValues = ({ bindings }: MetaStep): MetaStep["bindings"] => bindings.filter(({ sort }) => !SOUP_SORTS.includes(sort));
 
+/** The sort of each variable a rule's calls give a value for, by the label of the rule. */
+type VariableSorts = Map<string, Record<string, string>>;
+
+const sortsIn = (ways: Map<string, MetaStep[]>, graph: Graph): VariableSorts =>
+  new Map(
+    graph.arcs.map((arc) => [
+      arc.rule,
+      Object.fromEntries((ways.get(firingOf(arc)) ?? []).flatMap(visibleValues).map(({ variable, sort }) => [variable, sort])),
+    ]),
+  );
+
 /** The distinct calls behind every arc: one for each set of values that makes the rule reach the arc's own next state. */
-function callsOnArcs(model: Model, graph: Graph): Map<string, RuleCall[]> {
+function callsOnArcs(model: Model, graph: Graph): { calls: Map<string, RuleCall[]>; sorts: VariableSorts } {
   const ways = waysToFire(model, graph);
   const targets = metaStates(model, graph);
-
-  return new Map(
+  const calls = new Map(
     graph.arcs.map((arc) => {
       const reaching = (ways.get(firingOf(arc)) ?? []).filter(({ state }) => JSON.stringify(state) === targets.get(arc.to));
       const distinct = new Map(reaching.map(visibleValues).map((bindings) => [JSON.stringify(bindings), bindings]));
@@ -192,19 +204,21 @@ function callsOnArcs(model: Model, graph: Graph): Map<string, RuleCall[]> {
 
       enforce(calls.length > 0, `Maude found no way for the rule ${arc.rule} to make the step the search graph shows`);
 
-      return [keyOf(arc), calls];
+      return [keyOf(arc), calls] as const;
     }),
   );
+
+  return { calls, sorts: sortsIn(ways, graph) };
 }
 
 const shown = (value: PlainValue): string => (typeof value === "string" ? value : JSON.stringify(value));
 
 export const toldCall = ({ rule, values }: RuleCall): string => `${rule}(${Object.values(values).map(shown).join(", ")})`;
 
-function stepsFrom(model: Model, start: string): { steps: Step[]; given: PlainState; states: Map<number, string>; reached: StateReached[] } {
+function stepsFrom(model: Model, start: string): { steps: Step[]; given: PlainState; states: Map<number, string>; reached: StateReached[]; sorts: VariableSorts } {
   const graph = graphFrom(model, start);
   const plain = plainStates(model, graph);
-  const calls = callsOnArcs(model, graph);
+  const { calls, sorts } = callsOnArcs(model, graph);
   const paths = shortestPaths(graph.arcs);
   const given = plain.get(0) ?? {};
   const callsOf = (arc: Arc): RuleCall[] => calls.get(keyOf(arc)) ?? [];
@@ -212,6 +226,7 @@ function stepsFrom(model: Model, start: string): { steps: Step[]; given: PlainSt
 
   return {
     given,
+    sorts,
     states: graph.states,
     reached: [...graph.states.keys()].map((state) => ({
       start,
@@ -243,6 +258,18 @@ const inKernelCopy = (file: string): boolean =>
 
 const inKernel = (file: string): boolean => !relative(KERNEL_FOLDER, resolve(file)).startsWith("..") || inKernelCopy(resolve(file));
 
+const isConstructor = ({ domain, attributes }: Operator): boolean => domain.length === 0 && /\bctor\b/.test(attributes);
+
+/** The constants declared with exactly each sort, in plain values: what a variable of the sort can stand for besides what the steps give it. */
+function constantsOf(model: Model, operators: Operator[], sorts: string[]): Map<string, PlainValue[]> {
+  const wanted = [...new Set(sorts)].filter((sort) => !SOUP_SORTS.includes(sort));
+  const named = wanted.map((sort) => operators.filter((operator) => isConstructor(operator) && operator.range === sort).map(({ name }) => name));
+  const metas = named.flat().length === 0 ? [] : reductionsOf(model, named.flat());
+  const plain = metas.map((meta) => plainValue(parseMetaTerm(meta)));
+
+  return new Map(wanted.map((sort, index) => [sort, plain.splice(0, named[index]?.length ?? 0)]));
+}
+
 const cache = new Map<string, { steps: ModelSteps; operators: Operator[]; stateTexts: string[] }>();
 
 function read(model: Model) {
@@ -266,6 +293,8 @@ function read(model: Model) {
     ({ statement, name, domain, range, attributes }) =>
       !inKernel(statement.file) && range !== SAYINGS && isWord(name) && domain.length > 0 && !/\bctor\b/.test(attributes) && equations.some(({ left }) => left.startsWith(`${name}(`)),
   );
+  const sortOf = (label: string): Record<string, string> => Object.assign({}, ...walked.map(({ sorts }) => sorts.get(label) ?? {})) as Record<string, string>;
+  const constants = constantsOf(model, operatorsOf(statements), labels.flatMap((label) => Object.values(sortOf(label))));
   const fresh = {
     operators: operatorsOf(statements),
     stateTexts: [...new Set(walked.flatMap(({ states }) => [...states.values()]))],
@@ -274,6 +303,11 @@ function read(model: Model) {
       rules: labels.map((label) => ({
         label,
         offers: steps.find(({ path }) => path.at(-1)?.rule === label)?.path.at(-1)?.values ?? {},
+        declared: Object.fromEntries(
+          Object.entries(sortOf(label))
+            .map(([variable, sort]) => [variable, constants.get(sort) ?? []] as const)
+            .filter(([, values]) => values.length > 0),
+        ),
         where: places.get(label) ?? "",
       })),
       operators: operators.map(({ name, domain, range }) => ({ name, domain, range })),

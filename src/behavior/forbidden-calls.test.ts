@@ -31,6 +31,14 @@ describe("forbiddenCalls", () => {
     expect(forbiddenCalls([], [{ rule: "library-closes", values: {} }])).toEqual([{ rule: "library-closes", values: {} }]);
   });
 
+  it("lists member-returns(cleo), a value the model declares for MEMBER though no step returns for cleo", () => {
+    expect(forbiddenCalls([returns("anna")], [returns("anna")], { "member-returns": { MEMBER: ["anna", "cleo"] } })).toEqual([returns("cleo")]);
+  });
+
+  it("adds no call for the values declared for another rule", () => {
+    expect(forbiddenCalls([returns("anna")], [returns("anna")], { "member-reserves": { MEMBER: ["cleo"] } })).toEqual([]);
+  });
+
   it("lists nothing when every call is allowed", () => {
     expect(forbiddenCalls([returns("anna")], [returns("anna")])).toEqual([]);
   });

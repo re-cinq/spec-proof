@@ -1,0 +1,19 @@
+*** A note is written for a finished week only, so no step of the model ever writes one for the current week.
+load spec-proof.maude
+
+mod WEEKS-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Week .
+  ops current finished : -> Week [ctor] .
+  ops week noted : Week -> Fact [ctor] .
+
+  var WEEK : Week .
+  var SOUP : Soup .
+
+  eq start("weeks") = week(current) week(finished) .
+
+  crl [note-written] : { week(WEEK) SOUP } => { week(WEEK) noted(WEEK) SOUP }
+    if WEEK =/= current /\ not has(noted(WEEK), SOUP) .
+endm

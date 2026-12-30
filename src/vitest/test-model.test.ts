@@ -358,6 +358,26 @@ describe("testModel with calls the model forbids", () => {
     });
   });
 
+  it("fails note-written(current), a value no step gives the rule but the model declares, when the code notes the current week", () => {
+    expect(refusalsOf("notes-current-week").map(({ name, status, errors }) => ({ name, status, message: errors[0]?.message }))).toEqual([
+      {
+        name: "WEEKS-CHECK > note-written > refuses note-written(current) in the start state",
+        status: "failed",
+        message: forbiddenStepChanged({ call: 'writeNote("current")', step: "note-written(current)", after: "" }, { week: ["current", "finished"], noted: [] }, { week: ["current", "finished"], noted: ["current"] }),
+      },
+      { name: "WEEKS-CHECK > note-written > refuses note-written(finished) after note-written(finished)", status: "passed", message: undefined },
+      {
+        name: "WEEKS-CHECK > note-written > refuses note-written(current) after note-written(finished)",
+        status: "failed",
+        message: forbiddenStepChanged(
+          { call: 'writeNote("current")', step: "note-written(current)", after: "note-written(finished)" },
+          { week: ["current", "finished"], noted: ["finished"] },
+          { week: ["current", "finished"], noted: ["finished", "current"] },
+        ),
+      },
+    ]);
+  });
+
   it("runs no forbidden call for the same buttons with forbiddenSteps: false", () => {
     expect({ steps: countsOf(testsOf("two-buttons-unchecked")), refusals: refusalsOf("two-buttons-unchecked") }).toEqual({
       steps: { passed: 3, failed: 0, skipped: 0, todo: 0 },

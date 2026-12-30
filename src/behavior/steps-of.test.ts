@@ -43,6 +43,7 @@ describe("stepsOf the library", () => {
     expect(library.rules.find(({ label }) => label === "member-returns")).toEqual({
       label: "member-returns",
       offers: { MEMBER: "anna" },
+      declared: { MEMBER: ["anna", "ben"] },
       where: "examples/library/lending/spec.maude, line 30",
     });
   });
