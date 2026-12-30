@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.1
+
 - `spec-proof mutants` refuses a model that loads one of its own files by a full path, directly or through another file. A changed copy would still have loaded the unchanged file, and the mutant would have read as equivalent.
 - `spec-proof mutants` works on a model whose files are read-only: the copy it changes is writable.
 
