@@ -7,7 +7,7 @@ import { loadedSources } from "../maude/loaded-sources.js";
 import { copyWithMutant, modelFiles } from "./copy-model.js";
 import { mutantsOf, type Mutant } from "./mutations.js";
 
-export type Outcome = "killed" | "survived" | "equivalent" | "invalid";
+export type Outcome = "killed" | "survived" | "equivalent" | "invalid" | "unbounded";
 
 export interface MutantResult extends Mutant {
   outcome: Outcome;
@@ -19,6 +19,8 @@ export interface MutantCounts {
   survived: number;
   equivalent: number;
   invalid: number;
+  /** mutants Maude did not finish: their states grow without bound, so the tests never saw them */
+  unbounded: number;
   /** mutants not looked at, because --limit had been reached */
   leftOut: number;
 }
@@ -33,10 +35,14 @@ export interface MutantsRun extends Model {
   command: string[];
   only?: string;
   limit?: number;
+  /** how long Maude may take on one mutant; by default ten times what the unchanged model took, and at least ten seconds */
+  mutantTimeoutMs?: number;
   progress?: (line: string) => void;
 }
 
 const TEST_COMMAND_MS = 10 * 60 * 1000;
+const MUTANT_FLOOR_MS = 10_000;
+const MUTANT_FACTOR = 10;
 
 function runTestCommand(command: string[], environment: NodeJS.ProcessEnv): { passed: boolean; output: string } {
   const [program = "", ...parameters] = command;
@@ -62,11 +68,11 @@ const behaviourOf = (model: Model): string => {
 function countsOf(results: MutantResult[], leftOut: number): MutantCounts {
   const count = (outcome: Outcome): number => results.filter((result) => result.outcome === outcome).length;
 
-  return { mutants: results.length, killed: count("killed"), survived: count("survived"), equivalent: count("equivalent"), invalid: count("invalid"), leftOut };
+  return { mutants: results.length, killed: count("killed"), survived: count("survived"), equivalent: count("equivalent"), invalid: count("invalid"), unbounded: count("unbounded"), leftOut };
 }
 
 /** Changes the model one small place at a time, and runs the project's tests on each change: a change the tests do not notice is a survivor. */
-export function runMutants({ checkFile, module, command, only, limit, progress = () => undefined }: MutantsRun): MutantsReport {
+export function runMutants({ checkFile, module, command, only, limit, mutantTimeoutMs, progress = () => undefined }: MutantsRun): MutantsReport {
   const files = modelFiles(checkFile);
   const wanted = only === undefined ? undefined : resolve(only);
 
@@ -74,7 +80,9 @@ export function runMutants({ checkFile, module, command, only, limit, progress =
   const baseline = runTestCommand(command, withoutModelCopy());
 
   enforce(baseline.passed, `The tests fail on the model as it is, so no mutant means anything yet:\n${baseline.output}`);
+  const began = Date.now();
   const original = behaviourOf({ checkFile, module });
+  const timeout = mutantTimeoutMs ?? Math.max(MUTANT_FLOOR_MS, MUTANT_FACTOR * (Date.now() - began));
   const statements = statementsOf(loadedSources(checkFile).filter(({ file }) => files.own.includes(file) && (wanted === undefined || file === wanted)));
   const mutants = mutantsOf(statements);
   const results: MutantResult[] = [];
@@ -88,7 +96,7 @@ export function runMutants({ checkFile, module, command, only, limit, progress =
     const copy = copyWithMutant(checkFile, files, mutant);
 
     try {
-      const outcome = outcomeOf(copy.checkFile, module, original, () => runTestCommand(command, { ...process.env, SPEC_PROOF_MODEL_FROM: files.root, SPEC_PROOF_MODEL_TO: copy.root }).passed);
+      const outcome = outcomeOf(copy.checkFile, module, original, timeout, () => runTestCommand(command, { ...process.env, SPEC_PROOF_MODEL_FROM: files.root, SPEC_PROOF_MODEL_TO: copy.root }).passed);
 
       ran += outcome === "survived" || outcome === "killed" ? 1 : 0;
       results.push({ ...mutant, outcome });
@@ -100,13 +108,30 @@ export function runMutants({ checkFile, module, command, only, limit, progress =
   return { mutants: results, counts: countsOf(results, 0) };
 }
 
-function outcomeOf(checkFile: string, module: string, original: string, testsPass: () => boolean): Outcome {
+const TIMEOUT = "SPEC_PROOF_MAUDE_TIMEOUT_MS";
+
+function withMaudeTimeout<Result>(milliseconds: number, work: () => Result): Result {
+  const before = process.env[TIMEOUT];
+
+  process.env[TIMEOUT] = before ?? String(milliseconds);
+  try {
+    return work();
+  } finally {
+    if (before === undefined) {
+      delete process.env[TIMEOUT];
+    }
+  }
+}
+
+const notFinished = (error: unknown): boolean => error instanceof Error && (error.message.includes("did not finish") || notFinished(error.cause));
+
+function outcomeOf(checkFile: string, module: string, original: string, timeout: number, testsPass: () => boolean): Outcome {
   let changed: string;
 
   try {
-    changed = behaviourOf({ checkFile, module });
-  } catch {
-    return "invalid";
+    changed = withMaudeTimeout(timeout, () => behaviourOf({ checkFile, module }));
+  } catch (error) {
+    return notFinished(error) ? "unbounded" : "invalid";
   }
 
   return changed === original ? "equivalent" : testsPass() ? "survived" : "killed";

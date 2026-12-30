@@ -1,0 +1,16 @@
+*** A counter that stops at two: without its guard it counts for ever.
+load spec-proof.maude
+
+mod COUNTER-CHECK is
+  including SOUP .
+  including STORY .
+  protecting NAT .
+
+  op count : Nat -> Fact [ctor] .
+
+  var N : Nat .
+
+  eq start("counter") = count(0) .
+
+  crl [tick] : { count(N) } => { count(s N) } if N < 2 .
+endm
