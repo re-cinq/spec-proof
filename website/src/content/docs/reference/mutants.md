@@ -28,7 +28,7 @@ The tests run first on the model as it is. If they fail there, the command stops
 
 ## What it changes
 
-The files of the model are the ones the check file loads, without the kernel. Your own files are never written: each change is made in a copy in a temporary folder.
+The files of the model are the ones the check file loads, without the kernel and without the [imported models](/spec-proof/concepts/imported-models/) under `<specs>/imports/`. An imported file is loaded unchanged in every copy, because the repository it comes from tests it. Your own files are never written: each change is made in a copy in a temporary folder.
 
 | Kind | The change |
 |---|---|

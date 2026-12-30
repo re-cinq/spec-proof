@@ -11,6 +11,7 @@
 - `import-clash` is also reported on `spec-proof.json` for two imports that clash with each other.
 - A `load` whose path holds a space is followed when it is written the way Maude reads it, in quotes or with the space escaped, and `index` and `init` write such a path in quotes. Before, such a load was left out without a word.
 - `stepsOf` and `testModel` read a model again after `spec-proof init` fetched other commits, in a process that stays alive across the fetch.
+- `spec-proof mutants` changes no imported file: a mutant is a change to the project's own model, and `--only` refuses a file under `<specs>/imports/`.
 - The website has a concept page, `concepts/imported-models`, and a tutorial, `tutorials/use-the-models-of-another-repository`.
 
 ## 0.3.0

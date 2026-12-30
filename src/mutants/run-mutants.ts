@@ -76,7 +76,7 @@ export function runMutants({ checkFile, module, command, only, limit, mutantTime
   const files = modelFiles(checkFile);
   const wanted = only === undefined ? undefined : resolve(only);
 
-  enforce(wanted === undefined || files.own.includes(wanted), `${only} is not a file the model loads; the files are: ${files.own.join(", ")}`);
+  enforce(wanted === undefined || files.own.includes(wanted), `${only} is not a file of the model's own; the files are: ${files.own.join(", ")}`);
   const baseline = runTestCommand(command, withoutModelCopy());
 
   enforce(baseline.passed, `The tests fail on the model as it is, so no mutant means anything yet:\n${baseline.output}`);

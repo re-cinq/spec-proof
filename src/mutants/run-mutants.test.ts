@@ -1,5 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { dirname, join } from "node:path";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { statementsOf } from "../lint/declarations.js";
@@ -66,7 +68,90 @@ describe("runMutants options and refusals", () => {
   });
 
   it("refuses --only other.maude, which the model does not load", () => {
-    expect(() => runMutants({ ...LAMP, command: LAMP_TESTS, only: "other.maude" })).toThrow(new Error(`other.maude is not a file the model loads; the files are: ${LAMP.checkFile}`));
+    expect(() => runMutants({ ...LAMP, command: LAMP_TESTS, only: "other.maude" })).toThrow(new Error(`other.maude is not a file of the model's own; the files are: ${LAMP.checkFile}`));
+  });
+});
+
+const DIMMER_SPEC = "specs/imports/dimmer/specs/dimmer/spec.maude";
+
+function lampThatImportsDimmer(loaded = "../imports/all.maude"): string {
+  const root = mkdtempSync(join(tmpdir(), "spec-proof-mutants-imports-"));
+  const files = {
+    "spec-proof.json": JSON.stringify({ specs: "specs", imports: ["/repositories/dimmer#v1.0.0"] }),
+    "specs/imports/all.maude": "load dimmer/specs/dimmer/spec.maude\n",
+    "specs/imports/dimmer/import.json": JSON.stringify({ git: "/repositories/dimmer", ref: "v1.0.0", commit: "3f9c2ab" }),
+    [DIMMER_SPEC]: [
+      "mod DIMMER is",
+      "  including SOUP .",
+      "  sort Switch .",
+      "  ops on off low : -> Switch [ctor] .",
+      "  op lamp : Switch -> Fact [ctor] .",
+      "  rl [dim] : { lamp(on) } => { lamp(low) } .",
+      "endm",
+      "",
+    ].join("\n"),
+    "specs/lamp/check.maude": [
+      "load spec-proof.maude",
+      `load ${loaded}`,
+      "mod LAMP-CHECK is",
+      "  including DIMMER .",
+      "  including STORY .",
+      '  eq start("lamp") = lamp(off) .',
+      "  rl [switch-on] : { lamp(off) } => { lamp(on) } .",
+      "endm",
+      "",
+    ].join("\n"),
+  };
+
+  Object.entries({ ...files, "specs/desk/check.maude": "load spec-proof.maude\n" }).forEach(([file, text]) => {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    writeFileSync(join(root, file), text);
+  });
+
+  chmodSync(join(root, DIMMER_SPEC), 0o444);
+  symlinkSync(join(root, "specs/lamp/gone.maude"), join(root, "specs/lamp/unused.maude"));
+
+  return root;
+}
+
+describe("runMutants on a lamp that imports the rule dim of the dimmer repository and keeps a link unused.maude to a file that is gone", () => {
+  const root = lampThatImportsDimmer();
+  const deskIsCopied = "const to = process.env.SPEC_PROOF_MODEL_TO; process.exit(!to || require('node:fs').existsSync(to + '/desk/check.maude') ? 0 : 1)";
+  const lamp = { checkFile: join(root, "specs/lamp/check.maude"), module: "LAMP-CHECK", command: ["node", "-e", deskIsCopied] };
+
+  it("removes the lamp's own rule switch-on, which survives tests that need the desk model beside it in the copy, and leaves the imported rule dim alone", () => {
+    expect(runMutants(lamp).mutants.map(({ file, kind, line, outcome }) => [relative(root, file), kind, line, outcome])).toEqual([
+      ["specs/lamp/check.maude", "rule-removed", 7, "survived"],
+    ]);
+  });
+
+  it("refuses --only for the imported spec.maude of the dimmer, which is no file of the model's own", () => {
+    const imported = join(root, DIMMER_SPEC);
+
+    expect(() => runMutants({ ...lamp, only: imported })).toThrow(
+      new Error(`${imported} is not a file of the model's own; the files are: ${join(root, "specs/lamp/check.maude")}`),
+    );
+  });
+});
+
+describe("runMutants on a lamp that loads the dimmer through a link of its own", () => {
+  function mutantsThrough(loaded: string, link: string, target: string) {
+    const root = lampThatImportsDimmer(loaded);
+
+    symlinkSync(join(root, target), join(root, link));
+    const imported = readFileSync(join(root, DIMMER_SPEC), "utf8");
+    const { mutants } = runMutants({ checkFile: join(root, "specs/lamp/check.maude"), module: "LAMP-CHECK", command: ["node", "-e", "process.exit(0)"] });
+
+    return { mutants: mutants.map(({ file, kind, line, outcome }) => [relative(root, file), kind, line, outcome]), importedIsUnchanged: readFileSync(join(root, DIMMER_SPEC), "utf8") === imported };
+  }
+  const onlySwitchOn = { mutants: [["specs/lamp/check.maude", "rule-removed", 7, "survived"]], importedIsUnchanged: true };
+
+  it("removes only the lamp's own rule switch-on, which survives, when dimmer.maude links to the imported file", () => {
+    expect(mutantsThrough("dimmer.maude", "specs/lamp/dimmer.maude", DIMMER_SPEC)).toEqual(onlySwitchOn);
+  });
+
+  it("removes only the lamp's own rule switch-on, which survives, when the folder dimmer links to the imported folder", () => {
+    expect(mutantsThrough("dimmer/spec.maude", "specs/lamp/dimmer", dirname(DIMMER_SPEC))).toEqual(onlySwitchOn);
   });
 });
 
