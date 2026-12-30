@@ -11,6 +11,8 @@ usage:
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
+  spec-proof steps [--json] <check.maude> <CHECK-MODULE>
+  spec-proof test-file [--out <file>] <check.maude> <CHECK-MODULE>
   spec-proof vocabulary [--min <n>] <model.maude>...
   spec-proof index [--check] <folder>
   spec-proof workspace <folder>
@@ -19,7 +21,7 @@ usage:
   spec-proof version
 ```
 
-`check`, `story` and `lint --load` run [Maude](https://maude.cs.illinois.edu/). The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a [Maude](https://maude.cs.illinois.edu/) run after that many milliseconds.
+`check`, `story`, `steps`, `test-file` and `lint --load` run [Maude](https://maude.cs.illinois.edu/). The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a [Maude](https://maude.cs.illinois.edu/) run after that many milliseconds.
 
 `kernel` prints the folder of the kernel the command was installed with, and `version` prints the version of the command. [Maude](https://maude.cs.illinois.edu/) is told about that folder on every run, so a check file anywhere can start with `load spec-proof.maude`.
 
@@ -49,6 +51,45 @@ Checks one spec's model against the specs it includes, in **six passes**:
 Exits 0 with `nothing to settle`, 1 with `<n> to settle`. See [verdicts](/spec-proof/reference/verdicts/).
 
 It **refuses to run** when the module does not say `eq checked = "<spec>" .`, or states no `start("<name>")`.
+
+## steps
+
+```sh
+spec-proof steps [--json] <check.maude> <CHECK-MODULE>
+```
+
+Lists **every step the model allows**, and the names a test table may use for them. It is what [`testModel`](/spec-proof/reference/test-model/) replays against your code, shown before you write a test.
+
+| Block | What it lists |
+|---|---|
+| `rules` | each rule that fires from a start, with the variables it gives a function |
+| `operators` | each operator with equations that a pure function can stand for, with its argument sorts and its result sort |
+| `facts` | each fact name that occurs in a state the model reaches |
+| `steps` | each step once: the rule it ends with, and the shortest way to it from a start |
+
+| Argument | Meaning |
+|---|---|
+| `<check.maude>` | the [check file](/spec-proof/concepts/the-check-file/) |
+| `<CHECK-MODULE>` | the module in it |
+| `--json` | print the same as JSON, with the plain values of every state |
+
+Exits 0.
+
+## test-file
+
+```sh
+spec-proof test-file [--out <file>] <check.maude> <CHECK-MODULE>
+```
+
+Writes the **boilerplate test file** for a model: a [`testModel`](/spec-proof/reference/test-model/) call with an entry for every rule, a `start` entry, and a reader with a key for every fact. Each place you have to fill in holds `notWrittenYet()`, and a test that reaches one is reported as skipped.
+
+| Argument | Meaning |
+|---|---|
+| `<check.maude>` | the [check file](/spec-proof/concepts/the-check-file/) |
+| `<CHECK-MODULE>` | the module in it |
+| `--out <file>` | write the file there, with the path to the check file relative to it. Without it the file is printed |
+
+It **refuses to overwrite** a file that exists, and exits 2. See the tutorial [test your code against the model](/spec-proof/tutorials/test-your-code-against-the-model/).
 
 ## story
 

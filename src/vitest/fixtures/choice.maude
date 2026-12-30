@@ -1,0 +1,23 @@
+*** Two choices that lead to states reading alike in plain values: the fact open and the fact open(true).
+load spec-proof.maude
+
+mod CHOICE-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Who .
+  ops anna ben : -> Who [ctor] .
+  op offer : Who -> Fact [ctor] .
+  op open : -> Fact [ctor] .
+  op open : Bool -> Fact [ctor] .
+  op chosen : Who -> Soup .
+
+  var WHO : Who .
+  var SOUP : Soup .
+
+  eq chosen(anna) = open .
+  eq chosen(ben) = open(true) .
+  eq start("choice") = offer(anna) offer(ben) .
+
+  rl [choose] : { offer(WHO) SOUP } => { chosen(WHO) } .
+endm

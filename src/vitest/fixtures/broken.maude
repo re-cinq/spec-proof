@@ -1,0 +1,6 @@
+*** A check file that does not load: the sort Membre is not declared anywhere.
+mod BROKEN-CHECK is
+  protecting STRING .
+
+  op member : Membre -> String .
+endm

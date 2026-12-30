@@ -1,0 +1,18 @@
+*** One rule that picks two tokens and splits the rest in two: 7 tokens give 7 x 6 x 32 = 1344 ways to fire.
+load spec-proof.maude
+
+mod SPLIT-PAIRS-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Token .
+  ops t0 t1 t2 t3 t4 t5 t6 : -> Token [ctor] .
+  op token : Token -> Fact [ctor] .
+
+  vars FIRST SECOND : Token .
+  vars LEFT RIGHT : Soup .
+
+  eq start("split") = token(t0) token(t1) token(t2) token(t3) token(t4) token(t5) token(t6) .
+
+  rl [split] : { token(FIRST) token(SECOND) LEFT RIGHT } => { token(FIRST) token(SECOND) LEFT RIGHT } .
+endm

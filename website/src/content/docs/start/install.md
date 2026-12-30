@@ -34,6 +34,16 @@ spec-proof version
 
 The package carries the **kernel**. A **check file** in any folder loads it by name, with `load spec-proof.maude` as its first line, and `spec-proof kernel` prints the folder it is in.
 
+## As a dev dependency, for tests
+
+A project that tests its code against a model installs the package beside its test runner:
+
+```sh
+npm install --save-dev @re-cinq/spec-proof
+```
+
+The tests import `testModel` from `@re-cinq/spec-proof/vitest`, and they need [Maude](https://maude.cs.illinois.edu/) as above. Where it is missing they are skipped. See [test your code against the model](/spec-proof/tutorials/test-your-code-against-the-model/).
+
 ## In a container
 
 The image holds Node, the pinned [Maude](https://maude.cs.illinois.edu/) and the command. See [the image](/spec-proof/reference/image/).

@@ -41,6 +41,9 @@ function spawnMaude(path: string, commands: string[], stdio: SpawnSyncOptions["s
   return run;
 }
 
+/** Whether the interpreter can be started at all, so a test run can skip what needs it. */
+export const maudeAvailable = (): boolean => !spawnSync(maudeBinary(), ["--version"], { encoding: "utf8" }).error;
+
 /** What Maude answered a reduce with: the term on its result line, without the echoed command, which may itself hold the word result. */
 export function resultOf(answer: string): string {
   return /^result [^:\n]*: ([\s\S]*)$/m.exec(answer)?.[1] ?? "";

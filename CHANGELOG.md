@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.1.9
+
+- New: `testModel`, to test real JavaScript functions against a model in the project's own Vitest run. A test file gives a table from names of the model (rule labels, operators, and `start`) to references of the project's functions, and one function that reads the state. Every step the model allows becomes one test: the functions on the shortest way to it are called with the values the model's variables stood for, matched to parameters by name, and the state the code is in is compared with the state the model expects. Import it from `@re-cinq/spec-proof/vitest`.
+- Maude is called while the tests run, so nothing generated is committed. Where Maude is missing the tests are skipped, and `SPEC_PROOF_REQUIRED=1` turns that into a failure for a pipeline.
+- New command `spec-proof steps [--json] <check.maude> <CHECK-MODULE>` lists the rules with their variables, the operators, the facts and every step.
+- New command `spec-proof test-file [--out <file>] <check.maude> <CHECK-MODULE>` writes the boilerplate test file for a model, with `notWrittenYet()` in every place to fill in.
+- The package has entry points now: `@re-cinq/spec-proof` exports `stepsOf` and its types, and `@re-cinq/spec-proof/vitest` exports `testModel` and `notWrittenYet`. Vitest 3 or newer is an optional peer dependency. A deep import of a file under `dist/` no longer resolves.
+- The website has a tutorial, `tutorials/test-your-code-against-the-model`, and a reference page, `reference/test-model`, with every message a test can print.
+
 ## 0.1.8
 
 - Docs only: a new concept page, `concepts/parts-and-file-kinds`, walks through cutting a model into parts and a part by kind, and the check-file and conventions pages point to it. The example of a words file on the conventions page states a phrase of a rule.

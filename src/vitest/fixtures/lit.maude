@@ -1,0 +1,18 @@
+*** An operator that reads a whole state, braces and all.
+load spec-proof.maude
+
+mod LIT-CHECK is
+  including SOUP .
+  including STORY .
+
+  op lamp : Bool -> Fact [ctor] .
+  op lit : State -> Bool .
+
+  var SOUP : Soup .
+
+  eq lit({ lamp(true) SOUP }) = true .
+  eq lit({ lamp(false) SOUP }) = false .
+  eq start("dark") = lamp(false) .
+
+  rl [switch-pressed] : { lamp(false) SOUP } => { lamp(true) SOUP } .
+endm

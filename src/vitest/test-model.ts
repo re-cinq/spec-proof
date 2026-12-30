@@ -1,0 +1,239 @@
+import { fileURLToPath } from "node:url";
+import { describe, it, type TestContext } from "vitest";
+import { offeredToStart, START, tableProblems, testsRules } from "../behavior/check-table.js";
+import {
+  callText,
+  differs,
+  factsNotRead,
+  maudeRequired,
+  nameOf,
+  noInputs,
+  nothingRead,
+  operatorThrew,
+  placeholder,
+  readerNotAList,
+  readerNotAnObject,
+  readerUnknownName,
+  resultMismatch,
+  startMismatch,
+  startThrew,
+  stateMismatch,
+  stepThrew,
+  THE_READER,
+} from "../behavior/messages.js";
+import { callArguments, parametersOf, type AnyFunction } from "../behavior/parameter-names.js";
+import { bagOf, SOUP_SORTS, spelled, type PlainState, type PlainValue } from "../behavior/plain-value.js";
+import { applicationsOf, stepsOf, type Application, type ModelSteps, type OperatorOfModel, type Step } from "../behavior/steps-of.js";
+import { enforce } from "../enforce.js";
+import { maudeAvailable, maudeBinary } from "../maude/run-maude.js";
+
+export interface ModelUnderTest {
+  /** the check file of the model, as a path from the working directory or as a URL beside the test file */
+  checkFile: string | URL;
+  module: string;
+}
+
+/** From a name of the model (a rule label, an operator, or "start") to the function of the project that stands for it. */
+export type FunctionTable = Record<string, AnyFunction>;
+
+/** What the system looks like now: one key per fact of the model, each holding a list. */
+export type ReadState = () => unknown;
+
+/** Why a test is skipped: the project has not written what it would need. */
+class LeftOut extends Error {}
+
+class NotWrittenYet extends LeftOut {}
+
+/** Marks a place in a generated test file that the developer still has to fill in; a test that reaches it is skipped. */
+export function notWrittenYet(): never {
+  throw new NotWrittenYet("this place in the test file is still the generated placeholder");
+}
+
+type Call = (...args: Array<PlainValue | PlainState>) => unknown;
+
+function argumentsFor(given: AnyFunction, key: string, offered: Record<string, PlainValue>): PlainValue[] {
+  const parameters = parametersOf(given);
+
+  return "names" in parameters ? callArguments(nameOf(given, key), parameters.names, offered, key === START) : [];
+}
+
+async function called(given: AnyFunction, key: string, args: Array<PlainValue | PlainState>, threw: (call: string) => string): Promise<unknown> {
+  try {
+    return await (given as Call)(...structuredClone(args));
+  } catch (error) {
+    if (error instanceof NotWrittenYet) {
+      throw new NotWrittenYet(placeholder(key));
+    }
+    throw new Error(threw(callText(nameOf(given, key), args)), { cause: error });
+  }
+}
+
+async function factsRead(readState: ReadState, model: ModelSteps): Promise<Record<string, unknown[]>> {
+  const reader = nameOf(readState, THE_READER);
+  const read = await readState();
+
+  enforce(read !== null && typeof read === "object" && !Array.isArray(read), readerNotAnObject(reader, read));
+  Object.entries(read).forEach(([key, value]) => {
+    enforce(model.facts.includes(key), readerUnknownName(reader, key, model.facts));
+    enforce(Array.isArray(value), readerNotAList(reader, key, value));
+  });
+
+  return { ...(read as Record<string, unknown[]>) };
+}
+
+/** A fact the reader returned right after the start stays observed: left out of a later read, it holds nothing. */
+const observedIn = (atStart: Record<string, unknown[]>, read: Record<string, unknown[]>): Record<string, unknown[]> => ({
+  ...Object.fromEntries(Object.keys(atStart).map((fact) => [fact, []])),
+  ...read,
+});
+
+async function started(given: PlainState, table: FunctionTable, model: ModelSteps): Promise<string> {
+  const start = table[START] as AnyFunction;
+  const args = argumentsFor(start, START, offeredToStart(model, given));
+
+  await called(start, START, args, startThrew);
+
+  return callText(nameOf(start, START), args);
+}
+
+async function replay(step: Step, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<void> {
+  const startCall = await started(step.given, table, model);
+  const atStart = await factsRead(readState, model);
+
+  enforce(!differs(step.given, atStart), startMismatch(startCall, step.given, atStart));
+  let last = "";
+
+  for (const [index, { rule, values }] of step.path.entries()) {
+    const given = table[rule] as AnyFunction;
+    const args = argumentsFor(given, rule, values);
+
+    last = callText(nameOf(given, rule), args);
+    await called(given, rule, args, (call) => stepThrew(call, index + 1, step.path.length, step.told));
+  }
+  const read = observedIn(atStart, await factsRead(readState, model));
+  const rule = step.path.at(-1)?.rule ?? "";
+  const where = model.rules.find(({ label }) => label === rule)?.where ?? "";
+
+  enforce(!differs(step.expected, read), stateMismatch({ call: last, step: step.path.length, of: step.path.length, told: step.told, rule, where }, step.expected, read));
+}
+
+async function apply(application: Application, { range }: OperatorOfModel, given: AnyFunction): Promise<void> {
+  const spelling = SOUP_SORTS.includes(range) ? spelledAsBags : spelled;
+  const actual = await called(given, application.operator, application.args, operatorThrew);
+
+  enforce(
+    spelling(actual) === spelling(application.expected),
+    resultMismatch(callText(nameOf(given, application.operator), application.args), application.expected, actual),
+  );
+}
+
+const isEmptyList = (value: unknown): boolean => Array.isArray(value) && value.length === 0;
+
+/** A state compares fact by fact: a list is a bag, and an empty one says no more than a fact that is left out. */
+function spelledAsBags(value: unknown): string {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return spelled(value);
+  }
+  const facts = Object.entries(value).filter(([, inner]) => !isEmptyList(inner));
+
+  return spelled(Object.fromEntries(facts.map(([fact, inner]) => [fact, Array.isArray(inner) ? bagOf(inner) : inner])));
+}
+
+const orSkipped = (run: () => Promise<void>) => async (context: TestContext): Promise<void> => {
+  try {
+    await run();
+  } catch (error) {
+    if (!(error instanceof LeftOut)) {
+      throw error;
+    }
+    context.skip(error.message);
+  }
+};
+
+const failing = (message: string) => (): never => {
+  throw new Error(message);
+};
+
+function register(model: ModelSteps, located: { checkFile: string; module: string }, table: FunctionTable, readState: ReadState | undefined): void {
+  const problems = tableProblems(model, table, readState !== undefined);
+  const broken = new Set(problems.map(({ key }) => key));
+  const usable = (key: string): boolean => Object.hasOwn(table, key) && !broken.has(key);
+  const ready = usable(START) && readState !== undefined && !broken.has(THE_READER);
+  const rulesTested = testsRules(model, table, readState !== undefined);
+
+  problems.forEach(({ key, message }) => it(key, failing(message)));
+  model.rules.filter(({ label }) => rulesTested && !Object.hasOwn(table, label)).forEach(({ label }) => it.todo(`${label}: no function is given for this rule`));
+
+  const reader: ReadState = readState ?? (() => ({}));
+
+  if (ready) {
+    it(
+      "facts the code does not read",
+      orSkipped(async () => {
+        await started(model.starts[0]?.state ?? {}, table, model);
+        const read = await factsRead(reader, model);
+        const unread = model.facts.filter((fact) => !Object.hasOwn(read, fact));
+
+        enforce(model.facts.length === 0 || unread.length < model.facts.length, nothingRead(nameOf(reader, THE_READER), model.facts));
+        if (unread.length > 0) {
+          throw new LeftOut(factsNotRead(nameOf(reader, THE_READER), model.facts, unread));
+        }
+      }),
+    );
+  }
+
+  model.rules
+    .filter(({ label }) => usable(label) && ready)
+    .forEach(({ label }) =>
+      describe(label, () => {
+        model.steps
+          .filter(({ path }) => path.at(-1)?.rule === label)
+          .forEach((step) => {
+            const missing = step.path.find(({ rule }) => !usable(rule))?.rule;
+
+            if (missing === undefined) {
+              it(step.told, orSkipped(() => replay(step, table, reader, model)));
+            } else {
+              it.todo(`${step.told}: the way there needs the rule ${missing}`);
+            }
+          });
+      }),
+    );
+
+  model.operators
+    .filter(({ name }) => usable(name))
+    .forEach((operator) =>
+      describe(operator.name, () => {
+        const applications = applicationsOf(located, operator);
+
+        if (applications.length === 0) {
+          it("inputs", failing(noInputs(operator.name, operator.domain)));
+        }
+        applications.forEach((application) => it(application.told, orSkipped(() => apply(application, operator, table[operator.name] as AnyFunction))));
+      }),
+    );
+}
+
+/** Tests the functions of a table against the model: every step the model allows is replayed on the code, and the state the code is in is compared with the state the model expects. */
+export function testModel(model: ModelUnderTest, table: FunctionTable, readState?: ReadState): void {
+  const located = { checkFile: model.checkFile instanceof URL ? fileURLToPath(model.checkFile) : model.checkFile, module: model.module };
+
+  describe(model.module, () => {
+    if (!maudeAvailable()) {
+      enforce(process.env.SPEC_PROOF_REQUIRED !== "1", maudeRequired(maudeBinary()));
+      it.skip("skipped, Maude not found (set MAUDE)", () => undefined);
+
+      return;
+    }
+    let steps: ModelSteps;
+
+    try {
+      steps = stepsOf(located);
+    } catch (error) {
+      it("the model loads", failing(error instanceof Error ? error.message : String(error)));
+
+      return;
+    }
+    register(steps, located, table, readState);
+  });
+}

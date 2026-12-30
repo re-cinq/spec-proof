@@ -1,0 +1,21 @@
+*** Two members who can be paired: a result that is a value keeps its order, a state holds bags.
+load spec-proof.maude
+
+mod PAIR-CHECK is
+  including SOUP .
+  including STORY .
+
+  sorts Member Pair .
+  ops anna ben : -> Member [ctor] .
+  op pair : Member Member -> Pair [ctor] .
+  op member : Member -> Fact [ctor] .
+  op met : Member Member -> Fact [ctor] .
+  op swap : Member Member -> Pair .
+  op meet : Member Member -> Soup .
+
+  vars MEMBER OTHER : Member .
+
+  eq swap(MEMBER, OTHER) = pair(OTHER, MEMBER) .
+  eq meet(MEMBER, OTHER) = met(MEMBER, OTHER) .
+  eq start("pair") = member(anna) member(ben) .
+endm

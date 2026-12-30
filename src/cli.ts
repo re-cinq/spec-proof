@@ -1,7 +1,11 @@
 #!/usr/bin/env node
+import { inputsOf, stepsOf } from "./behavior/steps-of.js";
+import { stepsText } from "./behavior/steps-text.js";
+import { testFileText } from "./behavior/test-file.js";
 import { checkSpec } from "./check/check-spec.js";
 import { reportText } from "./check/report-text.js";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, relative, resolve } from "node:path";
 import { instruction, layOutWorkspace } from "./convert/converter.js";
 import { enforce } from "./enforce.js";
 import { agreeModels } from "./links/agree-models.js";
@@ -21,6 +25,8 @@ const USAGE = `usage:
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
+  spec-proof steps <check.maude> <CHECK-MODULE> [--json]
+  spec-proof test-file <check.maude> <CHECK-MODULE> [--out <file>]
   spec-proof vocabulary [--min <n>] <model.maude>...
   spec-proof index [--check] <folder>
   spec-proof workspace <folder>
@@ -88,6 +94,38 @@ function check(parameters: string[]): number {
   console.log(parameters.includes("--json") ? JSON.stringify(report, null, 2) : reportText(report).join("\n"));
 
   return report.toSettle === 0 ? 0 : 1;
+}
+
+function steps(parameters: string[]): number {
+  const [checkFile, module] = parameters.filter((parameter) => parameter !== "--json");
+
+  enforce(checkFile && module, USAGE);
+  const model = stepsOf({ checkFile, module });
+
+  console.log(parameters.includes("--json") ? JSON.stringify(model, null, 2) : stepsText(model).join("\n"));
+
+  return 0;
+}
+
+function testFile(parameters: string[]): number {
+  const out = optionValue(parameters, "--out");
+  const [checkFile, module] = withoutOptions(parameters, ["--out"]);
+
+  enforce(checkFile && module, USAGE);
+  enforce(out === undefined || !existsSync(out), `${out} already exists, and test-file does not overwrite a file: remove it or give another --out.`);
+  const model = stepsOf({ checkFile, module });
+  const listable = model.operators.filter(({ domain }) => domain.every((sort) => inputsOf({ checkFile, module }, sort).length > 0));
+  const text = testFileText(model, relative(out === undefined ? "." : dirname(out), resolve(checkFile)), listable);
+
+  if (out === undefined) {
+    console.log(text);
+
+    return 0;
+  }
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, `${text}\n`);
+
+  return 0;
 }
 
 function links(parameters: string[]): number {
@@ -160,7 +198,7 @@ function version(): number {
   return 0;
 }
 
-const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, vocabulary, story, check, links, index, workspace, prompt, kernel, version };
+const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, vocabulary, story, steps, "test-file": testFile, check, links, index, workspace, prompt, kernel, version };
 const [command = "", ...parameters] = process.argv.slice(2);
 
 try {

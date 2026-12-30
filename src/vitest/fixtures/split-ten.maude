@@ -1,0 +1,17 @@
+*** One rule with two variables for parts of the state, which fires once for every way to split the facts in two.
+load spec-proof.maude
+
+mod SPLIT-TEN-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Token .
+  ops t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 : -> Token [ctor] .
+  op token : Token -> Fact [ctor] .
+
+  vars LEFT RIGHT : Soup .
+
+  eq start("split") = token(t0) token(t1) token(t2) token(t3) token(t4) token(t5) token(t6) token(t7) token(t8) token(t9) .
+
+  rl [split] : { LEFT RIGHT } => { LEFT RIGHT } .
+endm

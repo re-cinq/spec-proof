@@ -1,0 +1,18 @@
+*** One rule that leaves the state as it was, whichever of two tokens it touches.
+load spec-proof.maude
+
+mod TOUCH-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Token .
+  ops a b : -> Token [ctor] .
+  op token : Token -> Fact [ctor] .
+
+  var TOKEN : Token .
+  var SOUP : Soup .
+
+  eq start("touch") = token(a) token(b) .
+
+  rl [touch] : { token(TOKEN) SOUP } => { token(TOKEN) SOUP } .
+endm

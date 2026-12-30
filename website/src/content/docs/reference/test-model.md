@@ -1,0 +1,262 @@
+---
+title: testModel
+description: The arguments of testModel, how a function gets its arguments, how values of the model look in JavaScript, and every message a test can print.
+sidebar:
+  order: 9
+---
+
+`testModel` turns every step a model allows into a test of your own functions. It is imported from `@re-cinq/spec-proof/vitest` and runs in [Vitest](https://vitest.dev/) 3 or later. The tutorial [test your code against the model](/spec-proof/tutorials/test-your-code-against-the-model/) builds one from an empty file.
+
+```ts
+import { testModel } from "@re-cinq/spec-proof/vitest";
+
+testModel(model, table, readState);
+```
+
+## The three arguments
+
+| Argument | What it is |
+|---|---|
+| `model` | `{ checkFile, module }`. `checkFile` is the check file of the model, as a path from the working directory or as a `URL`, for example `new URL("../specs/check.maude", import.meta.url)`. `module` is the name of the check module. |
+| `table` | An object from names of the model to functions of your project. A key is the label of a rule, the name of an operator that has equations, or `start`. |
+| `readState` | A function without arguments that returns what your system holds now. It is needed when the table has rules, and it may be left out when the table has only operators. |
+
+The functions and the reader may return a promise.
+
+The check module must include the kernel's `STORY` module. The steps are computed with Maude's meta level, which `STORY` brings in.
+
+## How a function gets its arguments
+
+| Entry | Arguments |
+|---|---|
+| a rule | Each variable of the rule goes to **the parameter of the same name**. Upper and lower case are ignored, and so are `_` and `-`. A variable that stands for the rest of the state is not offered. A primed variable reads as the word `Prime`, so `MEMBER'` goes to a parameter called `memberPrime`. |
+| `start` | Each fact name of the start state goes to the parameter of the same name, singular or plural. The value is always the list of entries of that fact. |
+| an operator | The arguments are passed **by position**, in the order of the operator's declaration. |
+
+A function may take fewer parameters than the rule has variables, since a rule can bind a value the code does not need. A parameter that matches nothing is a mistake and is reported.
+
+Parameter names are read from the source text of the function. A parameter that is destructured, has a default value, or is a rest parameter cannot be matched by name, and the message asks for a one-line arrow around the function.
+
+Every function receives its own copy of each argument, so a function that changes an argument cannot change what the model expects.
+
+## How values of the model look in JavaScript
+
+| In the model | In JavaScript |
+|---|---|
+| a constant, `Member.anna` or `Shelf.onShelf` | `"anna"`, `"onShelf"` |
+| a number, a string, a boolean | the same |
+| a nested term, `lentTo(Member.anna)` | `{ lentTo: "anna" }` |
+| a state, `member(anna) member(ben) book(lentTo(anna))` | `{ member: ["anna", "ben"], book: [{ lentTo: "anna" }] }` |
+
+A state is an object keyed by fact name, and every fact holds a list, because a fact can occur several times. Lists are compared as bags, so the order of entries does not matter. The order inside a nested term does matter, so `{ pair: ["anna", "ben"] }` differs from `{ pair: ["ben", "anna"] }`.
+
+The facts the reader returns right after `start` are the facts a test compares. A fact that the reader returned at the start and leaves out later is compared as an empty list. Facts the reader never returns are not compared.
+
+## Which tests exist
+
+- **For rules,** each step in Maude's search graph of the model is one test. The test reaches the step by the shortest path from the start, and it is named after the calls on that path.
+- **For operators,** there is one test for each input the model can list: every reachable state for an argument that is a state, and every constant for an argument of another sort. The returned value is compared with what Maude reduces the application to. In a state that an operator returns, an empty list equals a fact that is left out. A result that is not a state is compared in order.
+- **A step can be reached with different values.** When a rule fires on one state with several sets of values, each set is one test, even when all of them lead to the same state.
+- **A rule without an entry** is a todo, and so are the steps whose path needs it. This holds as soon as the table has `start`, a rule, or a reader, so a table with only `start` lists every rule as a todo.
+- **One more test** checks the reader. It is skipped with a note when the reader leaves some facts of the model out, and it fails when the reader returns none of them, because then nothing would be compared.
+- **A placeholder** from a generated file, `notWrittenYet()`, makes the tests that reach it skipped.
+
+## Without Maude
+
+When Maude does not start, the file holds one skipped test named `skipped, Maude not found (set MAUDE)`. With `SPEC_PROOF_REQUIRED=1` in the environment the file fails in place of skipping.
+
+## Messages
+
+A mistake in the table is reported once, as a failing test named after the entry, before any step runs. Each message says what was found, what the model offers, and what to change.
+
+### The table
+
+A parameter matches no variable of the rule:
+
+```text
+reserveBook has a parameter "who".
+The rule "member-reserves" offers these values: MEMBER ("ben"), OTHER ("anna").
+Rename the parameter to member or other, or wrap the function: (member) => reserveBook(member).
+```
+
+A parameter of the `start` function matches no fact:
+
+```text
+openLibrary has a parameter "people".
+The start state of the model has these facts: member (["anna", "ben"]), book (["onShelf"]).
+Rename the parameter to members or book, or wrap the function: (members) => openLibrary(members).
+```
+
+The parameters cannot be read:
+
+```text
+The parameters of borrowBook cannot be matched by name, because the first one is destructured.
+The rule "member-borrows" offers these values: MEMBER.
+Wrap the function: (member) => borrowBook({ member }).
+```
+
+A function for an operator takes the wrong number of arguments:
+
+```text
+lend takes 1 argument.
+The operator "lend" of the model takes 2: a Member and a state.
+Give a function of 2 arguments, in that order.
+```
+
+A key is no name of the model:
+
+```text
+"member-borows" is not a rule or an operator of the model LIBRARY-SETTLED-CHECK.
+The nearest name is "member-borrows". Run "spec-proof steps" to list all of them.
+```
+
+A key names a rule that no step uses:
+
+```text
+"member-waits" is a rule of the model LIBRARY-SETTLED-CHECK, and it never fires from a start.
+No step of the model uses it, so nothing can be tested for it.
+Remove the entry "member-waits" from the table, or change the model so that the rule can fire.
+```
+
+The table has rules and no `start`:
+
+```text
+The table tests the rules of the model and has no "start" function.
+The start state of the model has these facts: member, book.
+Add start: a function that puts your system into that state.
+```
+
+The table has rules and no reader was given:
+
+```text
+The table tests the rules of the model, and no function to read the state was given.
+The model keeps these facts: member, book, reserved, refused.
+Give a third argument to testModel: a function that returns the facts your system holds, each as a list.
+```
+
+An entry is not a function:
+
+```text
+The entry "member-borrows" is undefined, and a function is needed.
+Check the import of the function you meant to put there.
+```
+
+The model can list no input for an operator:
+
+```text
+The model can list no inputs for the operator "priceOf", which takes a Book.
+Inputs come from the states the model reaches and from the constants of each sort.
+Leave this operator out of the table, or give the missing sort a constant in the model.
+```
+
+A parameter fits more than one name of the model:
+
+```text
+reserveFor has a parameter "memberid", which fits more than one name of the model.
+The model offers memberID and memberId, which read the same without case, "_" and "-".
+Wrap the function so that it names one exactly, (memberID) => reserveFor(memberID), or rename one of them in the model.
+```
+
+### The reader
+
+The reader returns a name that is no fact of the model:
+
+```text
+readLibrary returned "books".
+The facts of the model are: member, book, reserved, refused.
+Rename the key to book.
+```
+
+The reader returns something that is not a list:
+
+```text
+readLibrary returned book: "onShelf", and a list is needed, since a fact can occur several times.
+Return book: ["onShelf"].
+```
+
+The reader leaves facts of the model out:
+
+```text
+readLibrary does not return: refused.
+The facts of the model are: member, book, reserved, refused.
+Return refused from readLibrary, as a list, so that every step compares it.
+```
+
+The reader returns no fact of the model:
+
+```text
+readNothing returns none of the facts of the model, so nothing would be compared.
+The facts of the model are: member, book.
+Return member and book from readNothing, each as a list.
+```
+
+### A step
+
+The state after a step differs from the model. Only the facts that differ are shown:
+
+```text
+after returnBook("anna"), in step 3 of 3: member-borrows(anna), member-reserves(ben, anna), member-returns(anna)
+
+  book
+    the model expects   [{ heldFor: "ben" }]
+    the code has        ["onShelf"]
+
+  member, reserved and refused are the same on both sides.
+  The model's rule for this step is "member-returns", in examples/library/lending/spec.maude, line 30.
+```
+
+The `start` function does not leave the start state of the model:
+
+```text
+after openLibrary(["anna", "ben"]) the code must be in the start state of the model
+
+  member
+    the model starts with   ["anna", "ben"]
+    the code has            []
+
+  book is the same on both sides.
+  Change the start function so that it leaves exactly the state of the model.
+```
+
+A function throws. The original error is attached as the `cause`, with its own stack:
+
+```text
+returnBook("anna") threw in step 3 of 3: member-borrows(anna), member-reserves(ben, anna), member-returns(anna).
+The model allows this step, so the code must not refuse it.
+```
+
+A function for an operator returns another value:
+
+```text
+anyReserved({ member: ["anna", "ben"], book: ["onShelf"] }) returned another value than the model reduces it to
+
+    the model expects   false
+    the code returned   true
+
+  Make the function return what the model expects.
+```
+
+### The model and Maude
+
+The model does not load. The warnings of Maude stand between the two lines:
+
+```text
+The model LIBRARY-SETTLED-CHECK did not load.
+Run "spec-proof lint --load" on it first.
+```
+
+Maude is required and did not start:
+
+```text
+spec-proof is required here and Maude did not start (maude).
+SPEC_PROOF_REQUIRED=1 turns the skipped tests into this failure.
+Set MAUDE to the Maude binary.
+```
+
+## A limit
+
+To find every set of values, the library asks Maude for each way a rule can fire on a state. A rule with two variables that each stand for a part of the state can fire in very many ways. Past 1024 ways on one state the run stops and names the rule.
+
+## The commands that go with it
+
+[`spec-proof steps`](/spec-proof/reference/cli/) lists the rules, operators, facts and steps of a model. [`spec-proof test-file`](/spec-proof/reference/cli/) writes the boilerplate test file.

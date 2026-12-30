@@ -1,0 +1,20 @@
+*** Two starts that hold different facts: only one of them begins with a reservation.
+load spec-proof.maude
+
+mod SHELVES-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Member .
+  op anna : -> Member [ctor] .
+  op member : Member -> Fact [ctor] .
+  op reserved : Member -> Fact [ctor] .
+
+  var MEMBER : Member .
+  var SOUP : Soup .
+
+  eq start("unreserved") = member(anna) .
+  eq start("reserved") = member(anna) reserved(anna) .
+
+  rl [member-leaves] : { member(MEMBER) SOUP } => { SOUP } .
+endm

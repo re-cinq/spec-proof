@@ -52,7 +52,7 @@ interface Conflict {
 const SETTLED: Verdict[] = ["ok", "amends", "needed"];
 const AGREEMENT = "agreement";
 
-const namesIn = (lefts: string[], operator: string): string[] => [
+export const namesIn = (lefts: string[], operator: string): string[] => [
   ...new Set(lefts.flatMap((left) => new RegExp(`^${operator}\\("([^"]+)"`).exec(left)?.[1] ?? [])),
 ];
 

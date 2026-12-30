@@ -1,0 +1,18 @@
+*** A lamp with a rule that never fires from its start: nothing ever breaks it.
+load spec-proof.maude
+
+mod DORMANT-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Light .
+  ops dark lit broken : -> Light [ctor] .
+  op lamp : Light -> Fact [ctor] .
+
+  vars SOUP : Soup .
+
+  eq start("dormant") = lamp(dark) .
+
+  rl [lamp-lights] : { lamp(dark) SOUP } => { lamp(lit) SOUP } .
+  rl [lamp-is-mended] : { lamp(broken) SOUP } => { lamp(dark) SOUP } .
+endm

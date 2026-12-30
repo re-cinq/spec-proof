@@ -1,0 +1,306 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { factsNotRead, maudeRequired, noReader, noStart, nothingRead, placeholder, startMismatch } from "../behavior/messages.js";
+import { stepsOf } from "../behavior/steps-of.js";
+import { countsOf, LIBRARY, runCases, type CaseReport } from "./fixtures/run-cases.js";
+
+let reports: Map<string, CaseReport>;
+
+const testsOf = (caseName: string): CaseReport["tests"] => reports.get(caseName)?.tests ?? [];
+
+const withStatus = (caseName: string, wanted: string): CaseReport["tests"] => testsOf(caseName).filter(({ status }) => status === wanted);
+
+const failuresOf = (caseName: string): Array<{ name: string; message: string | undefined }> =>
+  withStatus(caseName, "failed").map(({ name, errors }) => ({ name, message: errors[0]?.message }));
+
+const under = (name: string): string => `LIBRARY-SETTLED-CHECK > ${name}`;
+
+const oneStepAfter = (rule: string, told: string): string => under(`${rule} > ${told}`);
+
+const FIRST_BORROW = oneStepAfter("member-borrows", "member-borrows(anna)");
+const RETURN_TO_BEN = "member-borrows(anna), member-reserves(ben, anna), member-returns(anna)";
+
+beforeAll(() => {
+  reports = runCases({});
+}, 120_000);
+
+describe("testModel with the functions of library.ts", () => {
+  it("passes the 60 steps and the facts test with 0 failed, 0 skipped and 0 todo", () => {
+    expect(countsOf(testsOf("correct"))).toEqual({ passed: 61, failed: 0, skipped: 0, todo: 0 });
+  });
+});
+
+describe("testModel with a mutant of the library", () => {
+  it("fails member-returns(anna) with book expected [{ heldFor: \"ben\" }] when returnBook shelves a reserved book", () => {
+    expect(failuresOf("shelves-reserved")[0]).toEqual({
+      name: oneStepAfter("member-returns", RETURN_TO_BEN),
+      message: [
+        `after returnToShelf("anna"), in step 3 of 3: ${RETURN_TO_BEN}`,
+        "",
+        "  book",
+        '    the model expects   [{ heldFor: "ben" }]',
+        '    the code has        ["onShelf"]',
+        "",
+        "  member, reserved and refused are the same on both sides.",
+        '  The model\'s rule for this step is "member-returns", in examples/library/lending/spec.maude, line 30.',
+      ].join("\n"),
+    });
+  });
+
+  it("fails exactly the member-returns steps that end with a reservation when returnBook shelves a reserved book", () => {
+    const reservedReturns = stepsOf(LIBRARY)
+      .steps.filter(({ path, expected }) => path.at(-1)?.rule === "member-returns" && expected.reserved !== undefined)
+      .map(({ told }) => oneStepAfter("member-returns", told));
+
+    expect({
+      counts: countsOf(testsOf("shelves-reserved")),
+      returns: failuresOf("shelves-reserved").map(({ name }) => name).filter((name) => name.startsWith(under("member-returns >"))),
+    }).toEqual({ counts: { passed: 49, failed: 12, skipped: 0, todo: 0 }, returns: reservedReturns });
+  });
+
+  it("fails all 60 steps with the start message when start ignores its members", () => {
+    const failures = failuresOf("ignores-members");
+
+    expect({
+      counts: countsOf(testsOf("ignores-members")),
+      firstLines: [...new Set(failures.map(({ message }) => message?.split("\n")[0]))],
+      first: failures[0],
+    }).toEqual({
+      counts: { passed: 1, failed: 60, skipped: 0, todo: 0 },
+      firstLines: ['after openEmptyLibrary(["anna", "ben"]) the code must be in the start state of the model'],
+      first: {
+        name: FIRST_BORROW,
+        message: startMismatch(
+          'openEmptyLibrary(["anna", "ben"])',
+          { member: ["anna", "ben"], book: ["onShelf"] },
+          { member: [], book: ["onShelf"], reserved: [], refused: [] },
+        ),
+      },
+    });
+  });
+
+  it("fails member-returns(anna) with stepThrew and the cause \"the shelf is locked\" when returnBook throws", () => {
+    const thrown = withStatus("return-throws", "failed").filter(({ name }) => name === oneStepAfter("member-returns", "member-borrows(anna), member-returns(anna)"));
+
+    expect(thrown.map(({ errors }) => errors[0])).toEqual([
+      {
+        message:
+          'returnToLockedShelf("anna") threw in step 2 of 2: member-borrows(anna), member-returns(anna).\nThe model allows this step, so the code must not refuse it.',
+        cause: "the shelf is locked",
+      },
+    ]);
+  });
+});
+
+describe("testModel with a table that does not fit the model", () => {
+  it("lists the todo of member-reserves and of the steps that need it, with 0 failed, when the table leaves it out", () => {
+    const todos = withStatus("rule-left-out", "todo").map(({ name }) => name);
+
+    expect({ counts: countsOf(testsOf("rule-left-out")), ruleTodo: todos[0], stepTodo: todos.find((name) => name.includes("member-returns(anna), member-asks")) }).toEqual({
+      counts: { passed: 5, failed: 0, skipped: 0, todo: 49 },
+      ruleTodo: under("member-reserves: no function is given for this rule"),
+      stepTodo: expect.stringMatching(/: the way there needs the rule member-reserves$/),
+    });
+  });
+
+  it("fails one test named member-borows with the nearest name member-borrows", () => {
+    expect(failuresOf("misspelt-key")).toEqual([
+      {
+        name: under("member-borows"),
+        message:
+          '"member-borows" is not a rule or an operator of the model LIBRARY-SETTLED-CHECK.\nThe nearest name is "member-borrows". Run "spec-proof steps" to list all of them.',
+      },
+    ]);
+  });
+
+  it('fails one test named member-reserves and runs no step of that rule for the parameter "who"', () => {
+    expect({
+      failures: failuresOf("parameter-who"),
+      reserveSteps: testsOf("parameter-who").filter(({ name }) => name.startsWith(under("member-reserves >"))),
+    }).toEqual({
+      failures: [
+        {
+          name: under("member-reserves"),
+          message: [
+            'reserveFor has a parameter "who".',
+            'The rule "member-reserves" offers these values: MEMBER ("ben"), OTHER ("anna").',
+            "Rename the parameter to member or other, or wrap the function: (member) => reserveFor(member).",
+          ].join("\n"),
+        },
+      ],
+      reserveSteps: [],
+    });
+  });
+
+  it('fails one test named "start" when the table has no start', () => {
+    expect(failuresOf("no-start")).toEqual([{ name: under("start"), message: noStart(["member", "book"]) }]);
+  });
+
+  it('fails one test named "the reader" when no reader is given', () => {
+    expect(failuresOf("no-reader")).toEqual([{ name: under("the reader"), message: noReader(["member", "book", "reserved", "refused"]) }]);
+  });
+
+  it('fails with readerUnknownName when the reader returns "books"', () => {
+    expect(failuresOf("reader-books")[1]).toEqual({
+      name: FIRST_BORROW,
+      message: 'readBooks returned "books".\nThe facts of the model are: member, book, reserved, refused.\nRename the key to book.',
+    });
+  });
+
+  it('fails with readerNotAList when the reader returns book: "onShelf"', () => {
+    expect(failuresOf("reader-one-book")[1]).toEqual({
+      name: FIRST_BORROW,
+      message: 'readOneBook returned book: "onShelf", and a list is needed, since a fact can occur several times.\nReturn book: ["onShelf"].',
+    });
+  });
+});
+
+describe("testModel with a table of operators only", () => {
+  it("passes the lend and giveBack tests with 0 todo and no reader", () => {
+    expect(countsOf(testsOf("operators-only"))).toEqual({ passed: 24, failed: 0, skipped: 0, todo: 0 });
+  });
+
+  it("passes the 8 lend tests when lend returns reserved: [] and refused: [] where the model has no such fact", () => {
+    expect(countsOf(testsOf("empty-lists"))).toEqual({ passed: 8, failed: 0, skipped: 0, todo: 0 });
+  });
+
+  it("fails 8 lend tests with resultMismatch when lend returns the state unchanged", () => {
+    expect({ counts: countsOf(testsOf("wrong-result")), first: failuresOf("wrong-result")[0]?.message }).toEqual({
+      counts: { passed: 0, failed: 8, skipped: 0, todo: 0 },
+      first: [
+        'lend("anna", { member: ["anna", "ben"], book: ["onShelf"] }) returned another value than the model reduces it to',
+        "",
+        '    the model expects   { member: ["anna", "ben"], book: [{ lentTo: "anna" }] }',
+        '    the code returned   { member: ["anna", "ben"], book: ["onShelf"] }',
+        "",
+        "  Make the function return what the model expects.",
+      ].join("\n"),
+    });
+  });
+});
+
+describe("testModel with what is still missing", () => {
+  it("skips the 56 steps that reach notWrittenYet() in member-reserves with the placeholder note", () => {
+    expect({ counts: countsOf(testsOf("not-written")), notes: [...new Set(withStatus("not-written", "skipped").map(({ note }) => note))] }).toEqual({
+      counts: { passed: 5, failed: 0, skipped: 56, todo: 0 },
+      notes: [placeholder("member-reserves")],
+    });
+  });
+
+  it('skips "facts the code does not read" naming refused when the reader leaves it out', () => {
+    expect({ counts: countsOf(testsOf("reader-without-refused")), skipped: withStatus("reader-without-refused", "skipped").map(({ name, note }) => ({ name, note })) }).toEqual({
+      counts: { passed: 60, failed: 0, skipped: 1, todo: 0 },
+      skipped: [{ name: under("facts the code does not read"), note: factsNotRead("readWithoutRefused", ["member", "book", "reserved", "refused"], ["refused"]) }],
+    });
+  });
+});
+
+describe("testModel on the check file", () => {
+  it('fails one test "the model loads" with the warnings of Maude for broken.maude', () => {
+    const [failure, ...others] = failuresOf("broken-model");
+
+    expect({ name: failure?.name, others }).toEqual({ name: "BROKEN-CHECK > the model loads", others: [] });
+    expect(failure?.message?.split("\n")).toEqual([
+      "The model BROKEN-CHECK did not load.",
+      expect.stringMatching(/^Warning: "broken\.maude", line 5 .*Membre/),
+      'Run "spec-proof lint --load" on it first.',
+    ]);
+  });
+
+  it("passes the 60 steps with checkFile given as a URL beside the case file", () => {
+    expect(countsOf(testsOf("check-file-url"))).toEqual({ passed: 61, failed: 0, skipped: 0, todo: 0 });
+  });
+});
+
+describe("testModel without Maude", () => {
+  it('skips one test "skipped, Maude not found (set MAUDE)" with MAUDE=/nonexistent', () => {
+    const tests = runCases({ MAUDE: "/nonexistent" }, ["correct.case"]).get("correct")?.tests;
+
+    expect(tests?.map(({ name, status }) => ({ name, status }))).toEqual([{ name: under("skipped, Maude not found (set MAUDE)"), status: "skipped" }]);
+  }, 60_000);
+
+  it('fails the run with "spec-proof is required here" with SPEC_PROOF_REQUIRED=1', () => {
+    const report = runCases({ MAUDE: "/nonexistent", SPEC_PROOF_REQUIRED: "1" }, ["correct.case"]).get("correct");
+
+    expect(report).toEqual({ name: "correct", tests: [], errors: [maudeRequired("/nonexistent")] });
+  }, 60_000);
+});
+
+describe("testModel with a reader that leaves facts out", () => {
+  it("fails exactly the steps that expect refused entries when the reader drops refused once it has entries", () => {
+    const refusing = stepsOf(LIBRARY)
+      .steps.filter(({ expected }) => expected.refused !== undefined)
+      .map(({ path, told }) => oneStepAfter(path.at(-1)?.rule ?? "", told));
+
+    expect({
+      failed: failuresOf("reader-drops-refused").map(({ name }) => name).sort(),
+      emptyInTheCode: failuresOf("reader-drops-refused").every(({ message }) => message?.includes("the code has        []")),
+    }).toEqual({ failed: refusing.sort(), emptyInTheCode: true });
+  });
+
+  it("fails the same steps when the reader hands back one object and deletes refused from it", () => {
+    expect(failuresOf("reader-live-object").map(({ name }) => name).sort()).toEqual(failuresOf("reader-drops-refused").map(({ name }) => name).sort());
+  });
+
+  it('fails "facts the code does not read" with nothingRead when the reader returns {}', () => {
+    expect(failuresOf("reader-nothing").filter(({ name }) => name === under("facts the code does not read"))).toEqual([
+      { name: under("facts the code does not read"), message: nothingRead("readNothing", ["member", "book", "reserved", "refused"]) },
+    ]);
+  });
+});
+
+describe("testModel with a project function that changes its argument", () => {
+  it('fails all 60 steps with the start message when start pushes "cleo" into the members it was given', () => {
+    const failures = failuresOf("mutating-start");
+
+    expect({ counts: countsOf(testsOf("mutating-start")), first: failures[0] }).toEqual({
+      counts: { passed: 1, failed: 60, skipped: 0, todo: 0 },
+      first: {
+        name: FIRST_BORROW,
+        message: startMismatch(
+          'openWithCleo(["anna", "ben"])',
+          { member: ["anna", "ben"], book: ["onShelf"] },
+          { member: ["anna", "ben", "cleo"], book: ["onShelf"], reserved: [], refused: [] },
+        ),
+      },
+    });
+  });
+});
+
+describe("testModel with operators that return the two members of a pair in the wrong order", () => {
+  const failedNames = (operator: string): string[] => failuresOf("pair-swapped").map(({ name }) => name).filter((name) => name.startsWith(`PAIR-CHECK > ${operator} >`));
+
+  it("fails swap(anna, ben) and swap(ben, anna) when swap returns the pair unswapped", () => {
+    expect(failedNames("swap")).toEqual(["PAIR-CHECK > swap > swap(anna, ben)", "PAIR-CHECK > swap > swap(ben, anna)"]);
+  });
+
+  it("fails meet(anna, ben) and meet(ben, anna) when meet returns a state with the two arguments of met reversed", () => {
+    expect(failedNames("meet")).toEqual(["PAIR-CHECK > meet > meet(anna, ben)", "PAIR-CHECK > meet > meet(ben, anna)"]);
+  });
+});
+
+describe("testModel with a table of start and a reader only", () => {
+  it("lists one todo for each rule of the library, with 1 passed facts test and 0 failed", () => {
+    expect({ counts: countsOf(testsOf("start-only")), todos: withStatus("start-only", "todo").map(({ name }) => name) }).toEqual({
+      counts: { passed: 1, failed: 0, skipped: 0, todo: stepsOf(LIBRARY).rules.length },
+      todos: stepsOf(LIBRARY).rules.map(({ label }) => under(`${label}: no function is given for this rule`)),
+    });
+  });
+});
+
+describe("testModel with two starts that hold different facts", () => {
+  it('passes both member-leaves(anna) steps, giving start an empty reserved list for the start "unreserved"', () => {
+    expect({ counts: countsOf(testsOf("two-starts")), failures: failuresOf("two-starts") }).toEqual({
+      counts: { passed: 3, failed: 0, skipped: 0, todo: 0 },
+      failures: [],
+    });
+  });
+});
+
+describe("testModel with a rule of the variables MEMBER and MEMBER'", () => {
+  it("passes the facts test and the member-passes step with the parameters member and memberPrime", () => {
+    expect({ counts: countsOf(testsOf("primed")), failures: failuresOf("primed") }).toEqual({
+      counts: { passed: 2, failed: 0, skipped: 0, todo: 0 },
+      failures: [],
+    });
+  });
+});

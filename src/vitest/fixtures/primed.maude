@@ -1,0 +1,19 @@
+*** A rule whose two variables differ only by a prime.
+load spec-proof.maude
+
+mod PRIMED-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Member .
+  ops anna ben : -> Member [ctor] .
+  op holds : Member -> Fact [ctor] .
+  op waits : Member -> Fact [ctor] .
+
+  vars MEMBER MEMBER' : Member .
+  var SOUP : Soup .
+
+  eq start("primed") = holds(anna) waits(ben) .
+
+  rl [member-passes] : { holds(MEMBER) waits(MEMBER') SOUP } => { holds(MEMBER') SOUP } .
+endm

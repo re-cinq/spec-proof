@@ -1,6 +1,6 @@
 {
   "name": "@re-cinq/spec-proof",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Specs as Maude models: a generic kernel, a linter, and counterexamples told in plain words",
   "type": "module",
   "license": "MIT",
@@ -24,6 +24,17 @@
   "bin": {
     "spec-proof": "dist/cli.js"
   },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./vitest": {
+      "types": "./dist/vitest/test-model.d.ts",
+      "default": "./dist/vitest/test-model.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "!dist/eval",
@@ -43,8 +54,17 @@
     "docs:dev": "npm run dev --prefix website",
     "docs:build": "npm run build --prefix website"
   },
+  "peerDependencies": {
+    "vitest": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "tsx": "^4.23.18",
     "typescript": "^5.6.0",
     "vitest": "^3.0.0"
   }
