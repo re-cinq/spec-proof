@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0
+
 - New: imported models. A project proves against the models another repository keeps. `spec-proof.json` in the root names the packages it imports models from, and the git address and the version of each are read from the installed package, so no version is written twice. An entry may also be `<git address>#<ref>`, for a project in any language.
 - New command `spec-proof init [<package>...]`. The first run sets the project up and asks which dependencies to import models from; every later run fetches the imports again. It copies what each repository shares to `<specs>/imports/`, which git ignores, follows the imports of the imports, and writes `<specs>/imports/all.maude` for a check file to load.
 - `spec-proof index` also writes `exports.maude`, the file through which a repository shares its models: everything its check files load, without the check files and the starting worlds.
