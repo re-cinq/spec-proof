@@ -44,6 +44,7 @@ describe("stepsOf the library", () => {
       label: "member-returns",
       offers: { MEMBER: "anna" },
       declared: { MEMBER: ["anna", "ben"] },
+      left: "{ book(lentTo(MEMBER)) SOUP }",
       where: "examples/library/lending/spec.maude, line 30",
     });
   });

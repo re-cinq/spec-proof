@@ -1,5 +1,17 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { factsNotRead, forbiddenStepChanged, maudeRequired, noReader, noStart, nothingRead, placeholder, startMismatch, stepNotCompared } from "../behavior/messages.js";
+import {
+  factsNotRead,
+  forbiddenStepChanged,
+  maudeRequired,
+  noReader,
+  noStart,
+  notAsked,
+  nothingRead,
+  placeholder,
+  requestUnknown,
+  startMismatch,
+  stepNotCompared,
+} from "../behavior/messages.js";
 import { stepsOf } from "../behavior/steps-of.js";
 import { countsOf, LIBRARY, runCases, type CaseReport } from "./fixtures/run-cases.js";
 
@@ -375,6 +387,31 @@ describe("testModel with calls the model forbids", () => {
           { week: ["current", "finished"], noted: ["finished", "current"] },
         ),
       },
+    ]);
+  });
+
+  it("fails dish-served(b) and the second dish-served(a) for a kitchen that serves what it is handed, when no fact is a request", () => {
+    expect(statusesOf(refusalsOf("serves-unasked"))).toEqual([
+      { name: "ORDERS-CHECK > dish-served > refuses dish-served(b) in the start state", status: "failed" },
+      { name: "ORDERS-CHECK > dish-served > refuses dish-served(a) after dish-served(a)", status: "failed" },
+      { name: "ORDERS-CHECK > dish-served > refuses dish-served(b) after dish-served(a)", status: "failed" },
+    ]);
+  });
+
+  it("tries none of those 3 calls and names them in one skipped test when ordered is a request", () => {
+    expect({ refusals: refusalsOf("orders-are-requests"), tests: statusesOf(testsOf("orders-are-requests")) }).toEqual({
+      refusals: [],
+      tests: [
+        { name: "ORDERS-CHECK > facts the code does not read", status: "passed" },
+        { name: "ORDERS-CHECK > dish-served > dish-served(a)", status: "passed" },
+        { name: `ORDERS-CHECK > dish-served > ${notAsked("dish-served", 3, ["ordered"])}`, status: "skipped" },
+      ],
+    });
+  });
+
+  it('fails one test "request orderd" for a request that is no fact of the model', () => {
+    expect(failuresOf("request-misspelt").filter(({ name }) => name === "ORDERS-CHECK > request orderd")).toEqual([
+      { name: "ORDERS-CHECK > request orderd", message: requestUnknown("orderd", ["ordered", "served"]) },
     ]);
   });
 

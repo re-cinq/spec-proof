@@ -46,6 +46,8 @@ export interface RuleOfModel {
   offers: Record<string, PlainValue>;
   /** every constant the model declares for the sort of a variable, for the variables whose sort has any */
   declared: Record<string, PlainValue[]>;
+  /** the left-hand side of the rule as the model writes it */
+  left: string;
   where: string;
 }
 
@@ -248,6 +250,10 @@ function stepsFrom(model: Model, start: string): { steps: Step[]; given: PlainSt
   };
 }
 
+const LEFT_OF_RULE = /^c?rl\s+(?:\[[^\]]*\]\s+:)?\s*([\s\S]+?)\s*=>/;
+
+const leftOf = (text: string): string => LEFT_OF_RULE.exec(text)?.[1] ?? "";
+
 const KERNEL_FILES = readdirSync(KERNEL_FOLDER);
 
 const modulesIn = (file: string): string => [...readFileSync(file, "utf8").matchAll(/^\s*f?mod\s+(\S+)\s+is\b/gm)].map(([, name]) => name).join(" ");
@@ -288,6 +294,7 @@ function read(model: Model) {
   const walked = starts.map((start) => ({ start, ...stepsFrom(model, start) }));
   const steps = walked.flatMap((walk) => walk.steps);
   const places = new Map(rulesOf(statements).map(({ statement, label }) => [label, `${relative(process.cwd(), resolve(statement.file))}, line ${statement.line}`]));
+  const lefts = new Map(rulesOf(statements).map(({ statement, label }) => [label, leftOf(statement.text)]));
   const labels = [...new Set(steps.map(({ path }) => path.at(-1)?.rule ?? ""))];
   const operators = operatorsOf(statements).filter(
     ({ statement, name, domain, range, attributes }) =>
@@ -308,6 +315,7 @@ function read(model: Model) {
             .map(([variable, sort]) => [variable, constants.get(sort) ?? []] as const)
             .filter(([, values]) => values.length > 0),
         ),
+        left: lefts.get(label) ?? "",
         where: places.get(label) ?? "",
       })),
       operators: operators.map(({ name, domain, range }) => ({ name, domain, range })),
