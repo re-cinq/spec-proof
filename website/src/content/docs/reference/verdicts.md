@@ -58,7 +58,7 @@ In a promise, `FAILS` means [Maude](https://maude.cs.illinois.edu/) could not ch
 
 ## What comes with a verdict
 
-```
+```report
   BREAKS    lending:L3 (from library)
       member-borrows > member-reserves > member-returns > member-asks-for-held-book
       reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna) reserved(Member.ben)
@@ -95,7 +95,7 @@ A finding can be made to disappear without being settled: loosen the sentence un
 
 The door model is three lines of spec: a door opens, someone locks an open door, and in the end the door is open. Its check starts with a shut door and no lock.
 
-```
+```report
 check of door
   walked    shut: 2 states
 scenarios

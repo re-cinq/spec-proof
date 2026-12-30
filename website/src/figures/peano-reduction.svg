@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 760 408" role="img" aria-label="Two plus two reduced to four in three steps. Each step shows the equation that fits, what its variables stand for, and the term after the replacement. After the third step no equation fits.">
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 640 436" role="img" aria-label="Two plus two reduced to four in three steps. Each step shows the equation that fits, what its variables stand for, and the term after the replacement. After the third step no equation fits.">
 <style>
 .fig { font-family: var(--sl-font, system-ui, sans-serif); }
 :where(.fig) text { fill: var(--sl-color-white, #0b0b0b); font-size: 14px; }
@@ -36,30 +36,27 @@
 .fig-under-right { stroke: var(--sl-color-gray-3, #727272); }
 </style>
 <defs><marker id="peano-reduction-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="peano-reduction-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="peano-reduction-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker></defs>
-<rect class="fig-panel" width="760" height="408" rx="20"/>
-<rect class="fig-card" x="24" y="24" width="400" height="40" rx="10"/>
-<text class="fig-mono" x="224" y="49" text-anchor="middle"><tspan class="fig-accent">next(next(zero)) plus next(next(zero))</tspan></text>
-<text class="fig-muted" x="440" y="49" text-anchor="start">start</text>
-<path class="fig-line-accent" d="M224 68 224 120" marker-end="url(#peano-reduction-tip-accent)"/>
-<text class="fig-kicker" x="244" y="88" text-anchor="start">STEP 1</text>
-<text class="fig-mono" x="304" y="88" text-anchor="start">eq next(LEFT) plus RIGHT = next(LEFT plus RIGHT)</text>
-<text class="fig-small" x="244" y="108" text-anchor="start">fits the highlighted part: LEFT is next(zero), RIGHT is next(next(zero))</text>
-<rect class="fig-card" x="24" y="126" width="400" height="40" rx="10"/>
-<text class="fig-mono" x="224" y="151" text-anchor="middle">next(<tspan class="fig-accent">next(zero) plus next(next(zero))</tspan>)</text>
-<text class="fig-muted" x="440" y="151" text-anchor="start">after step 1</text>
-<path class="fig-line-accent" d="M224 170 224 222" marker-end="url(#peano-reduction-tip-accent)"/>
-<text class="fig-kicker" x="244" y="190" text-anchor="start">STEP 2</text>
-<text class="fig-mono" x="304" y="190" text-anchor="start">eq next(LEFT) plus RIGHT = next(LEFT plus RIGHT)</text>
-<text class="fig-small" x="244" y="210" text-anchor="start">fits the highlighted part: LEFT is zero, RIGHT is next(next(zero))</text>
-<rect class="fig-card" x="24" y="228" width="400" height="40" rx="10"/>
-<text class="fig-mono" x="224" y="253" text-anchor="middle">next(next(<tspan class="fig-accent">zero plus next(next(zero))</tspan>))</text>
-<text class="fig-muted" x="440" y="253" text-anchor="start">after step 2</text>
-<path class="fig-line-accent" d="M224 272 224 324" marker-end="url(#peano-reduction-tip-accent)"/>
-<text class="fig-kicker" x="244" y="292" text-anchor="start">STEP 3</text>
-<text class="fig-mono" x="304" y="292" text-anchor="start">eq zero plus RIGHT = RIGHT</text>
-<text class="fig-small" x="244" y="312" text-anchor="start">fits the highlighted part: RIGHT is next(next(zero))</text>
-<rect class="fig-card fig-done" x="24" y="330" width="400" height="40" rx="10"/>
-<text class="fig-mono" x="224" y="355" text-anchor="middle">next(next(next(next(zero))))</text>
-<text class="fig-muted" x="440" y="355" text-anchor="start">after step 3</text>
-<text class="fig-small" x="440" y="388" text-anchor="start">no equation fits any part: the answer, four</text>
+<rect class="fig-panel" width="640" height="436" rx="20"/>
+<text class="fig-kicker" x="24" y="34" text-anchor="start">START</text>
+<rect class="fig-card" x="24" y="44" width="592" height="40" rx="10"/>
+<text class="fig-mono" x="44" y="69" text-anchor="start"><tspan class="fig-accent">next(next(zero)) plus next(next(zero))</tspan></text>
+<path class="fig-line-accent" d="M56 90 56 142" marker-end="url(#peano-reduction-tip-accent)"/>
+<text class="fig-kicker" x="80" y="110" text-anchor="start">STEP 1</text>
+<text class="fig-mono" x="144" y="110" text-anchor="start">eq next(LEFT) plus RIGHT = next(LEFT plus RIGHT)</text>
+<text class="fig-small" x="80" y="132" text-anchor="start">fits the highlighted part: LEFT is next(zero), RIGHT is next(next(zero))</text>
+<rect class="fig-card" x="24" y="146" width="592" height="40" rx="10"/>
+<text class="fig-mono" x="44" y="171" text-anchor="start">next(<tspan class="fig-accent">next(zero) plus next(next(zero))</tspan>)</text>
+<path class="fig-line-accent" d="M56 192 56 244" marker-end="url(#peano-reduction-tip-accent)"/>
+<text class="fig-kicker" x="80" y="212" text-anchor="start">STEP 2</text>
+<text class="fig-mono" x="144" y="212" text-anchor="start">eq next(LEFT) plus RIGHT = next(LEFT plus RIGHT)</text>
+<text class="fig-small" x="80" y="234" text-anchor="start">fits the highlighted part: LEFT is zero, RIGHT is next(next(zero))</text>
+<rect class="fig-card" x="24" y="248" width="592" height="40" rx="10"/>
+<text class="fig-mono" x="44" y="273" text-anchor="start">next(next(<tspan class="fig-accent">zero plus next(next(zero))</tspan>))</text>
+<path class="fig-line-accent" d="M56 294 56 346" marker-end="url(#peano-reduction-tip-accent)"/>
+<text class="fig-kicker" x="80" y="314" text-anchor="start">STEP 3</text>
+<text class="fig-mono" x="144" y="314" text-anchor="start">eq zero plus RIGHT = RIGHT</text>
+<text class="fig-small" x="80" y="336" text-anchor="start">fits the highlighted part: RIGHT is next(next(zero))</text>
+<rect class="fig-card fig-done" x="24" y="350" width="592" height="40" rx="10"/>
+<text class="fig-mono" x="44" y="375" text-anchor="start">next(next(next(next(zero))))</text>
+<text class="fig-muted" x="44" y="416" text-anchor="start">No equation fits any part of this term, so it is the answer: four.</text>
 </svg>

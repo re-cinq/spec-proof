@@ -5,6 +5,8 @@ sidebar:
   order: 6
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 You will give the gate a **promise**, break it with a rule that can repeat forever, and settle it. The finished files are in `examples/tutorials/gate/`. You need the gate from [model a screen and a service](/spec-proof/tutorials/model-a-screen-and-a-service/).
 
 ## 1. A statement about the end
@@ -47,7 +49,7 @@ spec-proof links --fix examples/tutorials/my-gate/spec.maude
 spec-proof check examples/tutorials/my-gate/check.maude GATE-CHECK
 ```
 
-```
+```report
 promises
   ok        gate:G7
 nothing to settle
@@ -73,7 +75,7 @@ Add a statement that sounds harmless:
 
 The second line makes paying twice leave one `paid` fact, so the world stays finite. Check:
 
-```
+```report
 check of gate
   walked    two visitors: 15 states
 rules
@@ -91,6 +93,8 @@ promises
 
 Under a broken promise the report gives a path that **ends in a loop**: Anna pays, the gate shuts again, and that can go on forever. Anna has paid and is never inside.
 
+<Figure name="gate-loop" caption="The six rules of the path, one state at a time. The last two steps lead back to where they began, and nothing in the model says they must ever stop." />
+
 ## 4. Is it real?
 
 The checker assumes **nothing about fairness**. If *any* rule can repeat forever, there is a path where the promised thing never happens. So ask what the spec's words allow:
@@ -100,7 +104,7 @@ The checker assumes **nothing about fairness**. If *any* rule can repeat forever
 
 A *person* has to decide which it is. For this tutorial the decision is that the gate waits: remove G8 from the spec and the model.
 
-```
+```report
 check of gate
   walked    two visitors: 8 states
 rules

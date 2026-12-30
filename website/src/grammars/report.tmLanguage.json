@@ -2,22 +2,169 @@
   "name": "report",
   "scopeName": "text.spec-proof.report",
   "patterns": [
-    { "match": "^(?:check of .*|scenarios|rules|agreement|holes|amendments|promises|Given:)$", "name": "report.heading" },
-    { "match": "^\\d+ to settle$", "name": "report.bad" },
-    { "match": "^\\d+ statements linked$", "name": "report.ok" },
-    { "match": "^(Broken:)", "captures": { "1": { "name": "report.bad" } } },
-    { "match": "^(\\d+\\.) (.*)$", "captures": { "1": { "name": "report.word" }, "2": { "name": "report.step" } } },
-    { "match": "^ {5}(?=[A-Z]).*$", "name": "report.said" },
-    { "match": "^\\s+(ok)\\b", "captures": { "1": { "name": "report.ok" } } },
-    { "match": "^\\s+(CONFLICT|BREAKS|HOLE)\\b", "captures": { "1": { "name": "report.bad" } } },
-    { "match": "^\\s+(AMENDS|needed)\\b", "captures": { "1": { "name": "report.warn" } } },
-    { "match": "^\\s+(reaches:)(.*)$", "captures": { "1": { "name": "report.word" }, "2": { "name": "report.state" } } },
-    { "match": "^\\s+(walked)\\b", "captures": { "1": { "name": "report.word" } } },
-    { "match": "\\([^()]*(?:\\([^()]*\\)[^()]*)*\\)(?=\\s*$)", "name": "report.note" },
-    { "match": "\\b[a-z]+:[A-Z]\\d+\\b", "name": "report.ref" },
-    { "match": "[\\w./-]+\\.(?:md|maude):\\d+", "name": "report.said" },
-    { "match": " > ", "name": "report.then" },
-    { "match": "\\bdeadlock\\b", "name": "report.bad" },
-    { "match": "\"[^\"]*\"", "name": "report.said" }
+    {
+      "begin": "^(\\s*\\|) ",
+      "end": "$",
+      "beginCaptures": {
+        "1": {
+          "name": "report.then"
+        }
+      },
+      "patterns": [
+        {
+          "match": "\\GGiven:$",
+          "name": "report.heading"
+        },
+        {
+          "match": "\\G(Broken:)",
+          "captures": {
+            "1": {
+              "name": "report.bad"
+            }
+          }
+        },
+        {
+          "match": "\\G(Kept:)",
+          "captures": {
+            "1": {
+              "name": "report.ok"
+            }
+          }
+        },
+        {
+          "match": "\\G(\\d+\\.) (.*)$",
+          "captures": {
+            "1": {
+              "name": "report.word"
+            },
+            "2": {
+              "name": "report.step"
+            }
+          }
+        },
+        {
+          "match": "\\G {5}(?=[A-Z]).*$",
+          "name": "report.said"
+        },
+        {
+          "match": "\\b[a-z]+:[A-Z]\\d+\\b",
+          "name": "report.ref"
+        }
+      ]
+    },
+    {
+      "match": "^(?:nothing to settle)$",
+      "name": "report.ok"
+    },
+    {
+      "match": "^(Kept:)",
+      "captures": {
+        "1": {
+          "name": "report.ok"
+        }
+      }
+    },
+    {
+      "match": "^(?:check of .*|scenarios|rules|agreement|holes|amendments|promises|Given:)$",
+      "name": "report.heading"
+    },
+    {
+      "match": "^\\d+ to settle$",
+      "name": "report.bad"
+    },
+    {
+      "match": "^\\d+ statements linked$",
+      "name": "report.ok"
+    },
+    {
+      "match": "^(Broken:)",
+      "captures": {
+        "1": {
+          "name": "report.bad"
+        }
+      }
+    },
+    {
+      "match": "^(\\d+\\.) (.*)$",
+      "captures": {
+        "1": {
+          "name": "report.word"
+        },
+        "2": {
+          "name": "report.step"
+        }
+      }
+    },
+    {
+      "match": "^ {5}(?=[A-Z]).*$",
+      "name": "report.said"
+    },
+    {
+      "match": "^\\s+(ok)\\b",
+      "captures": {
+        "1": {
+          "name": "report.ok"
+        }
+      }
+    },
+    {
+      "match": "^\\s+(CONFLICT|BREAKS|HOLE)\\b",
+      "captures": {
+        "1": {
+          "name": "report.bad"
+        }
+      }
+    },
+    {
+      "match": "^\\s+(AMENDS|needed)\\b",
+      "captures": {
+        "1": {
+          "name": "report.warn"
+        }
+      }
+    },
+    {
+      "match": "^\\s+(reaches:)(.*)$",
+      "captures": {
+        "1": {
+          "name": "report.word"
+        },
+        "2": {
+          "name": "report.state"
+        }
+      }
+    },
+    {
+      "match": "^\\s+(walked)\\b",
+      "captures": {
+        "1": {
+          "name": "report.word"
+        }
+      }
+    },
+    {
+      "match": "\\([^()]*(?:\\([^()]*\\)[^()]*)*\\)(?=\\s*$)",
+      "name": "report.note"
+    },
+    {
+      "match": "\\b[a-z]+:[A-Z]\\d+\\b",
+      "name": "report.ref"
+    },
+    {
+      "match": "[\\w./-]+\\.(?:md|maude):\\d+",
+      "name": "report.said"
+    },
+    {
+      "match": " > ",
+      "name": "report.then"
+    },
+    {
+      "match": "\\bdeadlock\\b",
+      "name": "report.bad"
+    },
+    {
+      "match": "\"[^\"]*\"",
+      "name": "report.said"
+    }
   ]
 }

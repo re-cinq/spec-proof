@@ -32,7 +32,7 @@ A contradiction like this is usually noticed when the code is written and a test
 
 Each finding names the statements involved, lists the rules that lead to it, and tells it as a **story**:
 
-```
+```report
 Given:
      Anna is a member.
      Ben is a member.
@@ -47,6 +47,8 @@ Given:
      Ben no longer has a reservation.
 Broken: reservations:R6, a held book is held for a member who still has a reservation.
 ```
+
+<Figure name="library-hole" caption="The same story as the states of the model. The highlighted facts are what each step changed, and the last state is the one the statement is false in." />
 
 ## The parts
 

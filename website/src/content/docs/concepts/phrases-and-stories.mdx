@@ -5,6 +5,8 @@ sidebar:
   order: 7
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 A finding is only useful when the person who wrote the spec can read it. So every fact, rule and statement of a model carries a **phrase**, and a finding is told in those phrases.
 
 ## The four kinds of phrase
@@ -24,7 +26,7 @@ Phrases sit at the bottom of the module that declares what they describe.
 
 The story teller asks [Maude](https://maude.cs.illinois.edu/) for the **shortest path** from the starting soup to a state that breaks the statement. Then:
 
-```
+```report
 Given:
      Anna is a member.                      say() of each fact of the start
      Ben is a member.
@@ -37,9 +39,11 @@ Given:
 Broken: reservations:R6, a held book is ... claim() of the statement
 ```
 
+<Figure name="library-hole" caption="The path behind that story. Each arrow is one rule that fired, and its phrases are the lines of the story." />
+
 A statement that never breaks is told in one line:
 
-```
+```report
 Kept: gate:G3 holds in every state the model reaches.
 ```
 

@@ -85,7 +85,7 @@ spec-proof links --fix examples/tutorials/my-gate/spec.maude
 spec-proof check examples/tutorials/my-gate/check.maude GATE-CHECK
 ```
 
-```
+```report
 check of gate
   walked    two visitors: 8 states
 rules
@@ -104,7 +104,7 @@ G4 and G7 give the label of one part two values in one state. The check looked a
 
 Both statements are in one spec, so there is nothing to amend: **one of them is wrong**. Remove the Welcome line from `spec.md`, its tag and its saying from the model, and check again:
 
-```
+```report
 check of gate
   walked    two visitors: 8 states
 rules
@@ -125,7 +125,7 @@ Every `shows` also says that its part is there. So a statement that gives a hidd
     hides("gate:G6", "pay-button") ;; shows("gate:G7", "pay-button", "label", "Paid") [owise] .
 ```
 
-```
+```report
 agreement
   CONFLICT  two values for presence of screen pay-button: gate:G6 against gate:G7
 ```

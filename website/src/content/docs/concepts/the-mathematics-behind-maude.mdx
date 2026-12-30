@@ -64,16 +64,9 @@ result Number: next(next(next(next(zero))))
 
 The machine reports three rewrites. Here they are one by one. At each step it looks for a part of the term that the left side of an equation fits, and puts the right side in its place.
 
-| Step | The term before, with the part that fits in bold | The equation that fits | What the variables stand for |
-|---|---|---|---|
-| 1 | **`next(next(zero)) plus next(next(zero))`** | the second, `next(LEFT) plus RIGHT` | `LEFT` is `next(zero)`, `RIGHT` is `next(next(zero))` |
-| 2 | `next(` **`next(zero) plus next(next(zero))`** `)` | the second again | `LEFT` is `zero`, `RIGHT` is `next(next(zero))` |
-| 3 | `next(next(` **`zero plus next(next(zero))`** `))` | the first, `zero plus RIGHT` | `RIGHT` is `next(next(zero))` |
-| end | `next(next(next(next(zero))))` | none | |
+<Figure name="peano-reduction" caption="The three steps. The highlighted part is what the equation fits, and the line beside each arrow says which equation it is and what its variables stand for." />
 
 After the third step the term has no `plus` left in it. Both equations have a `plus` on their left side, so neither fits any part of the term, and the machine stops. A term that no equation fits is the answer. The manual calls it the *canonical form* of the term it started from.
-
-<Figure name="peano-reduction" caption="The same three steps as a picture. The highlighted part is what the equation fits, and the line beside each arrow says which equation it is and what its variables stand for." />
 
 Two plus two is four, in three replacements. This part of the language is **equational logic**, which is the algebra everybody learned at school: you may always replace a thing by its equal. The manual calls the exact form that the language uses *membership equational logic*. A set of equations that always ends, and always ends in the same answer whatever order they are applied in, defines a function. The manual calls the first property *termination* and the second the *Church-Rosser property*. That is how the helper operators of a spec-proof model are written.
 
@@ -147,6 +140,20 @@ state 6, State: balance(30) approved(80)
 ===[ rl [pay] : balance(BALANCE) approved(AMOUNT) => balance(BALANCE - AMOUNT) . ]===>
 state 8, Fact: balance(-50)
 ```
+
+<Figure name="account-path" caption="The path the machine printed, one step at a time. Beside each arrow is the rule that fired and why it fits." />
+
+The search did not go straight there. It walks outwards from the start, one step further each round, and looks at every new state for the shape it was asked for:
+
+| Steps from the start | New states found | Is a balance below zero among them? |
+|---|---|---|
+| 0 | the start: nothing approved yet | no |
+| 1 | one withdrawal approved: of 70, or of 80 | no |
+| 2 | both approved, or one approved and paid while the other still waits | no |
+| 3 | both approved and one of them paid | no |
+| 4 | both paid: a balance of -50 | **yes**, this is solution 1 |
+
+After round 4 no rule fits any state, so nothing new turns up, and the machine prints `No more solutions`. Where one withdrawal was approved and paid before the other was looked at, the other is never approved, because the balance no longer covers it.
 
 <Figure name="account-search" caption="Every state the account can reach, and every step between them. A test walks one line of this picture, and the search walks all of it." />
 
@@ -225,6 +232,8 @@ rewrite in TURING : < 1 1 | carry | 1 | empty > .
 rewrites: 7 in 0ms cpu (0ms real) (~ rewrites/second)
 result Machine: < blank | done | 1 | 0 0 0 blank >
 ```
+
+<Figure name="turing-run" caption="The first run, one replacement at a time. The four rewrites the machine reports are one equation and three rules." />
 
 Read across the bars, the first tape is `1 1 0 0`: 1011 plus one is 1100, or eleven plus one is twelve. The second is `1 0 0 0`: seven plus one is eight.
 

@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 You will write the model of a small spec, see the check find a hole in it, read the story and fix it. You need the command [installed](/spec-proof/start/install/). The finished files are in `examples/tutorials/gate/`; to follow along, work in a folder of your own next to it, such as `examples/tutorials/my-gate/`.
 
 ## 1. The spec
@@ -147,7 +149,7 @@ spec-proof lint --load examples/tutorials/my-gate/check.maude kernel/*.maude exa
 spec-proof check examples/tutorials/my-gate/check.maude GATE-CHECK
 ```
 
-```
+```report
 check of gate
   walked    two visitors: 5 states
 rules
@@ -173,7 +175,11 @@ holes
 
 ## 8. Read the story, then decide
 
-Anna pays, and Ben walks in. Compare each step with the spec's words:
+Anna pays, and Ben walks in.
+
+<Figure name="gate-hole" caption="The two steps as states of the model. The rule of step 2 names no visitor, so it fires for Ben." />
+
+Compare each step with the spec's words:
 
 - Step 1 is what G1 says.
 - Step 2: G2 says *a visitor walks in through the open gate*. It does *not* say which visitor.
@@ -197,7 +203,7 @@ Had the spec truly left it open, the finding would be real, and the fix would be
 spec-proof check examples/tutorials/my-gate/check.maude GATE-CHECK
 ```
 
-```
+```report
 check of gate
   walked    two visitors: 8 states
 rules

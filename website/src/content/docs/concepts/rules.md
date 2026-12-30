@@ -43,7 +43,7 @@ A later spec then adds a more specific equation for `lend` and the older file is
 
 The check reports every rule of the model in its `rules` section:
 
-```
+```report
 rules
   DEAD      door-locks (fires in no state the model reaches)
   ok        door-opens

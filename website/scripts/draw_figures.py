@@ -1,3 +1,5 @@
+import html
+import re
 from pathlib import Path
 
 FIGURES = Path(__file__).resolve().parent.parent / "src" / "figures"
@@ -41,16 +43,16 @@ STYLE = """
 """
 
 
-def svg(name, height, label, body):
+def svg(name, height, label, body, width=WIDTH):
     tips = "".join(
         f'<marker id="{name}-tip{suffix}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">'
         f'<path class="fig-tip{suffix}" d="M0 0 10 5 0 10z"/></marker>'
         for suffix in ("", "-accent", "-hot")
     )
     document = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 {WIDTH} {height}" role="img" aria-label="{label}">\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 {width} {height}" role="img" aria-label="{label}">\n'
         f"<style>{STYLE}</style>\n<defs>{tips}</defs>\n"
-        f'<rect class="fig-panel" width="{WIDTH}" height="{height}" rx="20"/>\n'
+        f'<rect class="fig-panel" width="{width}" height="{height}" rx="20"/>\n'
         f"{body}\n</svg>\n"
     )
     (FIGURES / f"{name}.svg").write_text(document)
@@ -119,29 +121,175 @@ def term_tree():
     svg(name, 276, "Two terms drawn as trees: book over lentTo over anna, and plus over two branches of next, next, zero.", "\n".join(parts))
 
 
-def peano_reduction():
-    name = "peano-reduction"
-    hot = '<tspan class="fig-accent">{}</tspan>'
-    rows = [
-        ("start", hot.format("next(next(zero)) plus next(next(zero))"), "second equation"),
-        ("step 1", "next(" + hot.format("next(zero) plus next(next(zero))") + ")", "second equation"),
-        ("step 2", "next(next(" + hot.format("zero plus next(next(zero))") + "))", "first equation"),
-        ("step 3", "next(next(next(next(zero))))", None),
-    ]
-    parts = []
-    for index, (step, term, equation) in enumerate(rows):
-        y = 24 + index * 70
-        last = equation is None
-        parts += [
-            card(170, y, 420, 40, " fig-done" if last else ""),
-            text(380, y + 25, term, "fig-mono"),
-            text(154, y + 25, step, "fig-muted", "end"),
-        ]
-        if last:
-            parts.append(text(606, y + 25, "nothing fits: four", "fig-muted", "start"))
+def changed(words):
+    return f'<tspan class="fig-accent">{words}</tspan>'
+
+
+def plain(words):
+    return html.unescape(re.sub(r"<[^>]+>", "", words))
+
+
+# A step figure is as wide as the text column of a page, so its words are shown at the size they are drawn in.
+STEPS_WIDTH = 640
+
+
+def lines_of(parts, most):
+    """Parts, which are the facts of a state or the words of a sentence, broken into lines of at most so many letters."""
+    lines = [[]]
+    for part in parts:
+        if lines[-1] and len(plain(" ".join(lines[-1] + [part]))) > most:
+            lines.append([])
+        lines[-1].append(part)
+    return [" ".join(line) for line in lines]
+
+
+def facts(words):
+    """The facts of a state as a list, with the ones marked by a star set as changed."""
+    return [changed(fact[1:]) if fact.startswith("*") else fact for fact in words.split()]
+
+
+def steps(name, label, rows, ending, ending_kind=" fig-done", mono_titles=True):
+    """A run told step by step: each state in a card, and beside each arrow what was applied and why it fits.
+    Everything starts at the same left edge, so that a state can be compared with the one above it."""
+    parts = [text(24, 34, "START", "fig-kicker", "start")]
+    y = 44
+    for index, (state, step) in enumerate(rows):
+        lines = [state] if isinstance(state, str) else lines_of(state, 68)
+        height = 40 + 20 * (len(lines) - 1)
+        parts.append(card(24, y, STEPS_WIDTH - 48, height, "" if step else ending_kind))
+        parts += [text(44, y + 25 + 20 * line, words, "fig-mono", "start") for line, words in enumerate(lines)]
+        y += height
+        if step is None:
+            closing = lines_of(ending.split(), 84)
+            kind = "fig-muted fig-alert" if ending_kind == " fig-hot" else "fig-muted"
+            parts += [text(44, y + 26 + 20 * line, words, kind, "start") for line, words in enumerate(closing)]
+            y += 26 + 20 * len(closing)
             continue
-        parts += [arrow(name, 380, y + 44, 380, y + 66, "-accent"), text(396, y + 60, equation, "fig-muted", "start")]
-    svg(name, 298, "Two plus two reduced to four in three replacements. The part an equation fits is highlighted at each step.", "\n".join(parts))
+        title, reason = step
+        reasons = lines_of(reason.split(), 84)
+        below = 44 + 18 * len(reasons)
+        parts += [
+            arrow(name, 56, y + 6, 56, y + below - 4, "-accent"),
+            text(80, y + 26, f"STEP {index + 1}", "fig-kicker", "start"),
+            text(144, y + 26, title, "fig-mono" if mono_titles else "fig-label fig-strong", "start"),
+        ]
+        parts += [text(80, y + 48 + 18 * line, words, "fig-small", "start") for line, words in enumerate(reasons)]
+        y += below
+    svg(name, y, label, "\n".join(parts), STEPS_WIDTH)
+
+
+def peano_reduction():
+    second = "eq next(LEFT) plus RIGHT = next(LEFT plus RIGHT)"
+    steps(
+        "peano-reduction",
+        "Two plus two reduced to four in three steps. Each step shows the equation that fits, what its variables stand for, and the term after the replacement. After the third step no equation fits.",
+        [
+            (changed("next(next(zero)) plus next(next(zero))"), (second, "fits the highlighted part: LEFT is next(zero), RIGHT is next(next(zero))")),
+            ("next(" + changed("next(zero) plus next(next(zero))") + ")", (second, "fits the highlighted part: LEFT is zero, RIGHT is next(next(zero))")),
+            ("next(next(" + changed("zero plus next(next(zero))") + "))", ("eq zero plus RIGHT = RIGHT", "fits the highlighted part: RIGHT is next(next(zero))")),
+            ("next(next(next(next(zero))))", None),
+        ],
+        "No equation fits any part of this term, so it is the answer: four.",
+    )
+
+
+def account_path():
+    steps(
+        "account-path",
+        "The four steps the search found from a balance of 100 to a balance of minus 50: both withdrawals are approved against the same 100, and then both are paid.",
+        [
+            ("balance(100) asked(70) asked(80)", ("crl [approve]", "AMOUNT is 70 and BALANCE is 100. The condition 70 &lt;= 100 holds, so the rule may fire.")),
+            ("balance(100) asked(80) " + changed("approved(70)"), ("crl [approve]", "AMOUNT is 80. The balance is still 100, because nothing was paid yet, so 80 &lt;= 100 holds too.")),
+            ("balance(100) approved(70) " + changed("approved(80)"), ("rl [pay]", "AMOUNT is 70. The rule takes it from the balance: 100 - 70.")),
+            (changed("balance(30)") + " approved(80)", ("rl [pay]", "AMOUNT is 80. The rule has no condition, so it fires on a balance of 30: 30 - 80.")),
+            (changed("balance(-50)"), None),
+        ],
+        "This state has the shape the search asked for: a balance below zero.",
+        " fig-hot",
+    )
+
+
+def turing_run():
+    steps(
+        "turing-run",
+        "The run of the machine on the tape 1 0 1 1: one equation adds a blank cell, the carry moves left over two ones, and the zero becomes one.",
+        [
+            ("&lt; 1 0 1 | carry | 1 | empty &gt;", ("eq &lt; LEFT | CONTROL | SYMBOL | empty &gt; = ... blank &gt;", "The tape to the right is empty, so the second equation adds a blank cell. This is no step of the machine.")),
+            ("&lt; 1 0 1 | carry | 1 | " + changed("blank") + " &gt;", ("rl [carry-over-1]", "The head is on a 1 in the state carry: it writes 0, and steps left onto BESIDE, which is 1.")),
+            ("&lt; 1 0 | carry | " + changed("1") + " | " + changed("0") + " blank &gt;", ("rl [carry-over-1]", "The head is on a 1 again: it writes 0, and steps left onto BESIDE, which is 0.")),
+            ("&lt; 1 | carry | " + changed("0") + " | " + changed("0") + " 0 blank &gt;", ("rl [carry-into-0]", "The head is on a 0: it writes 1, and the control state becomes done.")),
+            ("&lt; 1 | " + changed("done") + " | " + changed("1") + " | 0 0 blank &gt;", None),
+        ],
+        "No rule has the control state done on its left side, so the machine has halted. The tape reads 1 1 0 0.",
+    )
+
+
+def library_hole():
+    steps(
+        "library-hole",
+        "The story of reservations R6 as states of the model: Anna borrows, Ben reserves, Anna returns, Ben gives the reservation up, and the book stays held for Ben.",
+        [
+            (facts("member(Member.anna) member(Member.ben) book(Shelf.onShelf)"), ("A member borrows the book.", "The rule member-borrows fires. Anna has the book.")),
+            (facts("member(Member.anna) member(Member.ben) *book(lentTo(Member.anna))"), ("Another member reserves the book.", "The rule member-reserves fires. Ben has a reservation.")),
+            (facts("member(Member.anna) member(Member.ben) book(lentTo(Member.anna)) *reserved(Member.ben)"), ("The member returns the book.", "The rule member-returns fires. Somebody waits, so the book is held for Ben.")),
+            (facts("member(Member.anna) member(Member.ben) *book(heldFor(Member.ben)) reserved(Member.ben)"), ("The member gives the reservation up.", "The rule member-cancels fires. Ben no longer has a reservation, and nothing moves the book.")),
+            (facts("member(Member.anna) member(Member.ben) *book(heldFor(Member.ben))"), None),
+        ],
+        "Broken: reservations:R6. The book is held for Ben, and Ben has no reservation.",
+        " fig-hot",
+        mono_titles=False,
+    )
+
+
+def library_break():
+    steps(
+        "library-break",
+        "The story of lending L3 as states of the model: Anna borrows, Ben reserves, Anna returns, Anna asks for the held book and is turned away.",
+        [
+            (facts("member(Member.anna) member(Member.ben) book(Shelf.onShelf)"), ("A member borrows the book.", "The rule member-borrows fires. Anna has the book.")),
+            (facts("member(Member.anna) member(Member.ben) *book(lentTo(Member.anna))"), ("Another member reserves the book.", "The rule member-reserves fires. Ben has a reservation.")),
+            (facts("member(Member.anna) member(Member.ben) book(lentTo(Member.anna)) *reserved(Member.ben)"), ("The member returns the book.", "The rule member-returns fires. Somebody waits, so the book is held for Ben.")),
+            (facts("member(Member.anna) member(Member.ben) *book(heldFor(Member.ben)) reserved(Member.ben)"), ("Another member asks for the held book.", "The rule member-asks-for-held-book fires. Anna asks for the book and is turned away.")),
+            (facts("member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) reserved(Member.ben) *refused(Member.anna)"), None),
+        ],
+        "Broken: lending:L3. Nobody has the book, Anna asked for it, and she did not get it.",
+        " fig-hot",
+        mono_titles=False,
+    )
+
+
+def gate_hole():
+    steps(
+        "gate-hole",
+        "The story of gate G3 as states of the model: Anna pays, the gate opens for her, and Ben walks in without having paid.",
+        [
+            (facts("outside(Visitor.anna) outside(Visitor.ben) gate(Gate.shut)"), ("A visitor pays.", "The rule visitor-pays fires. Anna has paid, and the gate is open for Anna.")),
+            (facts("outside(Visitor.anna) outside(Visitor.ben) *paid(Visitor.anna) *gate(openFor(Visitor.anna))"), ("A visitor walks in.", "The rule visitor-walks-in fires for any visitor outside. Ben is inside, and the gate is shut.")),
+            (facts("outside(Visitor.anna) *inside(Visitor.ben) paid(Visitor.anna) *gate(Gate.shut)"), None),
+        ],
+        "Broken: gate:G3. Ben is inside, and Ben has not paid.",
+        " fig-hot",
+        mono_titles=False,
+    )
+
+
+def gate_loop():
+    steps(
+        "gate-loop",
+        "The path that breaks the promise gate G7: Ben pays and walks in, and then Anna pays and the gate shuts again, which can repeat forever.",
+        [
+            (facts("outside(Visitor.anna) outside(Visitor.ben) gate(Gate.shut)"), ("A visitor pays.", "The rule visitor-pays fires. Anna has paid, and the gate is open for Anna.")),
+            (facts("outside(Visitor.anna) outside(Visitor.ben) *paid(Visitor.anna) *gate(openFor(Visitor.anna))"), ("The gate shuts again.", "The rule gate-shuts-again fires before Anna walks in.")),
+            (facts("outside(Visitor.anna) outside(Visitor.ben) paid(Visitor.anna) *gate(Gate.shut)"), ("A visitor pays.", "The rule visitor-pays fires. Ben has paid, and the gate is open for Ben.")),
+            (facts("outside(Visitor.anna) outside(Visitor.ben) paid(Visitor.anna) *paid(Visitor.ben) *gate(openFor(Visitor.ben))"), ("A visitor walks in.", "The rule visitor-walks-in fires. Ben is inside, and the gate is shut.")),
+            (facts("outside(Visitor.anna) *inside(Visitor.ben) paid(Visitor.anna) paid(Visitor.ben) *gate(Gate.shut)"), ("A visitor pays.", "The rule visitor-pays fires. Anna pays a second time, and the gate is open for Anna.")),
+            (facts("outside(Visitor.anna) inside(Visitor.ben) paid(Visitor.anna) paid(Visitor.ben) *gate(openFor(Visitor.anna))"), ("The gate shuts again.", "The rule gate-shuts-again fires, and the model is back in the state before step 5.")),
+            (facts("outside(Visitor.anna) inside(Visitor.ben) paid(Visitor.anna) paid(Visitor.ben) *gate(Gate.shut)"), None),
+        ],
+        "Steps 5 and 6 can repeat forever. Anna has paid, and she is never inside: gate:G7 is broken.",
+        " fig-hot",
+        mono_titles=False,
+    )
 
 
 def account_search():
@@ -321,5 +469,5 @@ def sorts_and_subsorts():
     ]
     svg(name, 280, "The sort Fact drawn inside the sort State, and the sort Car apart from both. The operator parked leads from a car to a fact.", "\n".join(parts))
 
-for draw in (equation_and_rule, term_tree, peano_reduction, account_search, turing_machine, soup_matching, library_contradiction, drift, sorts_and_subsorts):
+for draw in (equation_and_rule, term_tree, peano_reduction, account_path, turing_run, library_hole, library_break, gate_hole, gate_loop, account_search, turing_machine, soup_matching, library_contradiction, drift, sorts_and_subsorts):
     draw()

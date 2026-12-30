@@ -57,7 +57,7 @@ Four lines, four jobs:
 
 In the `holes` section, L4 breaks, and because it is *declared* the verdict is `AMENDS`:
 
-```
+```report
   AMENDS    lending:L4 (amended by reservations:R3; from library)
       member-borrows > member-reserves > member-returns
       reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) reserved(Member.ben)
@@ -65,7 +65,7 @@ In the `holes` section, L4 breaks, and because it is *declared* the verdict is `
 
 In the `amendments` section, the check asks whether the declaration is true. It adds the fact `without("lending:L4")` to the start, which switches the override off, and looks for a break of one of the newer spec's own statements:
 
-```
+```report
   needed    lending:L4 (amended by reservations:R3; as written it breaks reservations:R3; from library)
       member-borrows > member-reserves > member-returns
       reaches: without("lending:L4") member(Member.anna) member(Member.ben) book(Shelf.onShelf) reserved(Member.ben)
@@ -81,7 +81,7 @@ L5 says what the book page shows. R7 says the page shows Held while the book is 
   eq amendedBy("lending:L5") = "reservations:R7" .
 ```
 
-```
+```report
   AMENDS    taken twice for slot book.action of screen borrow: lending:L5 against reservations:R7 (amended by reservations:R7)
 ```
 

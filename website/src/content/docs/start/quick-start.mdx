@@ -5,6 +5,8 @@ sidebar:
   order: 3
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 You will check two specs of a lending library, the second written on top of the first, and see the four things the check finds. You need the command [installed](/spec-proof/start/install/).
 
 ## 1. Check
@@ -78,6 +80,8 @@ Given:
 Broken: reservations:R6, a held book is held for a member who still has a reservation.
 ```
 
+<Figure name="library-hole" caption="The same story as the states of the model. The highlighted facts are what each step changed, and the last state is the one the statement is false in." />
+
 The spec says *a member may give a reservation up*, and it says *a held book is held for a member with a reservation*. It *never* says what happens to the held book when that member gives up. That is **a hole in the spec**, found before a line of code.
 
 ## 3. See that every statement is modelled
@@ -88,7 +92,7 @@ spec-proof links examples/library/*/spec.maude
 
 Each line gives one statement, its line in the spec, its line in the model, and the rules and operators that state it. The last line counts them. Here are the first three lines and the last:
 
-```report title="The links"
+```report title="The links" wrap=false
 lending:L1  examples/library/lending/spec.md:7  examples/library/lending/spec.maude:21  member-borrows lend
 lending:L2  examples/library/lending/spec.md:8  examples/library/lending/spec.maude:27  member-returns giveBack
 lending:L3  examples/library/lending/spec.md:9  examples/library/lending/spec.maude:32

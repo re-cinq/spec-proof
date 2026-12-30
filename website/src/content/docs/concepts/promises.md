@@ -49,7 +49,7 @@ A model that makes promises includes the kernel module `PROMISE`.
 
 A state where nothing more can happen counts as **lasting forever**. So `<> [] settled(job)` holds for a job that ends and stays ended. In a report such an end shows as `deadlock`:
 
-```
+```report
   HOLE      reservations:R9 (from library)
       member-borrows > member-reserves > member-returns > member-cancels > member-asks-for-held-book > deadlock
       reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna)

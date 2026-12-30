@@ -110,7 +110,7 @@ spec-proof check examples/tutorials/library-settled/check.maude LIBRARY-SETTLED-
 
 The report, with the stories left out:
 
-```
+```report
 check of reservations
   walked    library: 28 states
 scenarios

@@ -39,6 +39,8 @@ export default defineConfig({
 			// Shiki has no grammar for Maude or for what spec-proof prints, so the site brings its own.
 			expressiveCode: {
 				shiki: { langs: [grammar('maude'), grammar('report')] },
+				// Long lines wrap under their own indent, so nothing has to be scrolled sideways to be read.
+				defaultProps: { overridesByLang: { 'report,sh,maude': { wrap: true, preserveIndent: true } } },
 				customizeTheme: (theme) => {
 					theme.settings.push(...reportColours.map(([scope, dark, light, fontStyle]) => ({ scope: [`report.${scope}`], settings: { foreground: theme.type === 'dark' ? dark : light, fontStyle } })));
 					return theme;

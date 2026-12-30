@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 You will read the check of the library example and know what each section tells you. You need the command [installed](/spec-proof/start/install/) and five minutes.
 
 ## 1. The two specs
@@ -32,7 +34,7 @@ spec-proof check examples/library/check.maude LIBRARY-CHECK
 
 The first lines say what was checked and how much was walked:
 
-```
+```report
 check of reservations
   walked    library: 36 states
 ```
@@ -41,7 +43,7 @@ check of reservations
 
 ## 3. Scenarios and rules
 
-```
+```report
 scenarios
   ok        a borrowed book is with its borrower
   ok        a returned book with a reservation is held
@@ -54,7 +56,7 @@ A **scenario** is an example the spec gives, and `ok` means the model agrees wit
 
 ## 4. Agreement
 
-```
+```report
 agreement
   AMENDS    taken twice for slot book.action of screen borrow: lending:L5 against reservations:R7 (amended by reservations:R7)
   CONFLICT  two values for status of request POST /loans: lending:L6 against reservations:R8
@@ -67,7 +69,7 @@ Both lines are about what the specs say of a screen and a service.
 
 ## 5. Holes
 
-```
+```report
 holes
   BREAKS    lending:L3 (from library)
       member-borrows > member-reserves > member-returns > member-asks-for-held-book
@@ -89,6 +91,8 @@ holes
 
 Under a finding you get three things: the labels of the rules that lead to it, the state reached, and the **story**.
 
+<Figure name="library-break" caption="The three things in one picture: each arrow is a rule of the path, each card is a state, and the last card is the state the report says it reaches." />
+
 The word in capitals says whose statement broke:
 
 | Verdict | Whose statement | Declared? |
@@ -103,7 +107,7 @@ The word in capitals says whose statement broke:
 
 ## 6. Amendments
 
-```
+```report
 amendments
   needed    lending:L4 (amended by reservations:R3; as written it breaks reservations:R3; from library)
   needed    lending:L5 (amended by reservations:R7; as written it disagrees with what the spec says)
@@ -113,7 +117,7 @@ For every change the spec declares, the check asks: is it *needed*? It takes the
 
 ## 7. Promises
 
-```
+```report
 promises
   HOLE      reservations:R9 (from library)
       member-borrows > member-reserves > member-returns > member-cancels > member-asks-for-held-book > deadlock
