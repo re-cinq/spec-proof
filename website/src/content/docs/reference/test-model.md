@@ -17,7 +17,7 @@ testModel(model, table, readState);
 
 | Argument | What it is |
 |---|---|
-| `model` | `{ checkFile, module, forbiddenSteps }`. `checkFile` is the check file of the model, as a path from the working directory or as a `URL`, for example `new URL("../specs/check.maude", import.meta.url)`. `module` is the name of the check module. `forbiddenSteps` is optional, and `false` leaves out the tests of the calls the model forbids. |
+| `model` | `{ checkFile, module, forbiddenSteps, requests }`. `checkFile` is the check file of the model, as a path from the working directory or as a `URL`, for example `new URL("../specs/check.maude", import.meta.url)`. `module` is the name of the check module. `forbiddenSteps` is optional, and `false` leaves out the tests of the calls the model forbids. `requests` is optional: the names of the facts that stand for somebody asking, see [requests](#requests). |
 | `table` | An object from names of the model to functions of your project. A key is the label of a rule, the name of an operator that has equations, or `start`. |
 | `readState` | A function without arguments that returns what your system holds now. It is needed when the table has rules, and it may be left out when the table has only operators. |
 
@@ -57,10 +57,29 @@ The facts the reader returns right after `start` are the facts a test compares. 
 - **For rules,** each step in Maude's search graph of the model is one test. The test reaches the step by the shortest path from the start, and it is named after the calls on that path.
 - **For operators,** there is one test for each input the model can list: every reachable state for an argument that is a state, and every constant for an argument of another sort. The returned value is compared with what Maude reduces the application to. In a state that an operator returns, an empty list equals a fact that is left out. A result that is not a state is compared in order.
 - **A step can be reached with different values.** When a rule fires on one state with several sets of values, each set is one test, even when all of them lead to the same state.
-- **For calls the model forbids,** there is one test for each call that is no step from a reachable state. The candidates are every rule with every combination of the values its variables take anywhere in the model. Only the variables your function takes are combined and named, so `reserveBook(member)` is tried as `member-reserves(ben)` although the rule also binds `OTHER`. The test replays the shortest path to the state, reads the state, makes the call, and reads the state again: it passes when the two reads are equal. The first read is copied, so a function that changes a list the reader handed out is caught, and every fact seen before or after the call is compared. The function may throw or return, and an error it throws is not reported. A call is left out when another rule with the same function reference in the table allows the same arguments in that state. A state whose path needs a rule without an entry has no such tests. These tests are named `refuses <call> after <path>`, or `refuses <call> in the start state`.
+- **For calls the model forbids,** there is one test for each call that is no step from a reachable state. The candidates are every rule with every combination of the values its variables take anywhere in the model, and of the constants the model declares for the sort of each variable, so a value no step ever uses is tried too. Only the variables your function takes are combined and named, so `reserveBook(member)` is tried as `member-reserves(ben)` although the rule also binds `OTHER`. The test replays the shortest path to the state, reads the state, makes the call, and reads the state again: it passes when the two reads are equal. The first read is copied, so a function that changes a list the reader handed out is caught, and every fact seen before or after the call is compared. The function may throw or return, and an error it throws is not reported. A call is left out when another rule with the same function reference in the table allows the same arguments in that state. A state whose path needs a rule without an entry has no such tests. These tests are named `refuses <call> after <path>`, or `refuses <call> in the start state`.
+- **A step the reader cannot see** is skipped. When the reader returns none of the facts a step changes, the comparison would pass whatever the code did, so the test is skipped with a message that names those facts.
 - **A rule without an entry** is a todo, and so are the steps whose path needs it. This holds as soon as the table has `start`, a rule, or a reader, so a table with only `start` lists every rule as a todo.
 - **One more test** checks the reader. It is skipped with a note when the reader leaves some facts of the model out, and it fails when the reader returns none of them, because then nothing would be compared.
 - **A placeholder** from a generated file, `notWrittenYet()`, makes the tests that reach it skipped.
+
+## Requests
+
+Some facts of a model stand for somebody asking: a page was asked for, a button was pressed, a job was due. A rule that waits for such a fact is forbidden in every state without it, and there the model says nothing about your code: nobody made the call. Tried as a forbidden call, it tests only that your test function ignores a call nobody made.
+
+Name those facts in `requests`:
+
+```ts
+testModel({ checkFile: "specs/kitchen/check.maude", module: "KITCHEN-CHECK", requests: ["ordered"] }, table, readKitchen);
+```
+
+A forbidden call is then tried only in the states that hold every request the rule waits for, with the values of the call. `dish-served(soup)` is tried where `ordered(soup)` holds and the model still forbids the step, and is not tried where nobody ordered soup. The calls left out are counted in one skipped test per rule:
+
+```text
+12 calls of dish-served are not tried: nothing asked for them (ordered)
+```
+
+A request is recognised in the left-hand side of a rule when its arguments are variables or constants. A request that holds a nested term, `ordered(for(TABLE))`, is not recognised, and its calls are tried as before.
 
 ## Without Maude
 
@@ -158,6 +177,13 @@ The model offers memberID and memberId, which read the same without case, "_" an
 Wrap the function so that it names one exactly, (memberID) => reserveFor(memberID), or rename one of them in the model.
 ```
 
+A name in `requests` is no fact of the model. The failing test is named `request <name>`:
+
+```text
+"orderd" is given as a request and is no fact of the model.
+The facts of the model are: ordered, served.
+```
+
 ### The reader
 
 The reader returns a name that is no fact of the model:
@@ -181,6 +207,13 @@ The reader leaves facts of the model out:
 readLibrary does not return: refused.
 The facts of the model are: member, book, reserved, refused.
 Return refused from readLibrary, as a list, so that every step compares it.
+```
+
+The reader returns none of the facts a step changes. The test is skipped:
+
+```text
+readLibrary returns none of the facts this step changes: reserved.
+The step would pass whatever the code did. Return it from readLibrary, as a list, so that this step is compared.
 ```
 
 The reader returns no fact of the model:
@@ -269,10 +302,10 @@ Set MAUDE to the Maude binary.
 
 ## Two limits
 
-The forbidden calls use only values that some step of the model uses. A value that no rule ever takes, such as a member the model does not have, is not tried. A rule that never fires has no values, so it has no forbidden calls either.
+The forbidden calls use the values some step of the model uses and the constants declared for the exact sort of a variable. A value the model does not declare, such as a member it does not have, is not tried, and neither is a nested term no step builds. A rule that never fires has no forbidden calls.
 
 To find every set of values, the library asks Maude for each way a rule can fire on a state. A rule with two variables that each stand for a part of the state can fire in very many ways. Past 1024 ways on one state the run stops and names the rule.
 
 ## The commands that go with it
 
-[`spec-proof steps`](/spec-proof/reference/cli/) lists the rules, operators, facts and steps of a model. [`spec-proof test-file`](/spec-proof/reference/cli/) writes the boilerplate test file.
+[`spec-proof steps`](/spec-proof/reference/cli/) lists the rules, operators, facts and steps of a model, and what no step reaches: the rules that never fire and the declared values no step gives a variable. [`spec-proof test-file`](/spec-proof/reference/cli/) writes the boilerplate test file.

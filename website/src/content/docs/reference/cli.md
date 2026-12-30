@@ -66,6 +66,7 @@ Lists **every step the model allows**, and the names a test table may use for th
 | `operators` | each operator with equations that a pure function can stand for, with its argument sorts and its result sort |
 | `facts` | each fact name that occurs in a state the model reaches |
 | `steps` | each step once: the rule it ends with, and the shortest way to it from a start |
+| `never reached` | printed only when there is something to list: each rule that never fires, and each variable of a rule with the declared constants no step gives it, as `note-written  WEEK is never current` |
 
 | Argument | Meaning |
 |---|---|
