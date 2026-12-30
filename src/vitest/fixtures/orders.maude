@@ -1,0 +1,18 @@
+*** A dish is served to a table that ordered: the order comes from outside, and the kitchen never makes one.
+load spec-proof.maude
+
+mod ORDERS-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Table .
+  ops a b : -> Table [ctor] .
+  ops ordered served : Table -> Fact [ctor] .
+
+  var TABLE : Table .
+  var SOUP : Soup .
+
+  eq start("orders") = ordered(a) .
+
+  rl [dish-served] : { ordered(TABLE) SOUP } => { served(TABLE) SOUP } .
+endm

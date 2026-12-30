@@ -235,6 +235,13 @@ export const stepNotCompared = (reader: string, changed: string[]): string =>
     `The step would pass whatever the code did. Return ${changed.length === 1 ? "it" : "one of them"} from ${reader}, as a list, so that this step is compared.`,
   );
 
+export const requestUnknown = (request: string, facts: string[]): string =>
+  lines(`"${request}" is given as a request and is no fact of the model.`, `The facts of the model are: ${facts.join(", ")}.`);
+
+/** The name of the one skipped test that stands for the forbidden calls of a rule nothing asked for. */
+export const notAsked = (rule: string, calls: number, requests: string[]): string =>
+  `${calls} ${calls === 1 ? "call" : "calls"} of ${rule} ${calls === 1 ? "is" : "are"} not tried: nothing asked for ${calls === 1 ? "it" : "them"} (${requests.join(", ")})`;
+
 export const maudeRequired = (binary: string): string =>
   lines(
     `spec-proof is required here and Maude did not start (${binary}).`,

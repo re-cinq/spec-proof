@@ -9,12 +9,14 @@ import {
   maudeRequired,
   nameOf,
   noInputs,
+  notAsked,
   nothingRead,
   operatorThrew,
   placeholder,
   readerNotAList,
   readerNotAnObject,
   readerUnknownName,
+  requestUnknown,
   resultMismatch,
   startMismatch,
   startThrew,
@@ -23,6 +25,7 @@ import {
   stepThrew,
   THE_READER,
 } from "../behavior/messages.js";
+import { isAsked } from "../behavior/asked.js";
 import { forbiddenCalls } from "../behavior/forbidden-calls.js";
 import { callArguments, offeredFor, parametersOf, type AnyFunction } from "../behavior/parameter-names.js";
 import { bagOf, entriesOf, frozen, sameBag, SOUP_SORTS, spelled, type PlainState, type PlainValue } from "../behavior/plain-value.js";
@@ -46,6 +49,8 @@ export interface ModelUnderTest {
   module: string;
   /** false leaves out the tests that call a function where the model forbids its rule; they run when this is left out */
   forbiddenSteps?: boolean;
+  /** the facts that stand for something asked from outside, which the test puts there and the code never does: a call the model forbids only because nothing asked for it is not tried */
+  requests?: string[];
 }
 
 /** From a name of the model (a rule label, an operator, or "start") to the function of the project that stands for it. */
@@ -231,6 +236,7 @@ function register(model: ModelSteps, located: Required<ModelUnderTest> & { check
   const rulesTested = testsRules(model, table, readState !== undefined);
 
   problems.forEach(({ key, message }) => it(key, failing(message)));
+  located.requests.filter((request) => !model.facts.includes(request)).forEach((request) => it(`request ${request}`, failing(requestUnknown(request, model.facts))));
   model.rules.filter(({ label }) => rulesTested && !Object.hasOwn(table, label)).forEach(({ label }) => it.todo(`${label}: no function is given for this rule`));
 
   const reader: ReadState = readState ?? (() => ({}));
@@ -255,10 +261,13 @@ function register(model: ModelSteps, located: Required<ModelUnderTest> & { check
 
     return forbiddenCalls(steps, made, declared).filter((call) => !allowed.has(codeCall(call)));
   };
-  const refusalsOf = (label: string): Array<{ state: StateReached; call: RuleCall }> => {
+  const leftOf = (label: string): string => model.rules.find((rule) => rule.label === label)?.left ?? "";
+  const refusalsOf = (label: string): Array<{ state: StateReached; call: RuleCall; asked: boolean }> => {
     const made = model.states.flatMap(({ allowed }) => allowed.filter(({ rule }) => rule === label)).map(asTheCodeTakesIt);
 
-    return model.states.filter(({ path }) => path.every(({ rule }) => usable(rule))).flatMap((state) => refusalsIn(state, made).map((call) => ({ state, call })));
+    return model.states
+      .filter(({ path }) => path.every(({ rule }) => usable(rule)))
+      .flatMap((state) => refusalsIn(state, made).map((call) => ({ state, call, asked: isAsked(leftOf(label), located.requests, call.values, state.state) })));
   };
 
   const stateAt = new Map(model.states.map(({ start, told, state }) => [`${start} ${told}`, state]));
@@ -295,7 +304,13 @@ function register(model: ModelSteps, located: Required<ModelUnderTest> & { check
               it.todo(`${step.told}: the way there needs the rule ${missing}`);
             }
           });
-        (located.forbiddenSteps ? refusalsOf(label) : []).forEach(({ state, call }) => it(refusalName(call, state), orSkipped(() => refuse(state, call, table, reader, model))));
+        const refusals = located.forbiddenSteps ? refusalsOf(label) : [];
+        const unasked = refusals.filter(({ asked }) => !asked).length;
+
+        refusals.filter(({ asked }) => asked).forEach(({ state, call }) => it(refusalName(call, state), orSkipped(() => refuse(state, call, table, reader, model))));
+        if (unasked > 0) {
+          it.skip(notAsked(label, unasked, located.requests), () => undefined);
+        }
       }),
     );
 
@@ -319,6 +334,7 @@ export function testModel(model: ModelUnderTest, table: FunctionTable, readState
     checkFile: model.checkFile instanceof URL ? fileURLToPath(model.checkFile) : model.checkFile,
     module: model.module,
     forbiddenSteps: model.forbiddenSteps ?? true,
+    requests: model.requests ?? [],
   };
 
   describe(model.module, () => {

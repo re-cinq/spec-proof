@@ -13,6 +13,7 @@ import {
   noInputs,
   noReader,
   noStart,
+  notAsked,
   nothingRead,
   notAFunction,
   parametersUnreadable,
@@ -22,6 +23,7 @@ import {
   readerNotAList,
   readerNotAnObject,
   readerUnknownName,
+  requestUnknown,
   resultMismatch,
   ruleNeverFires,
   ruleParameterUnknown,
@@ -422,6 +424,22 @@ describe("stepNotCompared", () => {
     expect(stepNotCompared("readLibrary", ["book", "reserved"])).toEqual(
       "readLibrary returns none of the facts this step changes: book, reserved.\nThe step would pass whatever the code did. Return one of them from readLibrary, as a list, so that this step is compared.",
     );
+  });
+});
+
+describe("notAsked", () => {
+  it("names the 3 calls of dish-served that are not tried and the request ordered", () => {
+    expect(notAsked("dish-served", 3, ["ordered"])).toEqual("3 calls of dish-served are not tried: nothing asked for them (ordered)");
+  });
+
+  it("says 1 call is not tried, in the singular", () => {
+    expect(notAsked("dish-served", 1, ["ordered", "booked"])).toEqual("1 call of dish-served is not tried: nothing asked for it (ordered, booked)");
+  });
+});
+
+describe("requestUnknown", () => {
+  it("says orderd is no fact and lists ordered and served", () => {
+    expect(requestUnknown("orderd", ["ordered", "served"])).toEqual('"orderd" is given as a request and is no fact of the model.\nThe facts of the model are: ordered, served.');
   });
 });
 

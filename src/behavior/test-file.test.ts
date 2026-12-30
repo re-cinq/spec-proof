@@ -73,19 +73,19 @@ describe("testFileText rules", () => {
 
   it("types the variables COUNT 2, URGENT true and LOAN { lentTo } as number, boolean and unknown", () => {
     const offers = { COUNT: 2, URGENT: true, LOAN: { lentTo: "anna" } };
-    const model = { ...library, rules: [{ label: "member-renews", offers, declared: {}, where: "" }] };
+    const model = { ...library, rules: [{ label: "member-renews", offers, declared: {}, left: "", where: "" }] };
 
     expect(linesOf(model)).toContain('    "member-renews": (count: number, urgent: boolean, loan: unknown) => notWrittenYet(),');
   });
 
   it("names the variables NEW and THE-MEMBER as the identifiers _new and the_member", () => {
-    const model = { ...library, rules: [{ label: "member-joins", offers: { NEW: "cleo", "THE-MEMBER": "anna" }, declared: {}, where: "" }] };
+    const model = { ...library, rules: [{ label: "member-joins", offers: { NEW: "cleo", "THE-MEMBER": "anna" }, declared: {}, left: "", where: "" }] };
 
     expect(linesOf(model)).toContain('    "member-joins": (_new: string, the_member: string) => notWrittenYet(),');
   });
 });
 
-const passing = (offers: Record<string, string>): ModelSteps => ({ ...library, rules: [{ label: "member-passes", offers, declared: {}, where: "" }] });
+const passing = (offers: Record<string, string>): ModelSteps => ({ ...library, rules: [{ label: "member-passes", offers, declared: {}, left: "", where: "" }] });
 
 describe("testFileText primed variables", () => {
   it("writes MEMBER, MEMBER' and MEMBER'' as member, memberPrime and memberPrimePrime", () => {

@@ -6,8 +6,8 @@ import type { ModelSteps } from "./steps-of.js";
 const library: ModelSteps = {
   module: "LIBRARY",
   rules: [
-    { label: "member-borrows", offers: { MEMBER: "anna" }, declared: {}, where: "spec.maude, line 1" },
-    { label: "member-reserves", offers: { MEMBER: "ben", OTHER: "anna" }, declared: {}, where: "spec.maude, line 2" },
+    { label: "member-borrows", offers: { MEMBER: "anna" }, declared: {}, left: "", where: "spec.maude, line 1" },
+    { label: "member-reserves", offers: { MEMBER: "ben", OTHER: "anna" }, declared: {}, left: "", where: "spec.maude, line 2" },
   ],
   neverFired: ["member-renews"],
   operators: [{ name: "lend", domain: ["Member", "Soup"], range: "Soup" }],
@@ -177,7 +177,7 @@ describe("tableProblems for a table without a rule key", () => {
 });
 
 describe("tableProblems for a parameter that fits two names", () => {
-  const rules = [{ label: "member-reserves", offers: { memberID: "ben", memberId: "anna" }, declared: {}, where: "" }];
+  const rules = [{ label: "member-reserves", offers: { memberID: "ben", memberId: "anna" }, declared: {}, left: "", where: "" }];
   const reserveFor = (memberid: string): string => memberid;
 
   it("reports the parameter memberid of reserveFor when the rule offers memberID and memberId", () => {
