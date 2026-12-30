@@ -62,7 +62,18 @@ rewrites: 3 in 0ms cpu (0ms real) (~ rewrites/second)
 result Number: next(next(next(next(zero))))
 ```
 
-<Figure name="peano-reduction" caption="The three replacements. The highlighted part is what an equation fits at that step." />
+The machine reports three rewrites. Here they are one by one. At each step it looks for a part of the term that the left side of an equation fits, and puts the right side in its place.
+
+| Step | The term before, with the part that fits in bold | The equation that fits | What the variables stand for |
+|---|---|---|---|
+| 1 | **`next(next(zero)) plus next(next(zero))`** | the second, `next(LEFT) plus RIGHT` | `LEFT` is `next(zero)`, `RIGHT` is `next(next(zero))` |
+| 2 | `next(` **`next(zero) plus next(next(zero))`** `)` | the second again | `LEFT` is `zero`, `RIGHT` is `next(next(zero))` |
+| 3 | `next(next(` **`zero plus next(next(zero))`** `))` | the first, `zero plus RIGHT` | `RIGHT` is `next(next(zero))` |
+| end | `next(next(next(next(zero))))` | none | |
+
+After the third step the term has no `plus` left in it. Both equations have a `plus` on their left side, so neither fits any part of the term, and the machine stops. A term that no equation fits is the answer. The manual calls it the *canonical form* of the term it started from.
+
+<Figure name="peano-reduction" caption="The same three steps as a picture. The highlighted part is what the equation fits, and the line beside each arrow says which equation it is and what its variables stand for." />
 
 Two plus two is four, in three replacements. This part of the language is **equational logic**, which is the algebra everybody learned at school: you may always replace a thing by its equal. The manual calls the exact form that the language uses *membership equational logic*. A set of equations that always ends, and always ends in the same answer whatever order they are applied in, defines a function. The manual calls the first property *termination* and the second the *Church-Rosser property*. That is how the helper operators of a spec-proof model are written.
 
