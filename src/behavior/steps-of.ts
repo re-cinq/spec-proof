@@ -262,7 +262,7 @@ const modulesIn = (file: string): string => [...readFileSync(file, "utf8").match
 const inKernelCopy = (file: string): boolean =>
   KERNEL_FILES.includes(basename(file)) && modulesIn(file) === modulesIn(join(KERNEL_FOLDER, basename(file)));
 
-const inKernel = (file: string): boolean => !relative(KERNEL_FOLDER, resolve(file)).startsWith("..") || inKernelCopy(resolve(file));
+export const inKernel = (file: string): boolean => !relative(KERNEL_FOLDER, resolve(file)).startsWith("..") || inKernelCopy(resolve(file));
 
 const isConstructor = ({ domain, attributes }: Operator): boolean => domain.length === 0 && /\bctor\b/.test(attributes);
 

@@ -40,6 +40,7 @@ import {
   type StateReached,
   type Step,
 } from "../behavior/steps-of.js";
+import { modelCopyOf } from "../behavior/model-copy.js";
 import { enforce } from "../enforce.js";
 import { maudeAvailable, maudeBinary } from "../maude/run-maude.js";
 
@@ -331,7 +332,7 @@ function register(model: ModelSteps, located: Required<ModelUnderTest> & { check
 /** Tests the functions of a table against the model: every step the model allows is replayed on the code, and the state the code is in is compared with the state the model expects. */
 export function testModel(model: ModelUnderTest, table: FunctionTable, readState?: ReadState): void {
   const located = {
-    checkFile: model.checkFile instanceof URL ? fileURLToPath(model.checkFile) : model.checkFile,
+    checkFile: modelCopyOf(model.checkFile instanceof URL ? fileURLToPath(model.checkFile) : model.checkFile, process.env),
     module: model.module,
     forbiddenSteps: model.forbiddenSteps ?? true,
     requests: model.requests ?? [],

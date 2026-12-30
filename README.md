@@ -58,6 +58,13 @@ testModel({ checkFile: "specs/library/check.maude", module: "LIBRARY-CHECK" }, {
 }, readLibrary);
 ```
 
+**`mutants`** *Would my tests notice if the model were different?*
+The model is changed one small place at a time, your test command runs on each changed copy, and every change it did not notice is listed.
+
+```sh
+spec-proof mutants specs/library/check.maude LIBRARY-CHECK -- npx vitest run specs/library
+```
+
 `spec-proof test-file` writes that file for a model, and `spec-proof steps` lists what it will run. More in [test your code against the model](https://re-cinq.github.io/spec-proof/tutorials/test-your-code-against-the-model/).
 
 ## Quick start
@@ -194,7 +201,7 @@ Under each line that needs you, the report gives the steps that lead there and t
 | **Start** | [What spec-proof is](https://re-cinq.github.io/spec-proof/start/what-is-spec-proof/) · [Install](https://re-cinq.github.io/spec-proof/start/install/) · [Quick start](https://re-cinq.github.io/spec-proof/start/quick-start/) |
 | **Tutorials** | [Read your first story](https://re-cinq.github.io/spec-proof/tutorials/read-your-first-story/) · [Write your first model](https://re-cinq.github.io/spec-proof/tutorials/write-your-first-model/) · [Build on an older spec](https://re-cinq.github.io/spec-proof/tutorials/build-on-an-older-spec/) · [Settle the findings](https://re-cinq.github.io/spec-proof/tutorials/settle-the-findings/) · [Model a screen and a service](https://re-cinq.github.io/spec-proof/tutorials/model-a-screen-and-a-service/) · [Promise what happens in the end](https://re-cinq.github.io/spec-proof/tutorials/promise-what-happens-in-the-end/) · [Link a model to its spec](https://re-cinq.github.io/spec-proof/tutorials/link-a-model-to-its-spec/) · [Run it on every pull request](https://re-cinq.github.io/spec-proof/tutorials/run-it-on-every-pull-request/) · [Test your code against the model](https://re-cinq.github.io/spec-proof/tutorials/test-your-code-against-the-model/) |
 | **Concepts** | [Soup and facts](https://re-cinq.github.io/spec-proof/concepts/soup-and-facts/) · [Rules](https://re-cinq.github.io/spec-proof/concepts/rules/) · [Statements](https://re-cinq.github.io/spec-proof/concepts/statements/) · [Amendments](https://re-cinq.github.io/spec-proof/concepts/amendments/) · [Promises](https://re-cinq.github.io/spec-proof/concepts/promises/) · [Sayings and agreement](https://re-cinq.github.io/spec-proof/concepts/sayings-and-agreement/) · [Phrases and stories](https://re-cinq.github.io/spec-proof/concepts/phrases-and-stories/) · [The check file](https://re-cinq.github.io/spec-proof/concepts/the-check-file/) · [The shared vocabulary](https://re-cinq.github.io/spec-proof/concepts/shared-vocabulary/) · [Drift](https://re-cinq.github.io/spec-proof/concepts/drift/) |
-| **Reference** | [The command](https://re-cinq.github.io/spec-proof/reference/cli/) · [Verdicts](https://re-cinq.github.io/spec-proof/reference/verdicts/) · [The check as JSON](https://re-cinq.github.io/spec-proof/reference/check-json/) · [Link tags](https://re-cinq.github.io/spec-proof/reference/link-tags/) · [Lint rules](https://re-cinq.github.io/spec-proof/reference/lint-rules/) · [Kernel modules](https://re-cinq.github.io/spec-proof/reference/kernel-modules/) · [The image](https://re-cinq.github.io/spec-proof/reference/image/) · [testModel](https://re-cinq.github.io/spec-proof/reference/test-model/) |
+| **Reference** | [The command](https://re-cinq.github.io/spec-proof/reference/cli/) · [Verdicts](https://re-cinq.github.io/spec-proof/reference/verdicts/) · [The check as JSON](https://re-cinq.github.io/spec-proof/reference/check-json/) · [Link tags](https://re-cinq.github.io/spec-proof/reference/link-tags/) · [Lint rules](https://re-cinq.github.io/spec-proof/reference/lint-rules/) · [Kernel modules](https://re-cinq.github.io/spec-proof/reference/kernel-modules/) · [The image](https://re-cinq.github.io/spec-proof/reference/image/) · [testModel](https://re-cinq.github.io/spec-proof/reference/test-model/) · [mutants](https://re-cinq.github.io/spec-proof/reference/mutants/) |
 
 The pages are in [`website/src/content/docs/`](website/src/content/docs/) and read as plain Markdown too.
 

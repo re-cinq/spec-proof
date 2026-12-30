@@ -17,6 +17,8 @@ import { fixIndexes } from "./index/index-lint.js";
 import { linkSpecs } from "./links/link-spec.js";
 import { lintFiles } from "./lint/lint.js";
 import type { Finding } from "./lint/parse-maude.js";
+import { mutantsJson, mutantsText } from "./mutants/mutants-text.js";
+import { runMutants } from "./mutants/run-mutants.js";
 import { KERNEL_FOLDER } from "./maude/run-maude.js";
 import { tellStory } from "./story/tell-story.js";
 import { commonWords } from "./vocabulary/common-words.js";
@@ -28,6 +30,7 @@ const USAGE = `usage:
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
   spec-proof steps <check.maude> <CHECK-MODULE> [--json]
   spec-proof test-file <check.maude> <CHECK-MODULE> [--out <file>]
+  spec-proof mutants [--json] [--only <file.maude>] [--limit <n>] <check.maude> <CHECK-MODULE> -- <test command...>
   spec-proof vocabulary [--min <n>] <model.maude>...
   spec-proof index [--check] <folder>
   spec-proof workspace <folder>
@@ -137,6 +140,27 @@ function testFile(parameters: string[]): number {
   return 0;
 }
 
+function mutants(parameters: string[]): number {
+  const separator = parameters.indexOf("--");
+  const [ours, command = []] = separator < 0 ? [parameters, []] : [parameters.slice(0, separator), parameters.slice(separator + 1)];
+  const [only, limit] = [optionValue(ours, "--only"), optionValue(ours, "--limit")];
+  const [checkFile, module] = withoutOptions(ours, ["--only", "--limit"]).filter((parameter) => parameter !== "--json");
+
+  enforce(checkFile && module && command.length > 0 && (limit === undefined || /^[1-9]\d*$/.test(limit)), USAGE);
+  const report = runMutants({
+    checkFile,
+    module,
+    command,
+    ...(only === undefined ? {} : { only }),
+    ...(limit === undefined ? {} : { limit: Number(limit) }),
+    progress: (line) => console.error(line),
+  });
+
+  console.log(ours.includes("--json") ? mutantsJson(report, process.cwd()) : mutantsText(report, process.cwd()).join("\n"));
+
+  return report.counts.survived === 0 ? 0 : 1;
+}
+
 function links(parameters: string[]): number {
   const sinceAt = parameters.indexOf("--since");
   const since = sinceAt < 0 ? undefined : parameters[sinceAt + 1];
@@ -221,7 +245,7 @@ function version(): number {
   return 0;
 }
 
-const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, vocabulary, story, steps, "test-file": testFile, check, links, index, workspace, prompt, kernel, version };
+const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, vocabulary, story, steps, "test-file": testFile, mutants, check, links, index, workspace, prompt, kernel, version };
 const [command = "", ...parameters] = process.argv.slice(2);
 
 try {

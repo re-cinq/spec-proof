@@ -13,6 +13,7 @@ usage:
   spec-proof story <check.maude> <CHECK-MODULE> <start> <statement>
   spec-proof steps [--json] <check.maude> <CHECK-MODULE>
   spec-proof test-file [--out <file>] <check.maude> <CHECK-MODULE>
+  spec-proof mutants [--json] [--only <file.maude>] [--limit <n>] <check.maude> <CHECK-MODULE> -- <test command...>
   spec-proof vocabulary [--min <n>] <model.maude>...
   spec-proof index [--check] <folder>
   spec-proof workspace <folder>
@@ -21,7 +22,7 @@ usage:
   spec-proof version
 ```
 
-`check`, `story`, `steps`, `test-file` and `lint --load` run [Maude](https://maude.cs.illinois.edu/). The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a [Maude](https://maude.cs.illinois.edu/) run after that many milliseconds.
+`check`, `story`, `steps`, `test-file`, `mutants` and `lint --load` run [Maude](https://maude.cs.illinois.edu/). The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a [Maude](https://maude.cs.illinois.edu/) run after that many milliseconds.
 
 `kernel` prints the folder of the kernel the command was installed with, and `version` prints the version of the command. [Maude](https://maude.cs.illinois.edu/) is told about that folder on every run, so a check file anywhere can start with `load spec-proof.maude`.
 
@@ -91,6 +92,14 @@ Writes the **boilerplate test file** for a model: a [`testModel`](/spec-proof/re
 | `--out <file>` | write the file there, with the path to the check file relative to it. Without it the file is printed |
 
 It **refuses to overwrite** a file that exists, and exits 2. See the tutorial [test your code against the model](/spec-proof/tutorials/test-your-code-against-the-model/).
+
+## mutants
+
+```sh
+spec-proof mutants [--json] [--only <file.maude>] [--limit <n>] <check.maude> <CHECK-MODULE> -- <test command...>
+```
+
+Changes the model one small place at a time and runs your tests on each change. See [mutants](/spec-proof/reference/mutants/).
 
 ## story
 

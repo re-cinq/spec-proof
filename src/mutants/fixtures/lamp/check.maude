@@ -1,0 +1,22 @@
+*** A lamp with a rule that has a matching guard, a rule that ends the glow, and a colour no rule uses.
+load spec-proof.maude
+
+mod LAMP-CHECK is
+  including SOUP .
+  including STORY .
+
+  sorts Switch Colour .
+  ops on off : -> Switch [ctor] .
+  ops warm cold : -> Colour [ctor] .
+  op lamp : Switch -> Fact [ctor] .
+  op glow : Colour -> Fact [ctor] .
+  op shade : Switch -> Colour .
+
+  var S : Switch .
+
+  eq shade(S) = if S == on then warm else cold fi .
+  eq start("lamp") = lamp(off) .
+
+  crl [switch-on] : { lamp(off) } => { lamp(S) glow(warm) } if S := on .
+  rl [switch-off] : { lamp(on) glow(warm) } => { lamp(off) } .
+endm

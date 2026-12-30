@@ -9,6 +9,8 @@
 - New option `requests` in the first argument of `testModel`: the names of the facts that stand for somebody asking. A forbidden call of a rule that waits for a request is tried only where the request holds, and the calls left out are counted in one skipped test per rule. A name that is no fact of the model is a failing test.
 - `stepsOf` and `spec-proof steps --json` return for each rule `declared`, the constants of each variable's sort, and `left`, the left-hand side of the rule.
 - `spec-proof steps` prints a block `never reached` when the model has rules that never fire or declared values no step gives a variable.
+- New command `spec-proof mutants [--json] [--only <file.maude>] [--limit <n>] <check.maude> <CHECK-MODULE> -- <test command...>` shows which parts of a model your tests do not depend on. It changes the model one small place at a time (a rule removed, a guard dropped, a condition negated, the branches of an `if` swapped), runs your tests on each changed copy and lists the changes they did not notice. It exits 1 when there is one.
+- `testModel` reads the model from another folder when `SPEC_PROOF_MODEL_FROM` and `SPEC_PROOF_MODEL_TO` are set, which is how `mutants` puts a changed copy under your tests.
 
 ## 0.2.0
 
