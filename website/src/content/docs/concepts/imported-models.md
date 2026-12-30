@@ -88,6 +88,8 @@ The project's vocabulary and the imported ones are read as one:
 
 Lint reads the imported files to know their words, and reports nothing located in them. Their own repository lints them.
 
+Two imports can clash with each other, for example when both label a rule alike. No file of the project is at fault, so lint reports it with `import-clash` on `spec-proof.json`, and names the file and the line of the import.
+
 ## Imports of imports
 
 A copy holds the `spec-proof.json` of its repository. `init` reads it and fetches those imports too, until nothing new appears.

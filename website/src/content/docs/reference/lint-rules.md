@@ -188,6 +188,6 @@ Under the count, `lint` prints [how to fix this](/spec-proof/reference/cli/#how-
 
 | Rule | Reports |
 |---|---|
-| `import-clash` | a `holds` or `promise` equation of the project whose statement name starts with the name of a spec an import also states under, such as `runs:R9` beside an imported `runs:R1`: a report could not tell whose statement it names, so rename the project's spec |
+| `import-clash` | a `holds` or `promise` equation of the project whose statement name starts with the name of a spec an import also states under, such as `runs:R9` beside an imported `runs:R1`: a report could not tell whose statement it names, so rename the project's spec. Also reported, on `spec-proof.json`, for two imports that clash with each other: a finding in a file of one import that it does not have when judged without the other imports, such as a rule label both use. The message names the file, the line and the rule |
 
 Lint reads every file under `<specs>/imports/` of a project with a `spec-proof.json`. An imported vocabulary counts as vocabulary for `private-word`, `private-name` and `unregistered-name`, and the imported registers of subjects are joined with the project's. No finding is located in an imported file. See [imported models](/spec-proof/concepts/imported-models/).

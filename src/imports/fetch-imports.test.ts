@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFil
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { enforceImportsCurrent, fetchImports } from "./fetch-imports.js";
+import { enforceImportsCurrent, fetchedCommits, fetchImports } from "./fetch-imports.js";
 
 const EXPORTS = (...files: string[]): string => ["*** Generated.", ...files.map((file) => `load ${file}`), ""].join("\n");
 
@@ -198,6 +198,39 @@ describe("fetchImports", () => {
     expect(() => fetchImports(project(`${words}#v1.0.0`))).toThrow(
       new Error("words imports library imports words: models that import each other have no order to load in"),
     );
+  });
+});
+
+describe("fetchedCommits", () => {
+  it("names words at the commit of v1.0.0, then at the commit of v2.0.0 once that is fetched", () => {
+    const words = repository("words", WORDS);
+    const first = git(words, "rev-parse", "HEAD").stdout.trim();
+    const root = project(`${words}#v1.0.0`);
+
+    fetchImports(root);
+    const before = fetchedCommits(join(root, "specs"));
+    const second = release(words, { "models/shelf/spec.maude": "mod SHELF is\nendm\n*** newer\n" }, "v2.0.0");
+
+    write(root, { "spec-proof.json": JSON.stringify({ specs: "specs", imports: [`${words}#v2.0.0`] }) });
+    fetchImports(root);
+
+    expect([before, fetchedCommits(join(root, "specs"))]).toEqual([`words@${first}`, `words@${second}`]);
+  });
+
+  it("names nothing for a folder that belongs to no project", () => {
+    expect(fetchedCommits(mkdtempSync(join(tmpdir(), "spec-proof-bare-")))).toBe("");
+  });
+
+  it("copies the file that the exports.maude of a repository loads in quotes, from a folder named my words", () => {
+    const spaced = repository("spaced", {
+      "specs/exports.maude": EXPORTS('"my words/all.maude"'),
+      "specs/my words/all.maude": "fmod WORDS is\nendfm\n",
+    });
+    const root = project(`${spaced}#v1.0.0`);
+
+    fetchImports(root);
+
+    expect(existsSync(join(root, "specs", "imports", "spaced", "specs", "my words", "all.maude"))).toBe(true);
   });
 });
 

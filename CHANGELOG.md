@@ -8,6 +8,9 @@
 - Breaking for a project with a generated `all.maude`: `stale-index` reports the missing `exports.maude` until `spec-proof index` or `lint --fix` writes it.
 - `check`, `lint`, `steps` and `testModel` refuse to run on a copy of another version than the project asks for now.
 - Lint reads the imported files without judging them, joins their registers of subjects with the project's, and has a new rule, `import-clash`.
+- `import-clash` is also reported on `spec-proof.json` for two imports that clash with each other.
+- A `load` whose path holds a space is followed when it is written the way Maude reads it, in quotes or with the space escaped, and `index` and `init` write such a path in quotes. Before, such a load was left out without a word.
+- `stepsOf` and `testModel` read a model again after `spec-proof init` fetched other commits, in a process that stays alive across the fetch.
 - The website has a concept page, `concepts/imported-models`, and a tutorial, `tutorials/use-the-models-of-another-repository`.
 
 ## 0.3.0

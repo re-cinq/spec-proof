@@ -92,6 +92,69 @@ describe("lint of a project that imports the models of floor", () => {
   });
 });
 
+describe("lint of a project whose two imports clash", () => {
+  it("reports the rule run-settles that engine and floor both label, on spec-proof.json, as an import-clash", () => {
+    const rule = model("vars SOUP : Soup .", "rl [run-settles] : { SOUP } => { SOUP } .");
+    const root = project({
+      "spec-proof.json": JSON.stringify({ specs: "specs", imports: ["/repositories/floor#v1.0.0", "/repositories/engine#v1.0.0"] }),
+      "specs/imports/engine/import.json": JSON.stringify({ git: "/repositories/engine", ref: "v1.0.0", commit: "8a1d4c2" }),
+      "specs/imports/engine/specs/walk/spec.maude": model("vars REST : Soup .", "rl [run-settles] : { REST } => { REST } ."),
+      "specs/imports/floor/specs/runs/walk.maude": rule,
+      "specs/review/spec.maude": model("sort Review ."),
+    });
+
+    expect(lintFiles([join(root, "specs/review/spec.maude")]).filter(({ rule: name }) => name === "import-clash")).toEqual([
+      {
+        file: join(root, "spec-proof.json"),
+        line: 1,
+        rule: "import-clash",
+        message: expect.stringMatching(
+          new RegExp(`^two imports clash at ${join(root, "specs/imports/floor/specs/runs/walk.maude")}:4 \\(duplicate-label\\): `),
+        ) as string,
+      },
+    ]);
+  });
+
+  it("reports the clash over bar though the same line of floor already has a finding of that rule over foo", () => {
+    const words = (...body: string[]): string => ["*** Words.", "fmod WORDS is", ...body.map((line) => `  ${line}`), "endfm", ""].join("\n");
+    const root = project({
+      "spec-proof.json": JSON.stringify({ specs: "specs", imports: ["/repositories/floor#v1.0.0", "/repositories/engine#v1.0.0"] }),
+      "specs/imports/engine/import.json": JSON.stringify({ git: "/repositories/engine", ref: "v1.0.0", commit: "8a1d4c2" }),
+      "specs/imports/engine/specs/walk/spec.maude": words("sort Step .", "op bar : -> Step ."),
+      "specs/imports/floor/specs/runs/first.maude": words("sort Value .", "op foo : -> Value ."),
+      "specs/imports/floor/specs/runs/second.maude": words("sort Value .", "ops foo bar : -> Value ."),
+      "specs/review/spec.maude": model("sort Review ."),
+    });
+    const clashes = lintFiles([join(root, "specs/review/spec.maude")]).filter(({ rule }) => rule === "import-clash");
+
+    expect(clashes.map(({ message }) => /\(([a-z-]+)\): .*\bbar\b/.exec(message)?.[1])).toContain("duplicate-operator");
+  });
+
+  it("reports no import-clash for the label floor already uses twice itself, when engine, read first, uses it too", () => {
+    const rule = (variable: string): string => model(`vars ${variable} : Soup .`, `rl [run-settles] : { ${variable} } => { ${variable} } .`);
+    const root = project({
+      "spec-proof.json": JSON.stringify({ specs: "specs", imports: ["/repositories/floor#v1.0.0", "/repositories/engine#v1.0.0"] }),
+      "specs/imports/engine/import.json": JSON.stringify({ git: "/repositories/engine", ref: "v1.0.0", commit: "8a1d4c2" }),
+      "specs/imports/engine/specs/walk/spec.maude": rule("REST"),
+      "specs/imports/floor/specs/runs/first.maude": rule("SOUP"),
+      "specs/imports/floor/specs/runs/second.maude": rule("OTHER"),
+      "specs/review/spec.maude": model("sort Review ."),
+    });
+    const clashes = lintFiles([join(root, "specs/review/spec.maude")]).filter(({ rule: name }) => name === "import-clash");
+
+    expect(clashes.filter(({ message }) => message.includes("second.maude:4 (duplicate-label)"))).toEqual([]);
+  });
+
+  it("reports no import-clash for one import whose own file has something to fix", () => {
+    const root = project({
+      "specs/imports/floor/specs/runs/walk.maude": "mod WALK is\nendm\n",
+      "specs/review/spec.maude": model("sort Review ."),
+    });
+
+    expect(lintFiles([join(root, "specs/review/spec.maude")]).map(({ rule }) => rule)).not.toContain("import-clash");
+  });
+});
+
 describe("joinRegisters", () => {
   const register = (file: string, names: string[], pattern = /^(GET|POST) \//): SubjectRegister => ({ file, kinds: [{ kind: "routes", pattern, names }] });
 

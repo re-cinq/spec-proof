@@ -3,7 +3,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { namesIn } from "../check/check-spec.js";
 import { enforce } from "../enforce.js";
 import { equationsOf, isWord, operatorsOf, rulesOf, statementsOf, type Operator } from "../lint/declarations.js";
-import { enforceImportsCurrent } from "../imports/fetch-imports.js";
+import { enforceImportsCurrent, fetchedCommits } from "../imports/fetch-imports.js";
 import { loadedSources } from "../maude/loaded-sources.js";
 import { KERNEL_FOLDER, resultOf, runMaude, streamMaudeLines } from "../maude/run-maude.js";
 import { didNotLoad } from "./messages.js";
@@ -277,14 +277,16 @@ function constantsOf(model: Model, operators: Operator[], sorts: string[]): Map<
   return new Map(wanted.map((sort, index) => [sort, plain.splice(0, named[index]?.length ?? 0)]));
 }
 
-const cache = new Map<string, { steps: ModelSteps; operators: Operator[]; stateTexts: string[] }>();
+/** One reading per model: a reading made before the imports were fetched again is replaced, not kept beside the new one. */
+const cache = new Map<string, { fetched: string; steps: ModelSteps; operators: Operator[]; stateTexts: string[] }>();
 
 function read(model: Model) {
   enforceImportsCurrent(dirname(resolve(model.checkFile)));
   const key = `${resolve(model.checkFile)} ${model.module}`;
+  const fetched = fetchedCommits(dirname(resolve(model.checkFile)));
   const known = cache.get(key);
 
-  if (known) {
+  if (known?.fetched === fetched) {
     return known;
   }
   enforceLoaded(model);
@@ -305,6 +307,7 @@ function read(model: Model) {
   const sortOf = (label: string): Record<string, string> => Object.assign({}, ...walked.map(({ sorts }) => sorts.get(label) ?? {})) as Record<string, string>;
   const constants = constantsOf(model, operatorsOf(statements), labels.flatMap((label) => Object.values(sortOf(label))));
   const fresh = {
+    fetched,
     operators: operatorsOf(statements),
     stateTexts: [...new Set(walked.flatMap(({ states }) => [...states.values()]))],
     steps: {

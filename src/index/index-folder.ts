@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, posix } from "node:path";
 import { enforce } from "../enforce.js";
-import { finding, parseMaude, type Finding } from "../lint/parse-maude.js";
+import { finding, type Finding } from "../lint/parse-maude.js";
 import { fileNameOf, kindOfFile } from "../lint/file-kind.js";
+import { loadedFile } from "../maude/load-line.js";
 import { exportsText, indexText, loadedFolders, orderOf, type IndexedModel } from "./index-text.js";
 
 export const indexFile = (folder: string): string => join(folder, "all.maude");
@@ -15,15 +16,12 @@ export function modelsUnder(folder: string): IndexedModel[] {
 
 export const exportsFile = (folder: string): string => join(folder, "exports.maude");
 
-const LOAD = /^load\s+(\S+)$/;
-
 /** What the check files load from this folder, each file once and a model after those it loads: not a world, and not a copy of another project's models. */
 export function sharedFiles(folder: string): string[] {
   const loads = orderOf(modelsUnder(folder)).flatMap((name) => {
-    const check = join(folder, name, "check.maude");
-
-    return parseMaude(check, readFileSync(check, "utf8"))
-      .statements.flatMap(({ text }) => LOAD.exec(text)?.[1] ?? [])
+    return readFileSync(join(folder, name, "check.maude"), "utf8")
+      .split("\n")
+      .flatMap((line) => loadedFile(line) ?? [])
       .map((load) => posix.normalize(`${name}/${load}`));
   });
 

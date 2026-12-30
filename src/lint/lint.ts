@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { enforceImportsCurrent } from "../imports/fetch-imports.js";
-import { importedFiles, projectRoot } from "../imports/import-config.js";
+import { CONFIG_FILE, importedFiles, importsFolder, projectRoot } from "../imports/import-config.js";
 import { indexFindings } from "../index/index-lint.js";
 import { runMaude } from "../maude/run-maude.js";
 import { privateNameFindings, unregisteredNameFindings } from "./closed-kind-rules.js";
@@ -58,20 +58,45 @@ export const loadFindings = (entry: string): Finding[] =>
 
 const parsed = (file: string): MaudeSource => parseMaude(file, readFileSync(file, "utf8"));
 
-/** The files of the models the project of these files imports: lint knows their words and judges none of them. */
-function importedBeside(files: string[]): string[] {
-  const root = files.flatMap((file) => projectRoot(dirname(resolve(file))) ?? [])[0];
+/** What a finding says once the files it points to are left out: the same flaw points to another file when another import is read first. */
+const withoutPlaces = (message: string, files: string[]): string =>
+  files.reduce((text, file) => text.replace(new RegExp(`${file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?::\\d+)?`, "g"), ""), message);
 
-  if (root === undefined) {
-    return [];
-  }
-  enforceImportsCurrent(root);
+/** What two imports do to each other: a finding in a file of one that it does not have when judged without the others. No file of the project is at fault, so it is reported on the file that names the imports. */
+function betweenImports(root: string, context: MaudeSource[], register: SubjectRegister | undefined): Finding[] {
+  const folder = importsFolder(root);
+  const copies = new Map<string, MaudeSource[]>();
 
-  return importedFiles(root);
+  context.forEach((source) => {
+    const [copy = "", ...inside] = relative(folder, source.file).split(sep);
+
+    if (inside.length > 0) {
+      copies.set(copy, [...(copies.get(copy) ?? []), source]);
+    }
+  });
+  const sourcesOfCopies = [...copies.values()];
+  const files = context.map(({ file }) => file).sort((one, other) => other.length - one.length);
+  const identity = ({ file, line, rule, message }: Finding): string => `${file} ${line} ${rule} ${withoutPlaces(message, files)}`;
+  const alone = sourcesOfCopies.flatMap((sources) => lintSources(sources, register, existsSync));
+  const together = [
+    ...lintSources(sourcesOfCopies.flat(), register, existsSync),
+    ...sourcesOfCopies.flatMap((sources, index) => importClashFindings(sources, sourcesOfCopies.slice(0, index).flat())),
+  ];
+
+  const ownFlaws = new Set(alone.map(identity));
+
+  return together
+    .filter((found) => !ownFlaws.has(identity(found)))
+    .map((found) => finding({ file: join(root, CONFIG_FILE), line: 1 }, "import-clash", `two imports clash at ${found.file}:${found.line} (${found.rule}): ${found.message}`));
 }
 
 export function lintFiles(files: string[], entry?: string, subjectsFile?: string): Finding[] {
-  const imported = importedBeside(files);
+  const root = files.flatMap((file) => projectRoot(dirname(resolve(file))) ?? [])[0];
+
+  if (root !== undefined) {
+    enforceImportsCurrent(root);
+  }
+  const imported = root === undefined ? [] : importedFiles(root);
   const ownFiles = files.filter((file) => !imported.some((other) => samePath(file, other)));
   const own = ownFiles.map(parsed);
   const context = imported.filter((file) => file.endsWith(".maude")).map(parsed);
@@ -80,5 +105,11 @@ export function lintFiles(files: string[], entry?: string, subjectsFile?: string
   /** A rule that finds two of a thing blames the later file, so the imported files go first and the project's file is the one reported. */
   const judged = lintSources([...context, ...own], register, existsSync).filter((found) => !context.some(({ file }) => file === found.file));
 
-  return [...judged, ...importClashFindings(own, context), ...indexFindings(ownFiles), ...(entry ? loadFindings(entry) : [])];
+  return [
+    ...judged,
+    ...importClashFindings(own, context),
+    ...(root === undefined ? [] : betweenImports(root, context, register)),
+    ...indexFindings(ownFiles),
+    ...(entry ? loadFindings(entry) : []),
+  ];
 }

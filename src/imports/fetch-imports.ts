@@ -5,6 +5,7 @@ import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { enforce } from "../enforce.js";
 import { orderOf } from "../index/index-text.js";
 import { registerBesideVocabulary } from "../lint/subject-rules.js";
+import { loadLine } from "../maude/load-line.js";
 import { loadedSources } from "../maude/loaded-sources.js";
 import { CONFIG_FILE, IMPORTS_LOADER, importsFolder, MARKER_FILE, projectRoot, readConfig, sourceOf, type ImportSource } from "./import-config.js";
 
@@ -123,7 +124,7 @@ export function fetchImports(root: string): FetchedImport[] {
 
   writeFileSync(
     join(folder, `${IMPORTS_LOADER}.writing`),
-    [IMPORTS_MARKER, ...inOrder.map((name) => `load ${name}/${copies.get(name)?.exports}`), ""].join("\n"),
+    [IMPORTS_MARKER, ...inOrder.map((name) => loadLine(`${name}/${copies.get(name)?.exports}`)), ""].join("\n"),
   );
   renameSync(join(folder, `${IMPORTS_LOADER}.writing`), join(folder, IMPORTS_LOADER));
 
@@ -161,4 +162,18 @@ export function enforceImportsCurrent(from: string): void {
     : [];
 
   enforce(leftOver === undefined, `${leftOver?.name} is fetched and no longer imported: run spec-proof init`);
+}
+
+/** What tells one fetch of a project's imports from another: the commit of every copy. A model read before a fetch is not the model after it. */
+export function fetchedCommits(from: string): string {
+  const root = projectRoot(from);
+  const folder = root === undefined ? undefined : importsFolder(root);
+
+  return folder === undefined || !existsSync(folder)
+    ? ""
+    : readdirSync(folder, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && existsSync(join(folder, entry.name, MARKER_FILE)))
+        .map(({ name }) => `${name}@${(JSON.parse(readFileSync(join(folder, name, MARKER_FILE), "utf8")) as FetchedImport).commit}`)
+        .sort()
+        .join(" ");
 }

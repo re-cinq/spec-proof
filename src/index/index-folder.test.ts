@@ -70,6 +70,26 @@ describe("writeIndex", () => {
     );
   });
 
+  it("writes the loads of a folder named late fees in quotes, and reads the quoted load of its check file", () => {
+    const folder = modelsFolder({ "late fees": CHECK('"../my words/all.maude"', "spec.maude") });
+
+    mkdirSync(join(folder, "my words"));
+    writeFileSync(join(folder, "my words", "all.maude"), "");
+    writeFileSync(join(folder, "late fees", "spec.maude"), "");
+    writeIndex(folder);
+
+    expect(readFileSync(indexFile(folder), "utf8").split("\n")[3]).toBe('load "late fees/check.maude"');
+    expect(readFileSync(exportsFile(folder), "utf8").split("\n").slice(1, 3)).toEqual(['load "my words/all.maude"', 'load "late fees/spec.maude"']);
+  });
+
+  it("loads billing after lending when the check of billing loads it with a tab and a --- comment", () => {
+    const folder = modelsFolder({ billing: CHECK("\t../lending/spec.maude --- the older spec").replace("load \t", "load\t"), lending: CHECK() });
+
+    writeIndex(folder);
+
+    expect(readFileSync(indexFile(folder), "utf8")).toBe(GENERATED("lending", "billing"));
+  });
+
   it("refuses a folder in which no child holds a check.maude", () => {
     const folder = mkdtempSync(join(tmpdir(), "spec-proof-index-"));
 
