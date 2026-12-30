@@ -1,5 +1,6 @@
 import { dirname, resolve } from "node:path";
 import { enforce } from "../enforce.js";
+import { enforceImportsCurrent } from "../imports/fetch-imports.js";
 import { equationsOf, rulesOf, statementsOf } from "../lint/declarations.js";
 import { loadedSources } from "../maude/loaded-sources.js";
 import { resultOf, ruleLabelsOnArcs, runMaude, streamMaudeLines } from "../maude/run-maude.js";
@@ -102,6 +103,7 @@ function stuckTrace(answer: string): Pick<Judgement, "path" | "reaches"> {
 
 /** Checks one spec's model against the specs it includes: its examples, what the specs say about shared subjects, every statement in every reachable state, the amendments it declares, and what it promises. */
 export function checkSpec({ checkFile, module }: CheckRequest): Report {
+  enforceImportsCurrent(dirname(resolve(checkFile)));
   const ask = (commands: string[]): string[] => runMaude(checkFile, [`select ${module} .`, ...commands]).answers;
   const loaded = statementsOf(loadedSources(checkFile));
   const equations = equationsOf(loaded);

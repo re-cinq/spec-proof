@@ -4,10 +4,11 @@ import { parseMaude, type MaudeSource } from "../lint/parse-maude.js";
 
 const LOAD = /^load\s+(\S+)$/;
 
-/** The file and every file it loads, each once, loaded files first. A file Maude ships (not beside the model) is left out. */
-export function loadedSources(entry: string, seen = new Set<string>()): MaudeSource[] {
+/** The file and every file it loads, each once, loaded files first. A file Maude ships (not beside the model) is left out. Each load is shown to beforeReading first, which may refuse it, whether its file exists or not. */
+export function loadedSources(entry: string, seen = new Set<string>(), beforeReading: (path: string) => void = () => undefined): MaudeSource[] {
   const path = resolve(entry);
 
+  beforeReading(path);
   if (seen.has(path) || !existsSync(path)) {
     return [];
   }
@@ -15,7 +16,7 @@ export function loadedSources(entry: string, seen = new Set<string>()): MaudeSou
   const source = parseMaude(path, readFileSync(path, "utf8"));
   const loaded = source.statements
     .flatMap(({ text }) => LOAD.exec(text)?.[1] ?? [])
-    .flatMap((file) => loadedSources(resolve(dirname(path), file), seen));
+    .flatMap((file) => loadedSources(resolve(dirname(path), file), seen, beforeReading));
 
   return [...loaded, source];
 }

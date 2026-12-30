@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- New: imported models. A project proves against the models another repository keeps. `spec-proof.json` in the root names the packages it imports models from, and the git address and the version of each are read from the installed package, so no version is written twice. An entry may also be `<git address>#<ref>`, for a project in any language.
+- New command `spec-proof init [<package>...]`. The first run sets the project up and asks which dependencies to import models from; every later run fetches the imports again. It copies what each repository shares to `<specs>/imports/`, which git ignores, follows the imports of the imports, and writes `<specs>/imports/all.maude` for a check file to load.
+- `spec-proof index` also writes `exports.maude`, the file through which a repository shares its models: everything its check files load, without the check files and the starting worlds.
+- Breaking for a project with a generated `all.maude`: `stale-index` reports the missing `exports.maude` until `spec-proof index` or `lint --fix` writes it.
+- `check`, `lint`, `steps` and `testModel` refuse to run on a copy of another version than the project asks for now.
+- Lint reads the imported files without judging them, joins their registers of subjects with the project's, and has a new rule, `import-clash`.
+- The website has a concept page, `concepts/imported-models`, and a tutorial, `tutorials/use-the-models-of-another-repository`.
+
 ## 0.3.0
 
 - `lint` and `links` end with a block `How to fix this` when they report something to fix. It names the command with `--fix` for what needs no judgement, and for the rest it prints the task to give an agent with the convert-spec skill. The summary line `<n> to fix` is no longer the last line of the output.

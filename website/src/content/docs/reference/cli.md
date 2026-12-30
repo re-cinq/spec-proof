@@ -7,6 +7,7 @@ sidebar:
 
 ```
 usage:
+  spec-proof init [<package>...]
   spec-proof lint [--fix] [--load <check.maude>] [--subjects <subjects.json>] <file.maude>...
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
@@ -25,6 +26,28 @@ usage:
 `check`, `story`, `steps`, `test-file`, `mutants` and `lint --load` run [Maude](https://maude.cs.illinois.edu/). The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a [Maude](https://maude.cs.illinois.edu/) run after that many milliseconds.
 
 `kernel` prints the folder of the kernel the command was installed with, and `version` prints the version of the command. [Maude](https://maude.cs.illinois.edu/) is told about that folder on every run, so a check file anywhere can start with `load spec-proof.maude`.
+
+## init
+
+```sh
+spec-proof init [<package>...]
+```
+
+Sets a project up and fetches the models it imports. Run it in the root of the repository. See [imported models](/spec-proof/concepts/imported-models/).
+
+| Run | What it does |
+|---|---|
+| the first, with no package | finds the folder of the specs (the one that holds a `vocabulary` folder or model folders, `specs` when there is none), lists the dependencies of `package.json`, asks which ones the project imports models from, and writes `spec-proof.json` |
+| a later one, with no package | asks nothing and fetches again what `spec-proof.json` declares |
+| with packages | adds them to `spec-proof.json`, asks nothing, and fetches |
+
+Where there is no terminal nobody is asked, and the first run declares no import.
+
+A package is the name of an installed npm package, whose repository address and version give the git address and the tag `v<version>`, or an address with a ref, `<git address>#<tag or commit>`.
+
+Fetching replaces `<specs>/imports/` with one copy of each imported repository, of the imports of the imports too, and writes `<specs>/imports/all.maude`, which loads them in order. It prints one line per copy, `<repository>  <ref>  <commit>`, and needs `git` on the path. No other command uses the network.
+
+`check`, `lint`, `steps` and `testModel` exit 2 when a copy is missing or is of another version than the project asks for now, and say to run `spec-proof init`.
 
 ## check
 
@@ -186,9 +209,11 @@ Checks that [Maude](https://maude.cs.illinois.edu/) files are formatted, readabl
 | Argument | Meaning |
 |---|---|
 | `<file.maude>...` | the files to read; give **all of them in one run**, because some rules look across files |
-| `--fix` | first rewrite every stale generated `all.maude` above the model folders of the files (see [`index`](#index)); it creates none and touches no hand-written one |
+| `--fix` | first rewrite every stale generated `all.maude`, and the `exports.maude` beside it, above the model folders of the files (see [`index`](#index)); it creates none and touches no hand-written one |
 | `--load <check.maude>` | also load that file in [Maude](https://maude.cs.illinois.edu/) and report every warning and advisory it prints |
 | `--subjects <subjects.json>` | the register of subjects to judge sayings against; without it, the `subjects.json` of a `vocabulary` folder that holds a linted file is used |
+
+In a project with a `spec-proof.json`, lint also reads the files under `<specs>/imports/` and the registers of subjects among them. It knows their words and reports nothing located in them.
 
 Prints one line per finding, `<file>:<line>  <rule>  <message>`. Exits 0 with `<n> files, nothing to fix`, 1 with `<n> to fix`, followed by [how to fix this](#how-to-fix-this). See [lint rules](/spec-proof/reference/lint-rules/).
 
@@ -204,7 +229,9 @@ spec-proof index [--check] <folder>
 
 Writes `<folder>/all.maude`, which loads every model under the folder: one `load <child>/check.maude` line per direct child folder that holds a `check.maude`, after two comment lines and `set show advisories off .` (each check file loads the kernel and its parts again, which Maude would otherwise announce). A child whose `check.maude` loads `../<other child>/...` comes after that child; the rest go by name, and a cycle is broken by name. It prints how many models the file loads, and refuses a folder in which no child holds a `check.maude`.
 
-With `--check` nothing is written. A missing `all.maude`, or one that is not what `index` would write, prints one `stale-index` finding and exits 1; a current one prints nothing and exits 0.
+It also writes `<folder>/exports.maude`, the file through which another repository imports these models. It loads every file of the folder that a `check.maude` loads, each once and a model after those it loads. It leaves out the check files, the `<part>.worlds.maude` files, the kernel and everything under `imports/`, because an importer builds its own worlds and fetches its own imports.
+
+With `--check` nothing is written. A missing `all.maude` or `exports.maude`, or one that is not what `index` would write, prints one `stale-index` finding and exits 1; current ones print nothing and exit 0.
 
 ## vocabulary
 

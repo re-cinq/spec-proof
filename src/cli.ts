@@ -4,11 +4,12 @@ import { stepsText } from "./behavior/steps-text.js";
 import { testFileText } from "./behavior/test-file.js";
 import { checkSpec } from "./check/check-spec.js";
 import { reportText } from "./check/report-text.js";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { instruction, layOutWorkspace } from "./convert/converter.js";
 import { fixAdvice } from "./convert/fix-advice.js";
 import { enforce } from "./enforce.js";
+import { initProject } from "./imports/init-project.js";
 import { agreeModels } from "./links/agree-models.js";
 import { linksText } from "./links/report-links.js";
 import { fixModels } from "./links/fix-links.js";
@@ -24,6 +25,7 @@ import { tellStory } from "./story/tell-story.js";
 import { commonWords } from "./vocabulary/common-words.js";
 
 const USAGE = `usage:
+  spec-proof init [<package>...]
   spec-proof lint [--fix] [--load <check.maude>] [--subjects <subjects.json>] <file.maude>...
   spec-proof check [--json] <check.maude> <CHECK-MODULE>
   spec-proof links [--fix] [--agree] [--json] [--since <git-ref>] <spec.maude>...
@@ -231,6 +233,29 @@ function prompt(parameters: string[]): number {
   return 0;
 }
 
+/** One line typed by the person at the terminal; nobody is asked when there is no terminal. */
+function askedImports(candidates: string[]): string[] {
+  if (!process.stdin.isTTY) {
+    return [];
+  }
+  const typed = Buffer.alloc(4096);
+
+  console.log("Which packages does this project import models from?");
+  candidates.forEach((candidate) => console.log(`  ${candidate}`));
+  process.stdout.write("Their names, separated by spaces (none: press Enter): ");
+
+  return typed.toString("utf8", 0, readSync(0, typed, 0, typed.length, null)).split(/[\s,]+/).filter(Boolean);
+}
+
+function init(packages: string[]): number {
+  const { config, fetched } = initProject(process.cwd(), packages, askedImports);
+
+  fetched.forEach(({ name, ref, commit }) => console.log(`${name}  ${ref}  ${commit.slice(0, 7)}`));
+  console.log(`${fetched.length} imported under ${config.specs}/imports`);
+
+  return 0;
+}
+
 function kernel(): number {
   console.log(KERNEL_FOLDER);
 
@@ -245,7 +270,7 @@ function version(): number {
   return 0;
 }
 
-const COMMANDS: Record<string, (parameters: string[]) => number> = { lint, vocabulary, story, steps, "test-file": testFile, mutants, check, links, index, workspace, prompt, kernel, version };
+const COMMANDS: Record<string, (parameters: string[]) => number> = { init, lint, vocabulary, story, steps, "test-file": testFile, mutants, check, links, index, workspace, prompt, kernel, version };
 const [command = "", ...parameters] = process.argv.slice(2);
 
 try {

@@ -89,3 +89,7 @@ It prints every operator name declared in three or more spec folders, most used 
 ## Growing it
 
 A converter adds a word when its spec speaks of a thing other specs will speak of too. It only adds: changing or removing a word changes what every spec built on it says. See [the convert-spec skill](/spec-proof/reference/convert-spec-skill/).
+
+## Words another repository owns
+
+Some shared words belong to another project: the runs of a workflow engine, the accounts of an identity service. The project does not restate them. It imports the vocabulary of that repository, and its own vocabulary builds on the imported modules. See [imported models](/spec-proof/concepts/imported-models/).

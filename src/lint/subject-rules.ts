@@ -47,6 +47,31 @@ export function loadRegister(file: string): SubjectRegister {
   };
 }
 
+const sameKind = (one: SubjectKind, other: SubjectKind): boolean => one.pattern?.source === other.pattern?.source && one.sort === other.sort;
+
+/** One register out of a project's own and those of the models it imports: a kind has the names of all of them. */
+export function joinRegisters(registers: SubjectRegister[]): SubjectRegister | undefined {
+  const [own, ...others] = registers;
+
+  return others.reduce<SubjectRegister | undefined>(
+    (joined, { file, kinds }) =>
+      joined && {
+        file: joined.file,
+        kinds: [
+          ...joined.kinds.map((kind) => {
+            const other = kinds.find((candidate) => candidate.kind === kind.kind);
+
+            enforce(!other || sameKind(kind, other), `${joined.file} and ${file} disagree on the pattern or the sort of ${kind.kind}`);
+
+            return other ? { ...kind, names: [...new Set([...kind.names, ...other.names])] } : kind;
+          }),
+          ...kinds.filter((kind) => !joined.kinds.some((known) => known.kind === kind.kind)),
+        ],
+      },
+    own,
+  );
+}
+
 function kindOf(file: string, kind: string, entry: unknown): SubjectKind {
   const { pattern, sort, names } = (entry ?? {}) as { pattern?: unknown; sort?: unknown; names?: unknown };
 
