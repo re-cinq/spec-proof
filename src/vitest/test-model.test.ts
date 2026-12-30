@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { factsNotRead, forbiddenStepChanged, maudeRequired, noReader, noStart, nothingRead, placeholder, startMismatch } from "../behavior/messages.js";
+import { factsNotRead, forbiddenStepChanged, maudeRequired, noReader, noStart, nothingRead, placeholder, startMismatch, stepNotCompared } from "../behavior/messages.js";
 import { stepsOf } from "../behavior/steps-of.js";
 import { countsOf, LIBRARY, runCases, type CaseReport } from "./fixtures/run-cases.js";
 
@@ -194,9 +194,23 @@ describe("testModel with what is still missing", () => {
   });
 
   it('skips "facts the code does not read" naming refused when the reader leaves it out', () => {
-    expect({ counts: countsOf(testsOf("reader-without-refused")), skipped: withStatus("reader-without-refused", "skipped").map(({ name, note }) => ({ name, note })) }).toEqual({
-      counts: { passed: 60, failed: 0, skipped: 1, todo: 0 },
-      skipped: [{ name: under("facts the code does not read"), note: factsNotRead("readWithoutRefused", ["member", "book", "reserved", "refused"], ["refused"]) }],
+    expect(withStatus("reader-without-refused", "skipped").map(({ name, note }) => ({ name, note }))[0]).toEqual({
+      name: under("facts the code does not read"),
+      note: factsNotRead("readWithoutRefused", ["member", "book", "reserved", "refused"], ["refused"]),
+    });
+  });
+
+  it("skips the 4 steps that change only refused, and passes the other 56, when the reader leaves refused out", () => {
+    const uncompared = withStatus("reader-without-refused", "skipped").slice(1);
+
+    expect({
+      counts: countsOf(testsOf("reader-without-refused")),
+      rules: [...new Set(uncompared.map(({ name }) => name.split(" > ")[1]))],
+      notes: [...new Set(uncompared.map(({ note }) => note))],
+    }).toEqual({
+      counts: { passed: 56, failed: 0, skipped: 5, todo: 0 },
+      rules: ["member-asks-for-held-book"],
+      notes: [stepNotCompared("readWithoutRefused", ["refused"])],
     });
   });
 });
