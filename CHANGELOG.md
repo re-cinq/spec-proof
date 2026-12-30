@@ -3,6 +3,12 @@
 ## Unreleased
 
 - `lint` and `links` end with a block `How to fix this` when they report something to fix. It names the command with `--fix` for what needs no judgement, and for the rest it prints the task to give an agent with the convert-spec skill. The summary line `<n> to fix` is no longer the last line of the output.
+- `testModel` skips a step when the reader returns none of the facts the step changes. Such a step passed whatever the code did. The skipped test names the facts to return.
+- `testModel` tries a forbidden call with every constant the model declares for the sort of a variable, not only with the values some step uses. A function that acts on a value the model never allows, such as the one week no rule writes, now fails.
+- Breaking for existing test files: both changes can turn a passing suite into one with failures or skipped tests.
+- New option `requests` in the first argument of `testModel`: the names of the facts that stand for somebody asking. A forbidden call of a rule that waits for a request is tried only where the request holds, and the calls left out are counted in one skipped test per rule. A name that is no fact of the model is a failing test.
+- `stepsOf` and `spec-proof steps --json` return for each rule `declared`, the constants of each variable's sort, and `left`, the left-hand side of the rule.
+- `spec-proof steps` prints a block `never reached` when the model has rules that never fire or declared values no step gives a variable.
 
 ## 0.2.0
 
