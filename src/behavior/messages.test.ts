@@ -31,6 +31,7 @@ import {
   startParametersUnreadable,
   startThrew,
   stateMismatch,
+  stepNotCompared,
   stepThrew,
   unknownKey,
   wrongArity,
@@ -406,6 +407,20 @@ describe("factsNotRead", () => {
   it("starts with a capital and asks for book and refused from the function that reads the state", () => {
     expect(factsNotRead("the function that reads the state", ["book", "refused"], ["book", "refused"])).toEqual(
       "The function that reads the state does not return: book and refused.\nThe facts of the model are: book, refused.\nReturn book and refused from the function that reads the state, as lists, so that every step compares them.",
+    );
+  });
+});
+
+describe("stepNotCompared", () => {
+  it("asks readLibrary to return refused, the one fact the step changes", () => {
+    expect(stepNotCompared("readLibrary", ["refused"])).toEqual(
+      "readLibrary returns none of the facts this step changes: refused.\nThe step would pass whatever the code did. Return it from readLibrary, as a list, so that this step is compared.",
+    );
+  });
+
+  it("asks for one of book and reserved when the step changes both", () => {
+    expect(stepNotCompared("readLibrary", ["book", "reserved"])).toEqual(
+      "readLibrary returns none of the facts this step changes: book, reserved.\nThe step would pass whatever the code did. Return one of them from readLibrary, as a list, so that this step is compared.",
     );
   });
 });

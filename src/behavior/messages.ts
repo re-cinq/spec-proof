@@ -228,6 +228,13 @@ export const factsNotRead = (reader: string, facts: string[], unread: string[]):
     `Return ${joined(unread)} from ${reader}, ${unread.length === 1 ? "as a list, so that every step compares it" : "as lists, so that every step compares them"}.`,
   );
 
+/** A step that passes while the reader returns none of the facts it changes has compared nothing. */
+export const stepNotCompared = (reader: string, changed: string[]): string =>
+  lines(
+    `${opening(reader)} returns none of the facts this step changes: ${changed.join(", ")}.`,
+    `The step would pass whatever the code did. Return ${changed.length === 1 ? "it" : "one of them"} from ${reader}, as a list, so that this step is compared.`,
+  );
+
 export const maudeRequired = (binary: string): string =>
   lines(
     `spec-proof is required here and Maude did not start (${binary}).`,

@@ -19,12 +19,13 @@ import {
   startMismatch,
   startThrew,
   stateMismatch,
+  stepNotCompared,
   stepThrew,
   THE_READER,
 } from "../behavior/messages.js";
 import { forbiddenCalls } from "../behavior/forbidden-calls.js";
 import { callArguments, offeredFor, parametersOf, type AnyFunction } from "../behavior/parameter-names.js";
-import { bagOf, frozen, SOUP_SORTS, spelled, type PlainState, type PlainValue } from "../behavior/plain-value.js";
+import { bagOf, entriesOf, frozen, sameBag, SOUP_SORTS, spelled, type PlainState, type PlainValue } from "../behavior/plain-value.js";
 import {
   applicationsOf,
   stepsOf,
@@ -140,13 +141,20 @@ async function walk({ given, path, told }: Walk, table: FunctionTable, readState
   return { atStart, last };
 }
 
-async function replay(step: Step, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<void> {
+const changedBy = (before: PlainState, after: PlainState): string[] =>
+  [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((fact) => !sameBag(entriesOf(before, fact), entriesOf(after, fact)));
+
+async function replay(step: Step, before: PlainState, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<void> {
   const { atStart, last } = await walk(step, table, readState, model);
   const read = observedIn(atStart, await factsRead(readState, model));
   const rule = step.path.at(-1)?.rule ?? "";
   const where = model.rules.find(({ label }) => label === rule)?.where ?? "";
+  const changed = changedBy(before, step.expected);
 
   enforce(!differs(step.expected, read), stateMismatch({ call: last, step: step.path.length, of: step.path.length, told: step.told, rule, where }, step.expected, read));
+  if (changed.length > 0 && !changed.some((fact) => Object.hasOwn(read, fact))) {
+    throw new LeftOut(stepNotCompared(nameOf(readState, THE_READER), changed));
+  }
 }
 
 const frozenRead = (read: Record<string, unknown[]>): Record<string, unknown[]> =>
@@ -252,6 +260,9 @@ function register(model: ModelSteps, located: Required<ModelUnderTest> & { check
     return model.states.filter(({ path }) => path.every(({ rule }) => usable(rule))).flatMap((state) => refusalsIn(state, made).map((call) => ({ state, call })));
   };
 
+  const stateAt = new Map(model.states.map(({ start, told, state }) => [`${start} ${told}`, state]));
+  const stateBefore = ({ start, path }: Step): PlainState => stateAt.get(`${start} ${path.slice(0, -1).map(toldCall).join(", ")}`) ?? {};
+
   if (ready) {
     it(
       "facts the code does not read",
@@ -278,7 +289,7 @@ function register(model: ModelSteps, located: Required<ModelUnderTest> & { check
             const missing = step.path.find(({ rule }) => !usable(rule))?.rule;
 
             if (missing === undefined) {
-              it(step.told, orSkipped(() => replay(step, table, reader, model)));
+              it(step.told, orSkipped(() => replay(step, stateBefore(step), table, reader, model)));
             } else {
               it.todo(`${step.told}: the way there needs the rule ${missing}`);
             }
