@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 640 356" role="img" aria-label="The screen of the gate drawn in its two states. While the gate is shut the display reads Pay, the pay button reads Pay now and paying answers 200. While the gate is open the display is given two labels, Go and Welcome, the pay button is hidden and paying answers 409.">
+<style>
+.fig { font-family: var(--sl-font, system-ui, sans-serif); }
+:where(.fig) text { fill: var(--sl-color-white, #0b0b0b); font-size: 14px; }
+.fig-panel { fill: var(--fig-panel, #f3f5ff); }
+.fig-card { fill: var(--fig-card, #fff); stroke: var(--fig-stroke, #d5dbf5); }
+.fig-chip { fill: var(--fig-panel, #f3f5ff); }
+.fig-ghost { fill: none; stroke-dasharray: 4 4; }
+.fig-dashed { stroke-dasharray: 5 4; }
+.fig-hot, .fig-done, .fig-part-left, .fig-part-head, .fig-part-control { stroke-width: 2; }
+.fig-hot { stroke: var(--fig-alert, #d9283a); }
+.fig-done, .fig-part-head { stroke: var(--fig-good, #128a4b); }
+.fig-part-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-part-control { stroke: var(--fig-warm, #c9560a); }
+.fig-mono, .fig-mono-small { font-family: var(--__sl-font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: 13px; }
+.fig-mono-small { font-size: 11px; fill: var(--sl-color-gray-2, #474747); }
+.fig-big { font-size: 20px; }
+.fig-strong { font-weight: 600; }
+.fig-kicker { font-family: var(--font-headings, system-ui, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; fill: var(--fig-accent, #4a55cc); }
+.fig-muted, .fig-small { fill: var(--sl-color-gray-3, #727272); font-size: 13px; }
+.fig-small { font-size: 12px; }
+.fig-accent { fill: var(--fig-accent, #4a55cc); font-weight: 600; }
+.fig-alert { fill: var(--fig-alert, #d9283a); }
+.fig-line, .fig-line-accent, .fig-line-hot, .fig-rule { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 1.5; }
+.fig-rule { stroke: var(--fig-stroke, #d5dbf5); stroke-dasharray: 3 5; }
+.fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
+.fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
+.fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
+.fig-wall { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 2; stroke-linejoin: round; }
+.fig-ground { stroke: var(--fig-stroke, #d5dbf5); stroke-width: 2; }
+.fig-blue { fill: var(--fig-accent, #4a55cc); }
+.fig-orange { fill: var(--fig-warm, #c9560a); }
+.fig-green { fill: var(--fig-good, #128a4b); }
+.fig-dark { fill: var(--sl-color-gray-2, #474747); }
+.fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
+.fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
+.fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.fig-on { fill: var(--fig-card, #fff); font-size: 13px; font-weight: 600; }
+.fig-line-good { fill: none; stroke: var(--fig-good, #128a4b); stroke-width: 3; stroke-linecap: round; }
+.fig-bar-shut { fill: none; stroke: var(--fig-alert, #d9283a); stroke-width: 3; stroke-linecap: round; }
+.fig-good { fill: var(--fig-good, #128a4b); font-weight: 600; }
+.fig-tip { fill: var(--sl-color-gray-3, #727272); }
+.fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
+.fig-tip-hot { fill: var(--fig-alert, #d9283a); }
+.fig-tip-warm { fill: var(--fig-warm, #c9560a); }
+.fig-under-left, .fig-under-control, .fig-under-head, .fig-under-right { stroke-width: 3; stroke-linecap: round; }
+.fig-under-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-under-control { stroke: var(--fig-warm, #c9560a); }
+.fig-under-head { stroke: var(--fig-good, #128a4b); }
+.fig-under-right { stroke: var(--sl-color-gray-3, #727272); }
+</style>
+<defs><marker id="gate-screen-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="gate-screen-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="gate-screen-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker><marker id="gate-screen-tip-warm" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-warm" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="640" height="356" rx="20"/>
+<text class="fig-kicker" x="24" y="34" text-anchor="start">WHILE THE GATE IS SHUT</text>
+<rect class="fig-card" x="24" y="44" width="284" height="236" rx="10"/>
+<rect class="fig-chip" x="40" y="60" width="252" height="134" rx="12"/>
+<text class="fig-kicker" x="332" y="34" text-anchor="start">WHILE THE GATE IS OPEN</text>
+<rect class="fig-card fig-hot" x="332" y="44" width="284" height="236" rx="10"/>
+<rect class="fig-chip" x="348" y="60" width="252" height="134" rx="12"/>
+<text class="fig-tiny" x="56" y="80" text-anchor="start">display</text>
+<text class="fig-tiny" x="276" y="80" text-anchor="end">gate:G4</text>
+<rect class="fig-card" x="56" y="86" width="220" height="40" rx="10"/>
+<text class="fig-label fig-strong" x="166" y="112" text-anchor="middle">Pay</text>
+<text class="fig-tiny" x="56" y="146" text-anchor="start">pay-button</text>
+<text class="fig-tiny" x="276" y="146" text-anchor="end">gate:G6</text>
+<rect class="fig-blue" x="56" y="152" width="100" height="30" rx="8"/>
+<text class="fig-on" x="106" y="172" text-anchor="middle">Pay now</text>
+<text class="fig-mono" x="40" y="231" text-anchor="start">POST /payments</text>
+<path class="fig-line" d="M164 226 190 226" marker-end="url(#gate-screen-tip)"/>
+<rect class="fig-card" x="196" y="210" width="48" height="32" rx="10"/>
+<text class="fig-mono" x="220" y="231" text-anchor="middle">200</text>
+<text class="fig-tiny" x="220" y="256" text-anchor="middle">gate:G5</text>
+<text class="fig-tiny" x="364" y="80" text-anchor="start">display</text>
+<text class="fig-tiny fig-alert fig-strong" x="584" y="80" text-anchor="end">gate:G4 and gate:G7</text>
+<rect class="fig-card fig-hot" x="364" y="86" width="220" height="40" rx="10"/>
+<text class="fig-label fig-strong fig-alert" x="419" y="112" text-anchor="middle">Go</text>
+<path class="fig-rule" d="M474 92v28"/>
+<text class="fig-label fig-strong fig-alert" x="529" y="112" text-anchor="middle">Welcome</text>
+<text class="fig-tiny" x="364" y="146" text-anchor="start">pay-button</text>
+<text class="fig-tiny" x="584" y="146" text-anchor="end">gate:G6</text>
+<rect class="fig-ghost fig-wall" x="364" y="152" width="100" height="30" rx="8"/>
+<text class="fig-tiny" x="414" y="171" text-anchor="middle">hidden</text>
+<text class="fig-mono" x="348" y="231" text-anchor="start">POST /payments</text>
+<path class="fig-line" d="M472 226 498 226" marker-end="url(#gate-screen-tip)"/>
+<rect class="fig-card" x="504" y="210" width="48" height="32" rx="10"/>
+<text class="fig-mono" x="528" y="231" text-anchor="middle">409</text>
+<text class="fig-tiny" x="528" y="256" text-anchor="middle">gate:G5</text>
+<text class="fig-mono-small fig-alert fig-strong" x="320.0" y="310" text-anchor="middle">CONFLICT  two values for label of screen display: gate:G4 against gate:G7</text>
+<text class="fig-muted" x="320.0" y="334" text-anchor="middle">The display has one label, and while the gate is open two statements give it two.</text>
+</svg>

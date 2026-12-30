@@ -35,6 +35,10 @@
 .fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
 .fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
 .fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.fig-on { fill: var(--fig-card, #fff); font-size: 13px; font-weight: 600; }
+.fig-line-good { fill: none; stroke: var(--fig-good, #128a4b); stroke-width: 3; stroke-linecap: round; }
+.fig-bar-shut { fill: none; stroke: var(--fig-alert, #d9283a); stroke-width: 3; stroke-linecap: round; }
+.fig-good { fill: var(--fig-good, #128a4b); font-weight: 600; }
 .fig-tip { fill: var(--sl-color-gray-3, #727272); }
 .fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
 .fig-tip-hot { fill: var(--fig-alert, #d9283a); }

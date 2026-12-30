@@ -5,6 +5,8 @@ sidebar:
   order: 9
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 You will have a test file that runs in [Vitest](https://vitest.dev/) and tests your own functions against every step your model allows. You need a model with its check file, such as `examples/tutorials/library-settled/`, a Node project that uses Vitest 3 or later, and [Maude](https://maude.cs.illinois.edu/).
 
 The model already knows every state the library may reach and what every step must do. Until now nothing tied that knowledge to the code. `testModel` does: you say which function of your project stands for which rule of the model, and the library calls your functions in the order the model allows and compares what your system holds with what the model expects.
@@ -161,6 +163,8 @@ The model says that after anna borrows, ben reserves and anna returns, the book 
 | 5 | It calls `returnBook("anna")`. |
 | 6 | It calls `readLibrary()` and compares the answer with the state the model expects, where `book` is `[{ heldFor: "ben" }]`. |
 
+<Figure name="test-allowed-step" caption="The same test as a picture. An arrow is a call that the model sets off, and an equals sign is a comparison of the model with what the reader returns." />
+
 The model allows 60 steps from this start. The run has one test for each step, one that checks the reader returns every fact of the model, and 276 tests for the calls the model forbids, which the next section explains.
 
 ```text
@@ -180,6 +184,8 @@ So the library also calls your functions where the model has **no** step. After 
 | 2 | It calls `readLibrary()` and keeps the answer. |
 | 3 | It calls `borrowBook("ben")`, which the model forbids in this state. |
 | 4 | It calls `readLibrary()` again. The test passes when the two answers are equal. |
+
+<Figure name="test-forbidden-call" caption="The test of a forbidden call. The model has no step for it, so the two answers of the reader, before and after, must be equal." />
 
 Your function may refuse in its own way. It can throw, return an error, answer with a status 409, or do nothing: the test only requires that the state stays as it was. A function that lets the call through fails like this:
 

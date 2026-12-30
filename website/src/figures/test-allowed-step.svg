@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 640 524" role="img" aria-label="One test of an allowed step, as two columns. The start state of the model sets off openLibrary, each of the three steps of the path sets off one function, and at the start and at the end what readLibrary returns is compared with the state of the model.">
+<style>
+.fig { font-family: var(--sl-font, system-ui, sans-serif); }
+:where(.fig) text { fill: var(--sl-color-white, #0b0b0b); font-size: 14px; }
+.fig-panel { fill: var(--fig-panel, #f3f5ff); }
+.fig-card { fill: var(--fig-card, #fff); stroke: var(--fig-stroke, #d5dbf5); }
+.fig-chip { fill: var(--fig-panel, #f3f5ff); }
+.fig-ghost { fill: none; stroke-dasharray: 4 4; }
+.fig-dashed { stroke-dasharray: 5 4; }
+.fig-hot, .fig-done, .fig-part-left, .fig-part-head, .fig-part-control { stroke-width: 2; }
+.fig-hot { stroke: var(--fig-alert, #d9283a); }
+.fig-done, .fig-part-head { stroke: var(--fig-good, #128a4b); }
+.fig-part-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-part-control { stroke: var(--fig-warm, #c9560a); }
+.fig-mono, .fig-mono-small { font-family: var(--__sl-font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: 13px; }
+.fig-mono-small { font-size: 11px; fill: var(--sl-color-gray-2, #474747); }
+.fig-big { font-size: 20px; }
+.fig-strong { font-weight: 600; }
+.fig-kicker { font-family: var(--font-headings, system-ui, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; fill: var(--fig-accent, #4a55cc); }
+.fig-muted, .fig-small { fill: var(--sl-color-gray-3, #727272); font-size: 13px; }
+.fig-small { font-size: 12px; }
+.fig-accent { fill: var(--fig-accent, #4a55cc); font-weight: 600; }
+.fig-alert { fill: var(--fig-alert, #d9283a); }
+.fig-line, .fig-line-accent, .fig-line-hot, .fig-rule { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 1.5; }
+.fig-rule { stroke: var(--fig-stroke, #d5dbf5); stroke-dasharray: 3 5; }
+.fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
+.fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
+.fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
+.fig-wall { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 2; stroke-linejoin: round; }
+.fig-ground { stroke: var(--fig-stroke, #d5dbf5); stroke-width: 2; }
+.fig-blue { fill: var(--fig-accent, #4a55cc); }
+.fig-orange { fill: var(--fig-warm, #c9560a); }
+.fig-green { fill: var(--fig-good, #128a4b); }
+.fig-dark { fill: var(--sl-color-gray-2, #474747); }
+.fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
+.fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
+.fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.fig-on { fill: var(--fig-card, #fff); font-size: 13px; font-weight: 600; }
+.fig-line-good { fill: none; stroke: var(--fig-good, #128a4b); stroke-width: 3; stroke-linecap: round; }
+.fig-bar-shut { fill: none; stroke: var(--fig-alert, #d9283a); stroke-width: 3; stroke-linecap: round; }
+.fig-good { fill: var(--fig-good, #128a4b); font-weight: 600; }
+.fig-tip { fill: var(--sl-color-gray-3, #727272); }
+.fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
+.fig-tip-hot { fill: var(--fig-alert, #d9283a); }
+.fig-tip-warm { fill: var(--fig-warm, #c9560a); }
+.fig-under-left, .fig-under-control, .fig-under-head, .fig-under-right { stroke-width: 3; stroke-linecap: round; }
+.fig-under-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-under-control { stroke: var(--fig-warm, #c9560a); }
+.fig-under-head { stroke: var(--fig-good, #128a4b); }
+.fig-under-right { stroke: var(--sl-color-gray-3, #727272); }
+</style>
+<defs><marker id="test-allowed-step-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="test-allowed-step-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="test-allowed-step-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker><marker id="test-allowed-step-tip-warm" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-warm" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="640" height="524" rx="20"/>
+<text class="fig-kicker" x="24" y="34" text-anchor="start">THE MODEL SAYS</text>
+<text class="fig-kicker" x="344" y="34" text-anchor="start">THE TEST DOES</text>
+<rect class="fig-card" x="24" y="44" width="272" height="78" rx="10"/>
+<text class="fig-small" x="40" y="66.0" text-anchor="start">the start state</text>
+<text class="fig-mono" x="40" y="86.0" text-anchor="start">member(anna) member(ben)</text>
+<text class="fig-mono" x="40" y="106.0" text-anchor="start">book(onShelf)</text>
+<rect class="fig-card" x="344" y="44" width="272" height="78" rx="10"/>
+<text class="fig-mono" x="360" y="87.0" text-anchor="start">openLibrary(["anna", "ben"])</text>
+<path class="fig-line-accent" d="M302 83.0 338 83.0" marker-end="url(#test-allowed-step-tip-accent)"/>
+<rect class="fig-card fig-done" x="24" y="134" width="272" height="78" rx="10"/>
+<text class="fig-small" x="40" y="156.0" text-anchor="start">the start state, as plain values</text>
+<text class="fig-mono" x="40" y="176.0" text-anchor="start">member: ["anna", "ben"]</text>
+<text class="fig-mono" x="40" y="196.0" text-anchor="start">book: ["onShelf"]</text>
+<rect class="fig-card fig-done" x="344" y="134" width="272" height="78" rx="10"/>
+<text class="fig-small" x="360" y="156.0" text-anchor="start">readLibrary() returns</text>
+<text class="fig-mono" x="360" y="176.0" text-anchor="start">member: ["anna", "ben"]</text>
+<text class="fig-mono" x="360" y="196.0" text-anchor="start">book: ["onShelf"]</text>
+<text class="fig-big fig-good" x="320" y="180.0" text-anchor="middle">=</text>
+<rect class="fig-card" x="24" y="224" width="272" height="40" rx="10"/>
+<text class="fig-mono" x="40" y="248.0" text-anchor="start">member-borrows(anna)</text>
+<rect class="fig-card" x="344" y="224" width="272" height="40" rx="10"/>
+<text class="fig-mono" x="360" y="248.0" text-anchor="start">borrowBook("anna")</text>
+<path class="fig-line-accent" d="M302 244.0 338 244.0" marker-end="url(#test-allowed-step-tip-accent)"/>
+<rect class="fig-card" x="24" y="276" width="272" height="40" rx="10"/>
+<text class="fig-mono" x="40" y="300.0" text-anchor="start">member-reserves(ben, anna)</text>
+<rect class="fig-card" x="344" y="276" width="272" height="40" rx="10"/>
+<text class="fig-mono" x="360" y="300.0" text-anchor="start">reserveBook("ben")</text>
+<path class="fig-line-accent" d="M302 296.0 338 296.0" marker-end="url(#test-allowed-step-tip-accent)"/>
+<rect class="fig-card" x="24" y="328" width="272" height="40" rx="10"/>
+<text class="fig-mono" x="40" y="352.0" text-anchor="start">member-returns(anna)</text>
+<rect class="fig-card" x="344" y="328" width="272" height="40" rx="10"/>
+<text class="fig-mono" x="360" y="352.0" text-anchor="start">returnBook("anna")</text>
+<path class="fig-line-accent" d="M302 348.0 338 348.0" marker-end="url(#test-allowed-step-tip-accent)"/>
+<rect class="fig-card fig-done" x="24" y="380" width="272" height="78" rx="10"/>
+<text class="fig-small" x="40" y="402.0" text-anchor="start">the state after these three steps</text>
+<text class="fig-mono" x="40" y="422.0" text-anchor="start">book: [{ heldFor: "ben" }]</text>
+<text class="fig-mono" x="40" y="442.0" text-anchor="start">reserved: ["ben"]</text>
+<rect class="fig-card fig-done" x="344" y="380" width="272" height="78" rx="10"/>
+<text class="fig-small" x="360" y="402.0" text-anchor="start">readLibrary() returns</text>
+<text class="fig-mono" x="360" y="422.0" text-anchor="start">book: [{ heldFor: "ben" }]</text>
+<text class="fig-mono" x="360" y="442.0" text-anchor="start">reserved: ["ben"]</text>
+<text class="fig-big fig-good" x="320" y="426.0" text-anchor="middle">=</text>
+<text class="fig-muted" x="24" y="484" text-anchor="start">Each call takes its values from the model. The test passes when the code holds what</text>
+<text class="fig-muted" x="24" y="504" text-anchor="start">the model expects, both at the start and after the last step.</text>
+</svg>

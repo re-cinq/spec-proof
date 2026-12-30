@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 640 450" role="img" aria-label="One test of a forbidden call, as two columns. The path member-borrows(anna) is replayed, readLibrary is called and its answer kept, borrowBook is called for ben although the model has no such step, and readLibrary is called again. The two answers must be equal.">
+<style>
+.fig { font-family: var(--sl-font, system-ui, sans-serif); }
+:where(.fig) text { fill: var(--sl-color-white, #0b0b0b); font-size: 14px; }
+.fig-panel { fill: var(--fig-panel, #f3f5ff); }
+.fig-card { fill: var(--fig-card, #fff); stroke: var(--fig-stroke, #d5dbf5); }
+.fig-chip { fill: var(--fig-panel, #f3f5ff); }
+.fig-ghost { fill: none; stroke-dasharray: 4 4; }
+.fig-dashed { stroke-dasharray: 5 4; }
+.fig-hot, .fig-done, .fig-part-left, .fig-part-head, .fig-part-control { stroke-width: 2; }
+.fig-hot { stroke: var(--fig-alert, #d9283a); }
+.fig-done, .fig-part-head { stroke: var(--fig-good, #128a4b); }
+.fig-part-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-part-control { stroke: var(--fig-warm, #c9560a); }
+.fig-mono, .fig-mono-small { font-family: var(--__sl-font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: 13px; }
+.fig-mono-small { font-size: 11px; fill: var(--sl-color-gray-2, #474747); }
+.fig-big { font-size: 20px; }
+.fig-strong { font-weight: 600; }
+.fig-kicker { font-family: var(--font-headings, system-ui, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; fill: var(--fig-accent, #4a55cc); }
+.fig-muted, .fig-small { fill: var(--sl-color-gray-3, #727272); font-size: 13px; }
+.fig-small { font-size: 12px; }
+.fig-accent { fill: var(--fig-accent, #4a55cc); font-weight: 600; }
+.fig-alert { fill: var(--fig-alert, #d9283a); }
+.fig-line, .fig-line-accent, .fig-line-hot, .fig-rule { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 1.5; }
+.fig-rule { stroke: var(--fig-stroke, #d5dbf5); stroke-dasharray: 3 5; }
+.fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
+.fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
+.fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
+.fig-wall { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 2; stroke-linejoin: round; }
+.fig-ground { stroke: var(--fig-stroke, #d5dbf5); stroke-width: 2; }
+.fig-blue { fill: var(--fig-accent, #4a55cc); }
+.fig-orange { fill: var(--fig-warm, #c9560a); }
+.fig-green { fill: var(--fig-good, #128a4b); }
+.fig-dark { fill: var(--sl-color-gray-2, #474747); }
+.fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
+.fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
+.fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.fig-on { fill: var(--fig-card, #fff); font-size: 13px; font-weight: 600; }
+.fig-line-good { fill: none; stroke: var(--fig-good, #128a4b); stroke-width: 3; stroke-linecap: round; }
+.fig-bar-shut { fill: none; stroke: var(--fig-alert, #d9283a); stroke-width: 3; stroke-linecap: round; }
+.fig-good { fill: var(--fig-good, #128a4b); font-weight: 600; }
+.fig-tip { fill: var(--sl-color-gray-3, #727272); }
+.fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
+.fig-tip-hot { fill: var(--fig-alert, #d9283a); }
+.fig-tip-warm { fill: var(--fig-warm, #c9560a); }
+.fig-under-left, .fig-under-control, .fig-under-head, .fig-under-right { stroke-width: 3; stroke-linecap: round; }
+.fig-under-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-under-control { stroke: var(--fig-warm, #c9560a); }
+.fig-under-head { stroke: var(--fig-good, #128a4b); }
+.fig-under-right { stroke: var(--sl-color-gray-3, #727272); }
+</style>
+<defs><marker id="test-forbidden-call-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="test-forbidden-call-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="test-forbidden-call-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker><marker id="test-forbidden-call-tip-warm" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-warm" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="640" height="450" rx="20"/>
+<text class="fig-kicker" x="24" y="34" text-anchor="start">THE MODEL SAYS</text>
+<text class="fig-kicker" x="344" y="34" text-anchor="start">THE TEST DOES</text>
+<rect class="fig-card" x="24" y="44" width="272" height="78" rx="10"/>
+<text class="fig-small" x="40" y="66.0" text-anchor="start">the start state</text>
+<text class="fig-mono" x="40" y="86.0" text-anchor="start">member(anna) member(ben)</text>
+<text class="fig-mono" x="40" y="106.0" text-anchor="start">book(onShelf)</text>
+<rect class="fig-card" x="344" y="44" width="272" height="78" rx="10"/>
+<text class="fig-mono" x="360" y="87.0" text-anchor="start">openLibrary(["anna", "ben"])</text>
+<path class="fig-line-accent" d="M302 83.0 338 83.0" marker-end="url(#test-forbidden-call-tip-accent)"/>
+<rect class="fig-card" x="24" y="134" width="272" height="40" rx="10"/>
+<text class="fig-mono" x="40" y="158.0" text-anchor="start">member-borrows(anna)</text>
+<rect class="fig-card" x="344" y="134" width="272" height="40" rx="10"/>
+<text class="fig-mono" x="360" y="158.0" text-anchor="start">borrowBook("anna")</text>
+<path class="fig-line-accent" d="M302 154.0 338 154.0" marker-end="url(#test-forbidden-call-tip-accent)"/>
+<rect class="fig-card fig-done" x="344" y="186" width="272" height="58" rx="10"/>
+<text class="fig-small" x="360" y="208.0" text-anchor="start">readLibrary() before the call</text>
+<text class="fig-mono" x="360" y="228.0" text-anchor="start">book: [{ lentTo: "anna" }]</text>
+<rect class="fig-card fig-ghost fig-hot" x="24" y="256" width="272" height="58" rx="10"/>
+<text class="fig-small" x="40" y="278.0" text-anchor="start">no step from this state</text>
+<text class="fig-mono" x="40" y="298.0" text-anchor="start">member-borrows(ben)</text>
+<rect class="fig-card fig-hot" x="344" y="256" width="272" height="58" rx="10"/>
+<text class="fig-small" x="360" y="278.0" text-anchor="start">the call the model forbids</text>
+<text class="fig-mono" x="360" y="298.0" text-anchor="start">borrowBook("ben")</text>
+<path class="fig-line-hot" d="M302 285.0 338 285.0" marker-end="url(#test-forbidden-call-tip-hot)"/>
+<rect class="fig-card fig-done" x="344" y="326" width="272" height="58" rx="10"/>
+<text class="fig-small" x="360" y="348.0" text-anchor="start">readLibrary() after the call</text>
+<text class="fig-mono" x="360" y="368.0" text-anchor="start">book: [{ lentTo: "anna" }]</text>
+<text class="fig-muted" x="24" y="410" text-anchor="start">The function may throw, return an error or do nothing. The test passes when the two</text>
+<text class="fig-muted" x="24" y="430" text-anchor="start">answers of readLibrary are equal, so the forbidden call left the state as it was.</text>
+</svg>

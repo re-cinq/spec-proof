@@ -41,6 +41,10 @@ STYLE = """
 .fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
 .fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
 .fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.fig-on { fill: var(--fig-card, #fff); font-size: 13px; font-weight: 600; }
+.fig-line-good { fill: none; stroke: var(--fig-good, #128a4b); stroke-width: 3; stroke-linecap: round; }
+.fig-bar-shut { fill: none; stroke: var(--fig-alert, #d9283a); stroke-width: 3; stroke-linecap: round; }
+.fig-good { fill: var(--fig-good, #128a4b); font-weight: 600; }
 .fig-tip { fill: var(--sl-color-gray-3, #727272); }
 .fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
 .fig-tip-hot { fill: var(--fig-alert, #d9283a); }
@@ -325,6 +329,7 @@ def gate_hole():
         "Broken: gate:G3. Ben is inside, and Ben has not paid.",
         " fig-hot",
         mono_titles=False,
+        scenes=[gate_scene(["anna", "ben"], [], None), gate_scene(["anna", "ben"], [], "anna", ["anna"]), gate_scene(["anna"], ["ben"], None, ["anna"])],
     )
 
 
@@ -344,6 +349,15 @@ def gate_loop():
         "Steps 5 and 6 can repeat forever. Anna has paid, and she is never inside: gate:G7 is broken.",
         " fig-hot",
         mono_titles=False,
+        scenes=[
+            gate_scene(["anna", "ben"], [], None),
+            gate_scene(["anna", "ben"], [], "anna", ["anna"]),
+            gate_scene(["anna", "ben"], [], None, ["anna"]),
+            gate_scene(["anna", "ben"], [], "ben", ["anna", "ben"]),
+            gate_scene(["anna"], ["ben"], None, ["anna", "ben"]),
+            gate_scene(["anna"], ["ben"], "anna", ["anna", "ben"]),
+            gate_scene(["anna"], ["ben"], None, ["anna", "ben"]),
+        ],
     )
 
 
@@ -507,6 +521,192 @@ def library_scene(where, reserved=None, refused=None):
             parts.append(text(places[refused], y + 10.5, "turned away", "fig-tiny fig-alert fig-strong"))
         return parts
     return draw
+
+
+def gate_scene(outside, inside, open_for, paid=()):
+    """The gate as a picture: the visitors outside on the left, the barrier in the middle, the visitors inside on the right, and a ticket over each one who paid."""
+    def draw(x, y):
+        ground = y + 56
+        hinge = x + 140
+        places = {**{name: x + 24 + 46 * place for place, name in enumerate(("anna", "ben")) if name in outside}, **{name: x + 226 - 46 * place for place, name in enumerate(inside)}}
+        bar = f'<path class="fig-line-good" d="M{hinge} {ground - 24}L{hinge - 16} {ground - 52}"/>' if open_for else f'<path class="fig-bar-shut" d="M{hinge} {ground - 24}H{hinge - 38}"/>'
+        parts = [
+            f'<path class="fig-ground" d="M{x} {ground}H{x + SCENE_WIDTH}"/>',
+            f'<rect class="fig-dark" x="{hinge - 3}" y="{ground - 30}" width="7" height="30" rx="2"/>',
+            bar,
+            text(hinge - 14, ground + 13, f"open for {open_for.capitalize()}" if open_for else "shut", "fig-tiny fig-strong"),
+        ]
+        for name, place in places.items():
+            parts += person(place, ground, name.capitalize())
+        for name in paid:
+            parts.append(f'<rect class="fig-ticket" x="{places[name] - 16}" y="{y}" width="32" height="14" rx="3"/>')
+            parts.append(text(places[name], y + 10.5, "paid", "fig-tiny"))
+        return parts
+    return draw
+
+
+def said_by(x, y, part, statement, alert=False):
+    return [text(x, y, part, "fig-tiny", "start"), text(x + 220, y, statement, "fig-tiny fig-alert fig-strong" if alert else "fig-tiny", "end")]
+
+
+def request_row(name, x, y, request, answers):
+    """A request and the status it is answered with. Two answers are two values for one request."""
+    parts = [text(x, y + 21, request, "fig-mono", "start"), arrow(name, x + 124, y + 16, x + 150, y + 16, "-hot" if len(answers) > 1 else "")]
+    for place, (status, statement, kind) in enumerate(answers):
+        left = x + 156 + place * 56
+        parts += [card(left, y, 48, 32, kind), text(left + 24, y + 21, status, "fig-mono"), text(left + 24, y + 46, statement, "fig-tiny")]
+    return parts
+
+
+def gate_screen():
+    name = "gate-screen"
+    wide = STEPS_WIDTH
+    parts = []
+    for x, title, kind in ((24, "WHILE THE GATE IS SHUT", ""), (332, "WHILE THE GATE IS OPEN", " fig-hot")):
+        parts += [
+            text(x, 34, title, "fig-kicker", "start"),
+            card(x, 44, 284, 236, kind),
+            f'<rect class="fig-chip" x="{x + 16}" y="60" width="252" height="134" rx="12"/>',
+        ]
+    shut, open_ = 24, 332
+    parts += [
+        *said_by(shut + 32, 80, "display", "gate:G4"),
+        card(shut + 32, 86, 220, 40),
+        text(shut + 142, 112, "Pay", "fig-label fig-strong"),
+        *said_by(shut + 32, 146, "pay-button", "gate:G6"),
+        f'<rect class="fig-blue" x="{shut + 32}" y="152" width="100" height="30" rx="8"/>',
+        text(shut + 82, 172, "Pay now", "fig-on"),
+        *request_row(name, shut + 16, 210, "POST /payments", [("200", "gate:G5", "")]),
+        *said_by(open_ + 32, 80, "display", "gate:G4 and gate:G7", True),
+        card(open_ + 32, 86, 220, 40, " fig-hot"),
+        text(open_ + 87, 112, "Go", "fig-label fig-strong fig-alert"),
+        f'<path class="fig-rule" d="M{open_ + 142} 92v28"/>',
+        text(open_ + 197, 112, "Welcome", "fig-label fig-strong fig-alert"),
+        *said_by(open_ + 32, 146, "pay-button", "gate:G6"),
+        f'<rect class="fig-ghost fig-wall" x="{open_ + 32}" y="152" width="100" height="30" rx="8"/>',
+        text(open_ + 82, 171, "hidden", "fig-tiny"),
+        *request_row(name, open_ + 16, 210, "POST /payments", [("409", "gate:G5", "")]),
+        text(wide / 2, 310, "CONFLICT  two values for label of screen display: gate:G4 against gate:G7", "fig-mono-small fig-alert fig-strong"),
+        text(wide / 2, 334, "The display has one label, and while the gate is open two statements give it two.", "fig-muted"),
+    ]
+    svg(name, 356, "The screen of the gate drawn in its two states. While the gate is shut the display reads Pay, the pay button reads Pay now and paying answers 200. While the gate is open the display is given two labels, Go and Welcome, the pay button is hidden and paying answers 409.", "\n".join(parts), wide)
+
+
+def library_screen():
+    name = "library-screen"
+    wide = STEPS_WIDTH
+    parts = [
+        text(24, 34, "THE BOOK PAGE WHILE THE BOOK IS HELD FOR BEN", "fig-kicker", "start"),
+        card(24, 44, 284, 236),
+        text(40, 68, "What the page shows", "fig-label fig-strong", "start"),
+        f'<rect class="fig-chip" x="40" y="80" width="252" height="184" rx="12"/>',
+        *book(56, 96),
+        text(78, 109, "The book", "fig-label", "start"),
+        text(56, 136, "slot book.action", "fig-tiny", "start"),
+        text(276, 136, "one part may sit here", "fig-tiny", "end"),
+        f'<rect class="fig-ghost fig-part-control" x="56" y="142" width="220" height="108" rx="8"/>',
+        f'<rect class="fig-blue" x="72" y="156" width="88" height="30" rx="8"/>',
+        text(116, 176, "Borrow", "fig-on"),
+        text(172, 175, "lending:L5", "fig-tiny", "start"),
+        card(72, 204, 88, 30, " fig-part-control"),
+        text(116, 224, "Held", "fig-label fig-strong"),
+        text(172, 223, "reservations:R7", "fig-tiny", "start"),
+        card(332, 44, 284, 236, " fig-hot"),
+        text(348, 68, "What the service answers", "fig-label fig-strong", "start"),
+        text(348, 104, "POST /loans", "fig-mono", "start"),
+        arrow(name, 394, 114, 394, 138, "-hot"),
+        arrow(name, 514, 114, 514, 138, "-hot"),
+    ]
+    for x, status, statement, meaning in ((348, "201", "lending:L6", "nobody has the book"), (468, "409", "reservations:R8", "the book is held")):
+        parts += [
+            card(x, 144, 92, 44, " fig-hot"),
+            text(x + 46, 172, status, "fig-mono fig-big"),
+            text(x + 46, 208, statement, "fig-tiny fig-strong"),
+            text(x + 46, 226, meaning, "fig-tiny"),
+        ]
+    parts += [
+        text(474, 260, "One request cannot have two answers.", "fig-small fig-alert"),
+        text(24, 310, "AMENDS    taken twice for slot book.action: lending:L5 against reservations:R7", "fig-mono-small fig-strong", "start"),
+        text(24, 330, "The reservations spec says that its R7 changes L5, so Held takes the place of Borrow.", "fig-muted", "start"),
+        text(24, 362, "CONFLICT  two values for status of request POST /loans: lending:L6 against reservations:R8", "fig-mono-small fig-alert fig-strong", "start"),
+        text(24, 382, "Nothing says which statement wins, so this one is still to settle.", "fig-muted", "start"),
+    ]
+    svg(name, 404, "The book page of the library while the book is held for Ben. The slot book.action is given two parts, the Borrow button of lending L5 and the Held mark of reservations R7. The request POST /loans is answered with 201 by lending L6 and with 409 by reservations R8.", "\n".join(parts), wide)
+
+
+SIDE_KINDS = {"": "", "same": " fig-done", "refused": " fig-hot", "none": " fig-ghost fig-hot"}
+
+
+def side_height(side):
+    caption, lines, _ = side
+    return 20 + (18 if caption else 0) + 20 * len(lines)
+
+
+def side_card(x, y, height, side):
+    caption, lines, kind = side
+    top = y + (height - side_height(side)) / 2 + 24
+    parts = [card(x, y, 272, height, SIDE_KINDS[kind])]
+    if caption:
+        parts.append(text(x + 16, top - 2, caption, "fig-small", "start"))
+        top += 18
+    return parts + [text(x + 16, top + 20 * line, words, "fig-mono", "start") for line, words in enumerate(lines)]
+
+
+def model_and_code(name, label, rows, ending):
+    """A test told as two columns: what the model says on the left, what is done to the code on the right.
+    A row is (left, link, right); a side is (caption, lines, kind) or None; a link is "calls", "same", "forbidden" or None."""
+    parts = [text(24, 34, "THE MODEL SAYS", "fig-kicker", "start"), text(344, 34, "THE TEST DOES", "fig-kicker", "start")]
+    y = 44
+    for left, link, right in rows:
+        height = max(side_height(side) for side in (left, right) if side)
+        middle = y + height / 2
+        parts += side_card(24, y, height, left) if left else []
+        parts += side_card(344, y, height, right) if right else []
+        if link == "calls":
+            parts.append(arrow(name, 302, middle, 338, middle, "-accent"))
+        if link == "forbidden":
+            parts.append(arrow(name, 302, middle, 338, middle, "-hot"))
+        if link == "same":
+            parts.append(text(320, middle + 7, "=", "fig-big fig-good"))
+        y += height + 12
+    closing = lines_of(ending.split(), 84)
+    parts += [text(24, y + 14 + 20 * line, words, "fig-muted", "start") for line, words in enumerate(closing)]
+    svg(name, y + 14 + 20 * len(closing), label, "\n".join(parts), STEPS_WIDTH)
+
+
+def call(words, kind=""):
+    return (None, [words], kind)
+
+
+def test_allowed_step():
+    model_and_code(
+        "test-allowed-step",
+        "One test of an allowed step, as two columns. The start state of the model sets off openLibrary, each of the three steps of the path sets off one function, and at the start and at the end what readLibrary returns is compared with the state of the model.",
+        [
+            (("the start state", ['member(anna) member(ben)', 'book(onShelf)'], ""), "calls", call('openLibrary(["anna", "ben"])')),
+            (("the start state, as plain values", ['member: ["anna", "ben"]', 'book: ["onShelf"]'], "same"), "same", ("readLibrary() returns", ['member: ["anna", "ben"]', 'book: ["onShelf"]'], "same")),
+            (call("member-borrows(anna)"), "calls", call('borrowBook("anna")')),
+            (call("member-reserves(ben, anna)"), "calls", call('reserveBook("ben")')),
+            (call("member-returns(anna)"), "calls", call('returnBook("anna")')),
+            (("the state after these three steps", ['book: [{ heldFor: "ben" }]', 'reserved: ["ben"]'], "same"), "same", ("readLibrary() returns", ['book: [{ heldFor: "ben" }]', 'reserved: ["ben"]'], "same")),
+        ],
+        "Each call takes its values from the model. The test passes when the code holds what the model expects, both at the start and after the last step.",
+    )
+
+
+def test_forbidden_call():
+    model_and_code(
+        "test-forbidden-call",
+        "One test of a forbidden call, as two columns. The path member-borrows(anna) is replayed, readLibrary is called and its answer kept, borrowBook is called for ben although the model has no such step, and readLibrary is called again. The two answers must be equal.",
+        [
+            (("the start state", ['member(anna) member(ben)', 'book(onShelf)'], ""), "calls", call('openLibrary(["anna", "ben"])')),
+            (call("member-borrows(anna)"), "calls", call('borrowBook("anna")')),
+            (None, None, ("readLibrary() before the call", ['book: [{ lentTo: "anna" }]'], "same")),
+            (("no step from this state", ["member-borrows(ben)"], "none"), "forbidden", ("the call the model forbids", ['borrowBook("ben")'], "refused")),
+            (None, None, ("readLibrary() after the call", ['book: [{ lentTo: "anna" }]'], "same")),
+        ],
+        "The function may throw, return an error or do nothing. The test passes when the two answers of readLibrary are equal, so the forbidden call left the state as it was.",
+    )
 
 
 CHIP_KINDS = {"": "", "one": " fig-part-left", "bag": " fig-part-control fig-dashed", "none": " fig-ghost fig-part-control"}
@@ -839,5 +1039,5 @@ def sorts_and_subsorts():
     ]
     svg(name, 280, "The sort Fact drawn inside the sort State, and the sort Car apart from both. The operator parked leads from a car to a fact.", "\n".join(parts))
 
-for draw in (equation_and_rule, term_tree, peano_reduction, account_path, turing_run, library_hole, library_break, library_amendment, library_deadlock, gate_hole, gate_loop, one_more, parked_cars, garage_sign, garage_rewrite, garage_search, match_one, match_rest, match_one_fact, match_two_ways, match_same_name, account_search, turing_machine, soup_matching, library_contradiction, drift, sorts_and_subsorts):
+for draw in (equation_and_rule, term_tree, peano_reduction, account_path, turing_run, library_hole, library_break, library_amendment, library_deadlock, gate_hole, gate_loop, gate_screen, library_screen, test_allowed_step, test_forbidden_call, one_more, parked_cars, garage_sign, garage_rewrite, garage_search, match_one, match_rest, match_one_fact, match_two_ways, match_same_name, account_search, turing_machine, soup_matching, library_contradiction, drift, sorts_and_subsorts):
     draw()

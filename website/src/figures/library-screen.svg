@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 640 404" role="img" aria-label="The book page of the library while the book is held for Ben. The slot book.action is given two parts, the Borrow button of lending L5 and the Held mark of reservations R7. The request POST /loans is answered with 201 by lending L6 and with 409 by reservations R8.">
+<style>
+.fig { font-family: var(--sl-font, system-ui, sans-serif); }
+:where(.fig) text { fill: var(--sl-color-white, #0b0b0b); font-size: 14px; }
+.fig-panel { fill: var(--fig-panel, #f3f5ff); }
+.fig-card { fill: var(--fig-card, #fff); stroke: var(--fig-stroke, #d5dbf5); }
+.fig-chip { fill: var(--fig-panel, #f3f5ff); }
+.fig-ghost { fill: none; stroke-dasharray: 4 4; }
+.fig-dashed { stroke-dasharray: 5 4; }
+.fig-hot, .fig-done, .fig-part-left, .fig-part-head, .fig-part-control { stroke-width: 2; }
+.fig-hot { stroke: var(--fig-alert, #d9283a); }
+.fig-done, .fig-part-head { stroke: var(--fig-good, #128a4b); }
+.fig-part-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-part-control { stroke: var(--fig-warm, #c9560a); }
+.fig-mono, .fig-mono-small { font-family: var(--__sl-font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: 13px; }
+.fig-mono-small { font-size: 11px; fill: var(--sl-color-gray-2, #474747); }
+.fig-big { font-size: 20px; }
+.fig-strong { font-weight: 600; }
+.fig-kicker { font-family: var(--font-headings, system-ui, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; fill: var(--fig-accent, #4a55cc); }
+.fig-muted, .fig-small { fill: var(--sl-color-gray-3, #727272); font-size: 13px; }
+.fig-small { font-size: 12px; }
+.fig-accent { fill: var(--fig-accent, #4a55cc); font-weight: 600; }
+.fig-alert { fill: var(--fig-alert, #d9283a); }
+.fig-line, .fig-line-accent, .fig-line-hot, .fig-rule { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 1.5; }
+.fig-rule { stroke: var(--fig-stroke, #d5dbf5); stroke-dasharray: 3 5; }
+.fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
+.fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
+.fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
+.fig-wall { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 2; stroke-linejoin: round; }
+.fig-ground { stroke: var(--fig-stroke, #d5dbf5); stroke-width: 2; }
+.fig-blue { fill: var(--fig-accent, #4a55cc); }
+.fig-orange { fill: var(--fig-warm, #c9560a); }
+.fig-green { fill: var(--fig-good, #128a4b); }
+.fig-dark { fill: var(--sl-color-gray-2, #474747); }
+.fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
+.fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
+.fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.fig-on { fill: var(--fig-card, #fff); font-size: 13px; font-weight: 600; }
+.fig-line-good { fill: none; stroke: var(--fig-good, #128a4b); stroke-width: 3; stroke-linecap: round; }
+.fig-bar-shut { fill: none; stroke: var(--fig-alert, #d9283a); stroke-width: 3; stroke-linecap: round; }
+.fig-good { fill: var(--fig-good, #128a4b); font-weight: 600; }
+.fig-tip { fill: var(--sl-color-gray-3, #727272); }
+.fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
+.fig-tip-hot { fill: var(--fig-alert, #d9283a); }
+.fig-tip-warm { fill: var(--fig-warm, #c9560a); }
+.fig-under-left, .fig-under-control, .fig-under-head, .fig-under-right { stroke-width: 3; stroke-linecap: round; }
+.fig-under-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-under-control { stroke: var(--fig-warm, #c9560a); }
+.fig-under-head { stroke: var(--fig-good, #128a4b); }
+.fig-under-right { stroke: var(--sl-color-gray-3, #727272); }
+</style>
+<defs><marker id="library-screen-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="library-screen-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="library-screen-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker><marker id="library-screen-tip-warm" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-warm" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="640" height="404" rx="20"/>
+<text class="fig-kicker" x="24" y="34" text-anchor="start">THE BOOK PAGE WHILE THE BOOK IS HELD FOR BEN</text>
+<rect class="fig-card" x="24" y="44" width="284" height="236" rx="10"/>
+<text class="fig-label fig-strong" x="40" y="68" text-anchor="start">What the page shows</text>
+<rect class="fig-chip" x="40" y="80" width="252" height="184" rx="12"/>
+<rect class="fig-blue" x="56" y="96" width="12" height="16" rx="2"/>
+<path class="fig-glass" d="M59 100h6v2h-6z"/>
+<text class="fig-label" x="78" y="109" text-anchor="start">The book</text>
+<text class="fig-tiny" x="56" y="136" text-anchor="start">slot book.action</text>
+<text class="fig-tiny" x="276" y="136" text-anchor="end">one part may sit here</text>
+<rect class="fig-ghost fig-part-control" x="56" y="142" width="220" height="108" rx="8"/>
+<rect class="fig-blue" x="72" y="156" width="88" height="30" rx="8"/>
+<text class="fig-on" x="116" y="176" text-anchor="middle">Borrow</text>
+<text class="fig-tiny" x="172" y="175" text-anchor="start">lending:L5</text>
+<rect class="fig-card fig-part-control" x="72" y="204" width="88" height="30" rx="10"/>
+<text class="fig-label fig-strong" x="116" y="224" text-anchor="middle">Held</text>
+<text class="fig-tiny" x="172" y="223" text-anchor="start">reservations:R7</text>
+<rect class="fig-card fig-hot" x="332" y="44" width="284" height="236" rx="10"/>
+<text class="fig-label fig-strong" x="348" y="68" text-anchor="start">What the service answers</text>
+<text class="fig-mono" x="348" y="104" text-anchor="start">POST /loans</text>
+<path class="fig-line-hot" d="M394 114 394 138" marker-end="url(#library-screen-tip-hot)"/>
+<path class="fig-line-hot" d="M514 114 514 138" marker-end="url(#library-screen-tip-hot)"/>
+<rect class="fig-card fig-hot" x="348" y="144" width="92" height="44" rx="10"/>
+<text class="fig-mono fig-big" x="394" y="172" text-anchor="middle">201</text>
+<text class="fig-tiny fig-strong" x="394" y="208" text-anchor="middle">lending:L6</text>
+<text class="fig-tiny" x="394" y="226" text-anchor="middle">nobody has the book</text>
+<rect class="fig-card fig-hot" x="468" y="144" width="92" height="44" rx="10"/>
+<text class="fig-mono fig-big" x="514" y="172" text-anchor="middle">409</text>
+<text class="fig-tiny fig-strong" x="514" y="208" text-anchor="middle">reservations:R8</text>
+<text class="fig-tiny" x="514" y="226" text-anchor="middle">the book is held</text>
+<text class="fig-small fig-alert" x="474" y="260" text-anchor="middle">One request cannot have two answers.</text>
+<text class="fig-mono-small fig-strong" x="24" y="310" text-anchor="start">AMENDS    taken twice for slot book.action: lending:L5 against reservations:R7</text>
+<text class="fig-muted" x="24" y="330" text-anchor="start">The reservations spec says that its R7 changes L5, so Held takes the place of Borrow.</text>
+<text class="fig-mono-small fig-alert fig-strong" x="24" y="362" text-anchor="start">CONFLICT  two values for status of request POST /loans: lending:L6 against reservations:R8</text>
+<text class="fig-muted" x="24" y="382" text-anchor="start">Nothing says which statement wins, so this one is still to settle.</text>
+</svg>

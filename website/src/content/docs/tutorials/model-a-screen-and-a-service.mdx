@@ -5,6 +5,8 @@ sidebar:
   order: 5
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 You will add a display, a pay button and a payment request to the gate of the [first model](/spec-proof/tutorials/write-your-first-model/), and see the check catch two statements that give one label two values. The finished files are in `examples/tutorials/gate/`.
 
 ## 1. Four more statements
@@ -97,6 +99,8 @@ holes
   ok        gate:G3
 1 to settle
 ```
+
+<Figure name="gate-screen" caption="What the four statements say of the screen and of the request, in the two states of the gate. Only the open gate has the conflict." />
 
 G4 and G7 give the label of one part two values in one state. The check looked at what is said in *every* one of the 8 states, so a conflict that only shows up after three steps is found as well.
 
