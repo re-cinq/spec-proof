@@ -26,6 +26,15 @@
 .fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
 .fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
 .fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
+.fig-wall { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 2; stroke-linejoin: round; }
+.fig-ground { stroke: var(--fig-stroke, #d5dbf5); stroke-width: 2; }
+.fig-blue { fill: var(--fig-accent, #4a55cc); }
+.fig-orange { fill: var(--fig-warm, #c9560a); }
+.fig-green { fill: var(--fig-good, #128a4b); }
+.fig-dark { fill: var(--sl-color-gray-2, #474747); }
+.fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
+.fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
+.fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
 .fig-tip { fill: var(--sl-color-gray-3, #727272); }
 .fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
 .fig-tip-hot { fill: var(--fig-alert, #d9283a); }
@@ -40,24 +49,24 @@
 <rect class="fig-panel" width="640" height="436" rx="20"/>
 <text class="fig-kicker" x="24" y="34" text-anchor="start">START</text>
 <rect class="fig-card" x="24" y="44" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="69" text-anchor="start"><tspan class="fig-accent">next(next(zero)) plus next(next(zero))</tspan></text>
+<text class="fig-mono" x="44" y="69.0" text-anchor="start"><tspan class="fig-accent">next(next(zero)) plus next(next(zero))</tspan></text>
 <path class="fig-line-accent" d="M56 90 56 142" marker-end="url(#peano-reduction-tip-accent)"/>
 <text class="fig-kicker" x="80" y="110" text-anchor="start">STEP 1</text>
 <text class="fig-mono" x="144" y="110" text-anchor="start">eq next(LEFT) plus RIGHT = next(LEFT plus RIGHT)</text>
 <text class="fig-small" x="80" y="132" text-anchor="start">fits the highlighted part: LEFT is next(zero), RIGHT is next(next(zero))</text>
 <rect class="fig-card" x="24" y="146" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="171" text-anchor="start">next(<tspan class="fig-accent">next(zero) plus next(next(zero))</tspan>)</text>
+<text class="fig-mono" x="44" y="171.0" text-anchor="start">next(<tspan class="fig-accent">next(zero) plus next(next(zero))</tspan>)</text>
 <path class="fig-line-accent" d="M56 192 56 244" marker-end="url(#peano-reduction-tip-accent)"/>
 <text class="fig-kicker" x="80" y="212" text-anchor="start">STEP 2</text>
 <text class="fig-mono" x="144" y="212" text-anchor="start">eq next(LEFT) plus RIGHT = next(LEFT plus RIGHT)</text>
 <text class="fig-small" x="80" y="234" text-anchor="start">fits the highlighted part: LEFT is zero, RIGHT is next(next(zero))</text>
 <rect class="fig-card" x="24" y="248" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="273" text-anchor="start">next(next(<tspan class="fig-accent">zero plus next(next(zero))</tspan>))</text>
+<text class="fig-mono" x="44" y="273.0" text-anchor="start">next(next(<tspan class="fig-accent">zero plus next(next(zero))</tspan>))</text>
 <path class="fig-line-accent" d="M56 294 56 346" marker-end="url(#peano-reduction-tip-accent)"/>
 <text class="fig-kicker" x="80" y="314" text-anchor="start">STEP 3</text>
 <text class="fig-mono" x="144" y="314" text-anchor="start">eq zero plus RIGHT = RIGHT</text>
 <text class="fig-small" x="80" y="336" text-anchor="start">fits the highlighted part: RIGHT is next(next(zero))</text>
 <rect class="fig-card fig-done" x="24" y="350" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="375" text-anchor="start">next(next(next(next(zero))))</text>
+<text class="fig-mono" x="44" y="375.0" text-anchor="start">next(next(next(next(zero))))</text>
 <text class="fig-muted" x="44" y="416" text-anchor="start">No equation fits any part of this term, so it is the answer: four.</text>
 </svg>

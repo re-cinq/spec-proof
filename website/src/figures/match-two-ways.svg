@@ -26,6 +26,15 @@
 .fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
 .fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
 .fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
+.fig-wall { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 2; stroke-linejoin: round; }
+.fig-ground { stroke: var(--fig-stroke, #d5dbf5); stroke-width: 2; }
+.fig-blue { fill: var(--fig-accent, #4a55cc); }
+.fig-orange { fill: var(--fig-warm, #c9560a); }
+.fig-green { fill: var(--fig-good, #128a4b); }
+.fig-dark { fill: var(--sl-color-gray-2, #474747); }
+.fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
+.fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
+.fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
 .fig-tip { fill: var(--sl-color-gray-3, #727272); }
 .fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
 .fig-tip-hot { fill: var(--fig-alert, #d9283a); }

@@ -32,6 +32,15 @@ STYLE = """
 .fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
 .fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
 .fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
+.fig-wall { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 2; stroke-linejoin: round; }
+.fig-ground { stroke: var(--fig-stroke, #d5dbf5); stroke-width: 2; }
+.fig-blue { fill: var(--fig-accent, #4a55cc); }
+.fig-orange { fill: var(--fig-warm, #c9560a); }
+.fig-green { fill: var(--fig-good, #128a4b); }
+.fig-dark { fill: var(--sl-color-gray-2, #474747); }
+.fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
+.fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
+.fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
 .fig-tip { fill: var(--sl-color-gray-3, #727272); }
 .fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
 .fig-tip-hot { fill: var(--fig-alert, #d9283a); }
@@ -149,16 +158,23 @@ def facts(words):
     return [changed(fact[1:]) if fact.startswith("*") else fact for fact in words.split()]
 
 
-def steps(name, label, rows, ending, ending_kind=" fig-done", mono_titles=True):
+SCENE_WIDTH = 250
+SCENE_HEIGHT = 74
+
+
+def steps(name, label, rows, ending, ending_kind=" fig-done", mono_titles=True, scenes=None):
     """A run told step by step: each state in a card, and beside each arrow what was applied and why it fits.
     Everything starts at the same left edge, so that a state can be compared with the one above it."""
     parts = [text(24, 34, "START", "fig-kicker", "start")]
     y = 44
     for index, (state, step) in enumerate(rows):
-        lines = [state] if isinstance(state, str) else lines_of(state, 68)
-        height = 40 + 20 * (len(lines) - 1)
+        lines = [state] if isinstance(state, str) else lines_of(state, 38 if scenes else 68)
+        height = max(40 + 20 * (len(lines) - 1), SCENE_HEIGHT + 20 if scenes else 0)
+        top = y + (height - 20 * len(lines)) / 2 + 15
         parts.append(card(24, y, STEPS_WIDTH - 48, height, "" if step else ending_kind))
-        parts += [text(44, y + 25 + 20 * line, words, "fig-mono", "start") for line, words in enumerate(lines)]
+        parts += [text(44, top + 20 * line, words, "fig-mono", "start") for line, words in enumerate(lines)]
+        if scenes:
+            parts += scenes[index](STEPS_WIDTH - 36 - SCENE_WIDTH, y + (height - SCENE_HEIGHT) / 2)
         y += height
         if step is None:
             closing = lines_of(ending.split(), 84)
@@ -239,6 +255,7 @@ def library_hole():
         "Broken: reservations:R6. The book is held for Ben, and Ben has no reservation.",
         " fig-hot",
         mono_titles=False,
+        scenes=[library_scene("shelf"), library_scene(("lent", "anna")), library_scene(("lent", "anna"), reserved="ben"), library_scene(("held", "ben"), reserved="ben"), library_scene(("held", "ben"))],
     )
 
 
@@ -256,6 +273,7 @@ def library_break():
         "Broken: lending:L3. Nobody has the book, Anna asked for it, and she did not get it.",
         " fig-hot",
         mono_titles=False,
+        scenes=[library_scene("shelf"), library_scene(("lent", "anna")), library_scene(("lent", "anna"), reserved="ben"), library_scene(("held", "ben"), reserved="ben"), library_scene(("held", "ben"), reserved="ben", refused="anna")],
     )
 
 
@@ -272,6 +290,7 @@ def library_amendment():
         "Broken: reservations:R3. The book is on the shelf while Ben has a reservation, so the change to lending:L4 is needed.",
         " fig-hot",
         mono_titles=False,
+        scenes=[library_scene("shelf"), library_scene(("lent", "anna")), library_scene(("lent", "anna"), reserved="ben"), library_scene("shelf", reserved="ben")],
     )
 
 
@@ -290,6 +309,7 @@ def library_deadlock():
         "Deadlock: no rule fits this state, so it lasts forever. The book is held and is never collected: reservations:R9 is broken.",
         " fig-hot",
         mono_titles=False,
+        scenes=[library_scene("shelf"), library_scene(("lent", "anna")), library_scene(("lent", "anna"), reserved="ben"), library_scene(("held", "ben"), reserved="ben"), library_scene(("held", "ben")), library_scene(("held", "ben"), refused="anna")],
     )
 
 
@@ -384,35 +404,109 @@ def garage_rewrite():
             ("outside(van) " + changed("parked(mini) free(0)"), None),
         ],
         "The limit of one rule is used up, so the machine stops and prints this state. It took the mini, and it could as well have taken the van.",
+        scenes=[garage_scene(["mini", "van"], [], 1), garage_scene([None, "van"], ["mini"], 0)],
     )
 
 
 def garage_search():
     name = "garage-search"
     wide = STEPS_WIDTH
+
+    def state_card(x, y, words, scene, kind=""):
+        return [card(x, y, 284, 118, kind), *scene(x + 17, y + 8), text(x + 142, y + 106, words, "fig-mono")]
+
     parts = [
         text(24, 34, "START", "fig-kicker", "start"),
-        card(150, 44, 340, 40),
-        text(320, 69, "outside(mini) outside(van) free(1)", "fig-mono"),
-        arrow(name, 250, 90, 172, 148, "-accent"),
-        arrow(name, 390, 90, 468, 148, "-accent"),
-        text(176, 112, "drive-in", "fig-mono", "end"),
-        text(176, 130, "CAR is mini", "fig-small", "end"),
-        text(464, 112, "drive-in", "fig-mono", "start"),
-        text(464, 130, "CAR is van", "fig-small", "start"),
+        *state_card(178, 44, "outside(mini) outside(van) free(1)", garage_scene(["mini", "van"], [], 1)),
+        arrow(name, 250, 168, 172, 226, "-accent"),
+        arrow(name, 390, 168, 468, 226, "-accent"),
+        text(176, 190, "drive-in", "fig-mono", "end"),
+        text(176, 208, "CAR is mini", "fig-small", "end"),
+        text(464, 190, "drive-in", "fig-mono", "start"),
+        text(464, 208, "CAR is van", "fig-small", "start"),
     ]
-    for x, number, state in ((24, 1, "outside(van) " + changed("parked(mini) free(0)")), (332, 2, "outside(mini) " + changed("parked(van) free(0)"))):
-        parts += [
-            card(x, 154, 284, 40, " fig-done"),
-            text(x + 142, 179, state, "fig-mono"),
-            text(x + 142, 220, f"SOLUTION {number}", "fig-kicker"),
-            text(x + 142, 240, "It has free(0), so it is full.", "fig-small"),
-        ]
+    solutions = (
+        (24, 1, "outside(van) " + changed("parked(mini) free(0)"), garage_scene([None, "van"], ["mini"], 0)),
+        (332, 2, "outside(mini) " + changed("parked(van) free(0)"), garage_scene(["mini"], ["van"], 0)),
+    )
+    for x, number, words, scene in solutions:
+        parts += state_card(x, 232, words, scene, " fig-done")
+        parts += [text(x + 142, 376, f"SOLUTION {number}", "fig-kicker"), text(x + 142, 396, "It has free(0), so it is full.", "fig-small")]
     parts += [
-        text(wide / 2, 276, "From each of the two, drive-out leads back to the start, so no new state turns up.", "fig-muted"),
-        text(wide / 2, 296, "These three states are all there are, and in none of them are both cars parked.", "fig-muted"),
+        text(wide / 2, 432, "From each of the two, drive-out leads back to the start, so no new state turns up.", "fig-muted"),
+        text(wide / 2, 452, "These three states are all there are, and in none of them are both cars parked.", "fig-muted"),
     ]
-    svg(name, 320, "The three states of the garage with one space: the start, and the two states with one car parked, which are the two solutions of the search for a full garage.", "\n".join(parts), wide)
+    svg(name, 476, "The three states of the garage with one space, each drawn with its cars: the start with both cars outside, and the two states with one car parked, which are the two solutions of the search for a full garage.", "\n".join(parts), wide)
+
+
+def car(x, ground, name):
+    """A car standing on the ground with its left end at x: the mini is low and blue, the van is tall and orange."""
+    colour, cabin = ("fig-blue", f'<path class="fig-blue" d="M{x + 10} {ground - 18}l5 -9h14l6 9z"/>') if name == "mini" else ("fig-orange", f'<rect class="fig-orange" x="{x}" y="{ground - 30}" width="30" height="14" rx="3"/>')
+    window = f'<rect class="fig-glass" x="{x + 16}" y="{ground - 25}" width="11" height="6" rx="1.5"/>' if name == "mini" else f'<rect class="fig-glass" x="{x + 4}" y="{ground - 27}" width="22" height="7" rx="1.5"/>'
+    return [
+        cabin,
+        f'<rect class="{colour}" x="{x}" y="{ground - 19}" width="44" height="13" rx="4"/>',
+        window,
+        f'<circle class="fig-dark" cx="{x + 10}" cy="{ground - 5}" r="5"/><circle class="fig-dark" cx="{x + 34}" cy="{ground - 5}" r="5"/>',
+        text(x + 22, ground + 13, name, "fig-tiny"),
+    ]
+
+
+def garage_scene(outside, parked, free):
+    """The garage as a picture: the cars outside on the left, the building with its one space on the right, and its sign."""
+    def draw(x, y):
+        ground = y + 56
+        parts = [
+            f'<path class="fig-ground" d="M{x} {ground}H{x + SCENE_WIDTH}"/>',
+            f'<path class="fig-wall" d="M{x + 160} {ground}V{y + 14}l38 -12l38 12V{ground}"/>',
+            text(x + 198, y + 23, "free: " + str(free) if free else "full", "fig-tiny fig-strong"),
+        ]
+        for place, name in enumerate(outside):
+            parts += car(x + 8 + place * 62, ground, name) if name else []
+        for name in parked:
+            parts += car(x + 176, ground, name)
+        return parts
+    return draw
+
+
+def person(x, ground, name):
+    return [
+        f'<circle class="fig-dark" cx="{x}" cy="{ground - 34}" r="7"/>',
+        f'<path class="fig-dark" d="M{x - 10} {ground}v-14a10 10 0 0 1 20 0v14z"/>',
+        text(x, ground + 13, name, "fig-tiny"),
+    ]
+
+
+def book(x, y):
+    return [f'<rect class="fig-blue" x="{x}" y="{y}" width="12" height="16" rx="2"/>', f'<path class="fig-glass" d="M{x + 3} {y + 4}h6v2h-6z"/>']
+
+
+def library_scene(where, reserved=None, refused=None):
+    """The library as a picture: the shelf, Anna and Ben, the one book where it is, and who has a reservation or was turned away."""
+    def draw(x, y):
+        ground = y + 56
+        places = {"anna": x + 146, "ben": x + 214}
+        parts = [
+            f'<path class="fig-ground" d="M{x} {ground}H{x + SCENE_WIDTH}"/>',
+            f'<path class="fig-wall" d="M{x + 8} {ground}V{y + 8}h44V{ground}M{x + 8} {y + 32}h44"/>',
+            text(x + 24, ground + 13, "shelf", "fig-tiny"),
+        ]
+        parts += person(places["anna"], ground, "Anna") + person(places["ben"], ground, "Ben")
+        kind, who = where if isinstance(where, tuple) else (where, None)
+        if kind == "shelf":
+            parts += book(x + 16, y + 16)
+        if kind == "lent":
+            parts += book(places[who] + 12, ground - 26)
+        if kind == "held":
+            parts += [f'<path class="fig-wall" d="M{x + 64} {ground}v-16h30v16"/>'] + book(x + 73, ground - 32)
+            parts.append(text(x + 80, ground + 13, f"held for {who.capitalize()}", "fig-tiny fig-strong"))
+        if reserved:
+            parts.append(f'<rect class="fig-ticket" x="{places[reserved] - 26}" y="{y}" width="52" height="14" rx="3"/>')
+            parts.append(text(places[reserved], y + 10.5, "reserved", "fig-tiny"))
+        if refused:
+            parts.append(text(places[refused], y + 10.5, "turned away", "fig-tiny fig-alert fig-strong"))
+        return parts
+    return draw
 
 
 CHIP_KINDS = {"": "", "one": " fig-part-left", "bag": " fig-part-control fig-dashed", "none": " fig-ghost fig-part-control"}

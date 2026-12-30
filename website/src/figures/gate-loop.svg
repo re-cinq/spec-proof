@@ -26,6 +26,15 @@
 .fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
 .fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
 .fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
+.fig-wall { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 2; stroke-linejoin: round; }
+.fig-ground { stroke: var(--fig-stroke, #d5dbf5); stroke-width: 2; }
+.fig-blue { fill: var(--fig-accent, #4a55cc); }
+.fig-orange { fill: var(--fig-warm, #c9560a); }
+.fig-green { fill: var(--fig-good, #128a4b); }
+.fig-dark { fill: var(--sl-color-gray-2, #474747); }
+.fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
+.fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
+.fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
 .fig-tip { fill: var(--sl-color-gray-3, #727272); }
 .fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
 .fig-tip-hot { fill: var(--fig-alert, #d9283a); }
@@ -40,49 +49,49 @@
 <rect class="fig-panel" width="640" height="882" rx="20"/>
 <text class="fig-kicker" x="24" y="34" text-anchor="start">START</text>
 <rect class="fig-card" x="24" y="44" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="69" text-anchor="start">outside(Visitor.anna) outside(Visitor.ben) gate(Gate.shut)</text>
+<text class="fig-mono" x="44" y="69.0" text-anchor="start">outside(Visitor.anna) outside(Visitor.ben) gate(Gate.shut)</text>
 <path class="fig-line-accent" d="M56 90 56 142" marker-end="url(#gate-loop-tip-accent)"/>
 <text class="fig-kicker" x="80" y="110" text-anchor="start">STEP 1</text>
 <text class="fig-label fig-strong" x="144" y="110" text-anchor="start">A visitor pays.</text>
 <text class="fig-small" x="80" y="132" text-anchor="start">The rule visitor-pays fires. Anna has paid, and the gate is open for Anna.</text>
 <rect class="fig-card" x="24" y="146" width="592" height="60" rx="10"/>
-<text class="fig-mono" x="44" y="171" text-anchor="start">outside(Visitor.anna) outside(Visitor.ben) <tspan class="fig-accent">paid(Visitor.anna)</tspan></text>
-<text class="fig-mono" x="44" y="191" text-anchor="start"><tspan class="fig-accent">gate(openFor(Visitor.anna))</tspan></text>
+<text class="fig-mono" x="44" y="171.0" text-anchor="start">outside(Visitor.anna) outside(Visitor.ben) <tspan class="fig-accent">paid(Visitor.anna)</tspan></text>
+<text class="fig-mono" x="44" y="191.0" text-anchor="start"><tspan class="fig-accent">gate(openFor(Visitor.anna))</tspan></text>
 <path class="fig-line-accent" d="M56 212 56 264" marker-end="url(#gate-loop-tip-accent)"/>
 <text class="fig-kicker" x="80" y="232" text-anchor="start">STEP 2</text>
 <text class="fig-label fig-strong" x="144" y="232" text-anchor="start">The gate shuts again.</text>
 <text class="fig-small" x="80" y="254" text-anchor="start">The rule gate-shuts-again fires before Anna walks in.</text>
 <rect class="fig-card" x="24" y="268" width="592" height="60" rx="10"/>
-<text class="fig-mono" x="44" y="293" text-anchor="start">outside(Visitor.anna) outside(Visitor.ben) paid(Visitor.anna)</text>
-<text class="fig-mono" x="44" y="313" text-anchor="start"><tspan class="fig-accent">gate(Gate.shut)</tspan></text>
+<text class="fig-mono" x="44" y="293.0" text-anchor="start">outside(Visitor.anna) outside(Visitor.ben) paid(Visitor.anna)</text>
+<text class="fig-mono" x="44" y="313.0" text-anchor="start"><tspan class="fig-accent">gate(Gate.shut)</tspan></text>
 <path class="fig-line-accent" d="M56 334 56 386" marker-end="url(#gate-loop-tip-accent)"/>
 <text class="fig-kicker" x="80" y="354" text-anchor="start">STEP 3</text>
 <text class="fig-label fig-strong" x="144" y="354" text-anchor="start">A visitor pays.</text>
 <text class="fig-small" x="80" y="376" text-anchor="start">The rule visitor-pays fires. Ben has paid, and the gate is open for Ben.</text>
 <rect class="fig-card" x="24" y="390" width="592" height="60" rx="10"/>
-<text class="fig-mono" x="44" y="415" text-anchor="start">outside(Visitor.anna) outside(Visitor.ben) paid(Visitor.anna)</text>
-<text class="fig-mono" x="44" y="435" text-anchor="start"><tspan class="fig-accent">paid(Visitor.ben)</tspan> <tspan class="fig-accent">gate(openFor(Visitor.ben))</tspan></text>
+<text class="fig-mono" x="44" y="415.0" text-anchor="start">outside(Visitor.anna) outside(Visitor.ben) paid(Visitor.anna)</text>
+<text class="fig-mono" x="44" y="435.0" text-anchor="start"><tspan class="fig-accent">paid(Visitor.ben)</tspan> <tspan class="fig-accent">gate(openFor(Visitor.ben))</tspan></text>
 <path class="fig-line-accent" d="M56 456 56 508" marker-end="url(#gate-loop-tip-accent)"/>
 <text class="fig-kicker" x="80" y="476" text-anchor="start">STEP 4</text>
 <text class="fig-label fig-strong" x="144" y="476" text-anchor="start">A visitor walks in.</text>
 <text class="fig-small" x="80" y="498" text-anchor="start">The rule visitor-walks-in fires. Ben is inside, and the gate is shut.</text>
 <rect class="fig-card" x="24" y="512" width="592" height="60" rx="10"/>
-<text class="fig-mono" x="44" y="537" text-anchor="start">outside(Visitor.anna) <tspan class="fig-accent">inside(Visitor.ben)</tspan> paid(Visitor.anna)</text>
-<text class="fig-mono" x="44" y="557" text-anchor="start">paid(Visitor.ben) <tspan class="fig-accent">gate(Gate.shut)</tspan></text>
+<text class="fig-mono" x="44" y="537.0" text-anchor="start">outside(Visitor.anna) <tspan class="fig-accent">inside(Visitor.ben)</tspan> paid(Visitor.anna)</text>
+<text class="fig-mono" x="44" y="557.0" text-anchor="start">paid(Visitor.ben) <tspan class="fig-accent">gate(Gate.shut)</tspan></text>
 <path class="fig-line-accent" d="M56 578 56 630" marker-end="url(#gate-loop-tip-accent)"/>
 <text class="fig-kicker" x="80" y="598" text-anchor="start">STEP 5</text>
 <text class="fig-label fig-strong" x="144" y="598" text-anchor="start">A visitor pays.</text>
 <text class="fig-small" x="80" y="620" text-anchor="start">The rule visitor-pays fires. Anna pays a second time, and the gate is open for Anna.</text>
 <rect class="fig-card" x="24" y="634" width="592" height="60" rx="10"/>
-<text class="fig-mono" x="44" y="659" text-anchor="start">outside(Visitor.anna) inside(Visitor.ben) paid(Visitor.anna)</text>
-<text class="fig-mono" x="44" y="679" text-anchor="start">paid(Visitor.ben) <tspan class="fig-accent">gate(openFor(Visitor.anna))</tspan></text>
+<text class="fig-mono" x="44" y="659.0" text-anchor="start">outside(Visitor.anna) inside(Visitor.ben) paid(Visitor.anna)</text>
+<text class="fig-mono" x="44" y="679.0" text-anchor="start">paid(Visitor.ben) <tspan class="fig-accent">gate(openFor(Visitor.anna))</tspan></text>
 <path class="fig-line-accent" d="M56 700 56 752" marker-end="url(#gate-loop-tip-accent)"/>
 <text class="fig-kicker" x="80" y="720" text-anchor="start">STEP 6</text>
 <text class="fig-label fig-strong" x="144" y="720" text-anchor="start">The gate shuts again.</text>
 <text class="fig-small" x="80" y="742" text-anchor="start">The rule gate-shuts-again fires, and the model is back in the state before step 5.</text>
 <rect class="fig-card fig-hot" x="24" y="756" width="592" height="60" rx="10"/>
-<text class="fig-mono" x="44" y="781" text-anchor="start">outside(Visitor.anna) inside(Visitor.ben) paid(Visitor.anna)</text>
-<text class="fig-mono" x="44" y="801" text-anchor="start">paid(Visitor.ben) <tspan class="fig-accent">gate(Gate.shut)</tspan></text>
+<text class="fig-mono" x="44" y="781.0" text-anchor="start">outside(Visitor.anna) inside(Visitor.ben) paid(Visitor.anna)</text>
+<text class="fig-mono" x="44" y="801.0" text-anchor="start">paid(Visitor.ben) <tspan class="fig-accent">gate(Gate.shut)</tspan></text>
 <text class="fig-muted fig-alert" x="44" y="842" text-anchor="start">Steps 5 and 6 can repeat forever. Anna has paid, and she is never inside: gate:G7 is</text>
 <text class="fig-muted fig-alert" x="44" y="862" text-anchor="start">broken.</text>
 </svg>

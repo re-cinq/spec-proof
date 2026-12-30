@@ -26,6 +26,15 @@
 .fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
 .fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
 .fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
+.fig-wall { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 2; stroke-linejoin: round; }
+.fig-ground { stroke: var(--fig-stroke, #d5dbf5); stroke-width: 2; }
+.fig-blue { fill: var(--fig-accent, #4a55cc); }
+.fig-orange { fill: var(--fig-warm, #c9560a); }
+.fig-green { fill: var(--fig-good, #128a4b); }
+.fig-dark { fill: var(--sl-color-gray-2, #474747); }
+.fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
+.fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
+.fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
 .fig-tip { fill: var(--sl-color-gray-3, #727272); }
 .fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
 .fig-tip-hot { fill: var(--fig-alert, #d9283a); }
@@ -40,19 +49,19 @@
 <rect class="fig-panel" width="640" height="352" rx="20"/>
 <text class="fig-kicker" x="24" y="34" text-anchor="start">START</text>
 <rect class="fig-card" x="24" y="44" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="69" text-anchor="start"><tspan class="fig-accent">oneMore(3)</tspan></text>
+<text class="fig-mono" x="44" y="69.0" text-anchor="start"><tspan class="fig-accent">oneMore(3)</tspan></text>
 <path class="fig-line-accent" d="M56 90 56 160" marker-end="url(#one-more-tip-accent)"/>
 <text class="fig-kicker" x="80" y="110" text-anchor="start">STEP 1</text>
 <text class="fig-mono" x="144" y="110" text-anchor="start">eq oneMore(NUMBER) = NUMBER + 1</text>
 <text class="fig-small" x="80" y="132" text-anchor="start">The left side fits when NUMBER stands for 3, so the right side is written with 3 in</text>
 <text class="fig-small" x="80" y="150" text-anchor="start">that place.</text>
 <rect class="fig-card" x="24" y="164" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="189" text-anchor="start"><tspan class="fig-accent">3 + 1</tspan></text>
+<text class="fig-mono" x="44" y="189.0" text-anchor="start"><tspan class="fig-accent">3 + 1</tspan></text>
 <path class="fig-line-accent" d="M56 210 56 262" marker-end="url(#one-more-tip-accent)"/>
 <text class="fig-kicker" x="80" y="230" text-anchor="start">STEP 2</text>
 <text class="fig-mono" x="144" y="230" text-anchor="start">built-in addition</text>
 <text class="fig-small" x="80" y="252" text-anchor="start">The numbers come with the module NAT, which knows how to add.</text>
 <rect class="fig-card fig-done" x="24" y="266" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="291" text-anchor="start">4</text>
+<text class="fig-mono" x="44" y="291.0" text-anchor="start">4</text>
 <text class="fig-muted" x="44" y="332" text-anchor="start">No equation fits a plain number, so 4 is the answer.</text>
 </svg>

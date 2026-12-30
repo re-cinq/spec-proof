@@ -26,6 +26,15 @@
 .fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
 .fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
 .fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
+.fig-wall { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 2; stroke-linejoin: round; }
+.fig-ground { stroke: var(--fig-stroke, #d5dbf5); stroke-width: 2; }
+.fig-blue { fill: var(--fig-accent, #4a55cc); }
+.fig-orange { fill: var(--fig-warm, #c9560a); }
+.fig-green { fill: var(--fig-good, #128a4b); }
+.fig-dark { fill: var(--sl-color-gray-2, #474747); }
+.fig-glass { fill: var(--fig-card, #fff); opacity: 0.85; }
+.fig-tiny { font-size: 10.5px; fill: var(--sl-color-gray-2, #474747); }
+.fig-ticket { fill: var(--fig-card, #fff); stroke: var(--fig-warm, #c9560a); stroke-width: 1.5; stroke-dasharray: 3 2; }
 .fig-tip { fill: var(--sl-color-gray-3, #727272); }
 .fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
 .fig-tip-hot { fill: var(--fig-alert, #d9283a); }
@@ -40,32 +49,32 @@
 <rect class="fig-panel" width="640" height="574" rx="20"/>
 <text class="fig-kicker" x="24" y="34" text-anchor="start">START</text>
 <rect class="fig-card" x="24" y="44" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="69" text-anchor="start">balance(100) asked(70) asked(80)</text>
+<text class="fig-mono" x="44" y="69.0" text-anchor="start">balance(100) asked(70) asked(80)</text>
 <path class="fig-line-accent" d="M56 90 56 160" marker-end="url(#account-path-tip-accent)"/>
 <text class="fig-kicker" x="80" y="110" text-anchor="start">STEP 1</text>
 <text class="fig-mono" x="144" y="110" text-anchor="start">crl [approve]</text>
 <text class="fig-small" x="80" y="132" text-anchor="start">AMOUNT is 70 and BALANCE is 100. The condition 70 &lt;= 100 holds, so the rule may</text>
 <text class="fig-small" x="80" y="150" text-anchor="start">fire.</text>
 <rect class="fig-card" x="24" y="164" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="189" text-anchor="start">balance(100) asked(80) <tspan class="fig-accent">approved(70)</tspan></text>
+<text class="fig-mono" x="44" y="189.0" text-anchor="start">balance(100) asked(80) <tspan class="fig-accent">approved(70)</tspan></text>
 <path class="fig-line-accent" d="M56 210 56 280" marker-end="url(#account-path-tip-accent)"/>
 <text class="fig-kicker" x="80" y="230" text-anchor="start">STEP 2</text>
 <text class="fig-mono" x="144" y="230" text-anchor="start">crl [approve]</text>
 <text class="fig-small" x="80" y="252" text-anchor="start">AMOUNT is 80. The balance is still 100, because nothing was paid yet, so 80 &lt;= 100</text>
 <text class="fig-small" x="80" y="270" text-anchor="start">holds too.</text>
 <rect class="fig-card" x="24" y="284" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="309" text-anchor="start">balance(100) approved(70) <tspan class="fig-accent">approved(80)</tspan></text>
+<text class="fig-mono" x="44" y="309.0" text-anchor="start">balance(100) approved(70) <tspan class="fig-accent">approved(80)</tspan></text>
 <path class="fig-line-accent" d="M56 330 56 382" marker-end="url(#account-path-tip-accent)"/>
 <text class="fig-kicker" x="80" y="350" text-anchor="start">STEP 3</text>
 <text class="fig-mono" x="144" y="350" text-anchor="start">rl [pay]</text>
 <text class="fig-small" x="80" y="372" text-anchor="start">AMOUNT is 70. The rule takes it from the balance: 100 - 70.</text>
 <rect class="fig-card" x="24" y="386" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="411" text-anchor="start"><tspan class="fig-accent">balance(30)</tspan> approved(80)</text>
+<text class="fig-mono" x="44" y="411.0" text-anchor="start"><tspan class="fig-accent">balance(30)</tspan> approved(80)</text>
 <path class="fig-line-accent" d="M56 432 56 484" marker-end="url(#account-path-tip-accent)"/>
 <text class="fig-kicker" x="80" y="452" text-anchor="start">STEP 4</text>
 <text class="fig-mono" x="144" y="452" text-anchor="start">rl [pay]</text>
 <text class="fig-small" x="80" y="474" text-anchor="start">AMOUNT is 80. The rule has no condition, so it fires on a balance of 30: 30 - 80.</text>
 <rect class="fig-card fig-hot" x="24" y="488" width="592" height="40" rx="10"/>
-<text class="fig-mono" x="44" y="513" text-anchor="start"><tspan class="fig-accent">balance(-50)</tspan></text>
+<text class="fig-mono" x="44" y="513.0" text-anchor="start"><tspan class="fig-accent">balance(-50)</tspan></text>
 <text class="fig-muted fig-alert" x="44" y="554" text-anchor="start">This state has the shape the search asked for: a balance below zero.</text>
 </svg>
