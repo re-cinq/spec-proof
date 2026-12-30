@@ -44,17 +44,19 @@ The files of the model are the ones the check file loads, without the kernel. Yo
 | `killed` | the tests failed, or ran for more than 10 minutes |
 | `survived` | the tests passed |
 | `equivalent` | the changed model allows the same steps and reaches the same states, so no test could tell the two apart. The tests are not run |
-| `invalid` | Maude did not load the changed model, or did not finish it in time. The tests are not run |
+| `invalid` | Maude did not load the changed model. The tests are not run |
+| `unbounded` | Maude did not finish the changed model in time, because its states grow without bound. The tests are not run, so nothing shows whether they depend on the changed place |
 
-A change can make the states of a model grow without bound. Maude is then stopped after two minutes, or after `SPEC_PROOF_MAUDE_TIMEOUT_MS`, and the change counts as `invalid`. A lower limit makes such a run shorter.
+A change can make the states of a model grow without bound: a counter without the guard that stops it. Maude is given ten times as long for a mutant as it took for the unchanged model, and at least ten seconds, or `SPEC_PROOF_MAUDE_TIMEOUT_MS` when that is set. A mutant it does not finish counts as `unbounded` and is listed, since the guard it changed was never put to the tests. It does not change the exit code.
 
 ## The output
 
-One line for each survivor, then the counts:
+One line for each survivor, one for each unbounded mutant, then the counts:
 
 ```text
 specs/library/spec.maude:21  rule-removed  rl [member-returns] : { book(lentTo(M)) } => { book(onShelf) } .
-4 mutants: 2 killed, 1 survived, 1 equivalent, 0 invalid
+specs/library/spec.maude:23  guard-dropped  not tested, its states grow without bound  crl [member-reserves] : ...
+5 mutants: 2 killed, 1 survived, 1 equivalent, 0 invalid, 1 unbounded
 ```
 
 The progress of the run is written to standard error. The command exits 0 when nothing survived, 1 when something did, and 2 when it could not run.

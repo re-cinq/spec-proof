@@ -27,21 +27,36 @@ describe("runMutants on the lamp model, whose tests need rule switch-on", () => 
     ]);
   });
 
-  it("counts 4 mutants: 1 killed, 1 survived, 1 equivalent, 1 invalid", () => {
-    expect(report.counts).toEqual({ mutants: 4, killed: 1, survived: 1, equivalent: 1, invalid: 1, leftOut: 0 });
+  it("counts 4 mutants: 1 killed, 1 survived, 1 equivalent, 1 invalid, 0 unbounded", () => {
+    expect(report.counts).toEqual({ mutants: 4, killed: 1, survived: 1, equivalent: 1, invalid: 1, unbounded: 0, leftOut: 0 });
   });
 
   it("tells the survivor as file:line, kind and the statement, then the counts", () => {
     expect(mutantsText(report, FIXTURES)).toEqual([
       "lamp/check.maude:21  rule-removed  rl [switch-off] : { lamp(on) glow(warm) } => { lamp(off) } .",
-      "4 mutants: 1 killed, 1 survived, 1 equivalent, 1 invalid",
+      "4 mutants: 1 killed, 1 survived, 1 equivalent, 1 invalid, 0 unbounded",
+    ]);
+  });
+});
+
+describe("runMutants on the counter model, whose guard N < 2 is all that stops it", () => {
+  const COUNTER = { checkFile: join(FIXTURES, "counter", "check.maude"), module: "COUNTER-CHECK" };
+  const report = runMutants({ ...COUNTER, command: ["node", "-e", "process.exit(0)"], mutantTimeoutMs: 2000 });
+
+  it("calls the dropped guard of tick unbounded, since Maude does not finish it in 2 seconds", () => {
+    expect(report.mutants.filter(({ kind }) => kind === "guard-dropped").map(({ line, outcome }) => [line, outcome])).toEqual([[15, "unbounded"]]);
+  });
+
+  it("lists the unbounded mutant as not tested, before the counts", () => {
+    expect(mutantsText(report, FIXTURES).filter((line) => line.includes("guard-dropped"))).toEqual([
+      "counter/check.maude:15  guard-dropped  not tested, its states grow without bound  crl [tick] : { count(N) } => { count(s N) } if N < 2 .",
     ]);
   });
 });
 
 describe("runMutants options and refusals", () => {
   it("runs 1 mutant and leaves out 2 when the limit is 1", () => {
-    expect(runMutants({ ...LAMP, command: LAMP_TESTS, limit: 1 }).counts).toEqual({ mutants: 3, killed: 1, survived: 0, equivalent: 1, invalid: 1, leftOut: 1 });
+    expect(runMutants({ ...LAMP, command: LAMP_TESTS, limit: 1 }).counts).toEqual({ mutants: 3, killed: 1, survived: 0, equivalent: 1, invalid: 1, unbounded: 0, leftOut: 1 });
   });
 
   it("stops with the output of the tests when they fail on the unchanged model", () => {
@@ -63,7 +78,7 @@ describe("spec-proof mutants", () => {
 
     expect({ status, stdout }).toEqual({
       status: 1,
-      stdout: "src/mutants/fixtures/lamp/check.maude:21  rule-removed  rl [switch-off] : { lamp(on) glow(warm) } => { lamp(off) } .\n4 mutants: 1 killed, 1 survived, 1 equivalent, 1 invalid\n",
+      stdout: "src/mutants/fixtures/lamp/check.maude:21  rule-removed  rl [switch-off] : { lamp(on) glow(warm) } => { lamp(off) } .\n4 mutants: 1 killed, 1 survived, 1 equivalent, 1 invalid, 0 unbounded\n",
     });
   });
 
