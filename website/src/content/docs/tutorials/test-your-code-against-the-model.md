@@ -93,7 +93,9 @@ The command refuses to overwrite a file that exists. Without `--out` it prints t
 
 ```ts
 export const borrowBook = (member: string): void => {
-  book = { lentTo: member };
+  if (book === "onShelf") {
+    book = { lentTo: member };
+  }
 };
 ```
 
@@ -159,14 +161,50 @@ The model says that after anna borrows, ben reserves and anna returns, the book 
 | 5 | It calls `returnBook("anna")`. |
 | 6 | It calls `readLibrary()` and compares the answer with the state the model expects, where `book` is `[{ heldFor: "ben" }]`. |
 
-The model allows 60 steps from this start, so the run has 61 tests: one for each step, and one that checks the reader returns every fact of the model.
+The model allows 60 steps from this start. The run has one test for each step, one that checks the reader returns every fact of the model, and 276 tests for the calls the model forbids, which the next section explains.
 
 ```text
  Test Files  1 passed (1)
-      Tests  61 passed (61)
+      Tests  337 passed (337)
 ```
 
-## 6. When the code disagrees
+## 6. What the model forbids
+
+A test that only replays allowed steps cannot see a function that does too much. If `borrowBook` lends the book while anna already has it, every allowed step still passes, because no allowed step ever asks for that.
+
+So the library also calls your functions where the model has **no** step. After anna borrows, the model has no rule that lets ben borrow, and the test `refuses member-borrows(ben) after member-borrows(anna)` does this:
+
+| # | What the library does |
+|---|---|
+| 1 | It starts the system and replays `borrowBook("anna")`, as in any other test. |
+| 2 | It calls `readLibrary()` and keeps the answer. |
+| 3 | It calls `borrowBook("ben")`, which the model forbids in this state. |
+| 4 | It calls `readLibrary()` again. The test passes when the two answers are equal. |
+
+Your function may refuse in its own way. It can throw, return an error, answer with a status 409, or do nothing: the test only requires that the state stays as it was. A function that lets the call through fails like this:
+
+```text
+borrowBook("ben") changed the state where the model forbids it, after: member-borrows(anna)
+
+  book
+    before the call   [{ lentTo: "anna" }]
+    the code has      [{ lentTo: "ben" }]
+
+  member, reserved and refused are the same on both sides.
+  The model has no step member-borrows(ben) from this state, so the code must refuse the call and leave the state as it was.
+```
+
+The forbidden calls come from the model too. In every state the model reaches, each rule is tried with every value its variables take anywhere in the model, and the calls that are steps from that state are left out. Only the variables your function takes count, so `reserveBook(member)` is tried once for each member.
+
+When one function of yours stands for two rules, such as one button that opens and closes a door, put the same reference in both entries. A call that one rule forbids and the other allows is then a step, and it is not tried as a forbidden call.
+
+To leave these tests out for one model, pass `forbiddenSteps: false`:
+
+```ts
+testModel({ checkFile, module: "LIBRARY-SETTLED-CHECK", forbiddenSteps: false }, table, readLibrary);
+```
+
+## 7. When the code disagrees
 
 Suppose `returnBook` puts the book back on the shelf even when somebody reserved it. The test for that step fails, and the message shows only the facts that differ:
 
@@ -191,11 +229,11 @@ Rename the parameter to member or other, or wrap the function: (member) => reser
 
 The reference page lists [every message](/spec-proof/reference/test-model/#messages).
 
-## 7. One rule at a time
+## 8. One rule at a time
 
 A rule of the model that has no entry in the table is reported as a **todo**, and so is every step whose path needs that rule. You can start with `start`, the reader and one rule, and add the others as the code grows. A key that is no name of the model fails and suggests the nearest name, so a rule that was renamed in the model cannot silently lose its tests.
 
-## 8. Against a real server
+## 9. Against a real server
 
 The functions and the reader may be `async`. A service that is tested through its HTTP interface gives the same shape. This sketch uses `server.inject` of [Hapi](https://hapi.dev/):
 
@@ -216,7 +254,7 @@ testModel(model, {
 
 Vitest's own `beforeEach` stays for what the model does not describe, such as emptying the database.
 
-## 9. Without Maude
+## 10. Without Maude
 
 On a machine where Maude does not start, the file reports one skipped test and nothing fails:
 

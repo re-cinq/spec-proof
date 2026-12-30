@@ -4,6 +4,7 @@ import {
   differs,
   didNotLoad,
   factsNotRead,
+  forbiddenStepChanged,
   maudeRequired,
   operatorThrew,
   literal,
@@ -604,6 +605,35 @@ describe("ruleParameterUnknown with a primed variable", () => {
   it("suggests member or memberPrime for the variables MEMBER and MEMBER'", () => {
     expect(ruleParameterUnknown("borrowBook", "who", "member-passes", { MEMBER: "anna", "MEMBER'": "ben" })).toEqual(
       'borrowBook has a parameter "who".\nThe rule "member-passes" offers these values: MEMBER ("anna"), MEMBER\' ("ben").\nRename the parameter to member or memberPrime, or wrap the function: (member) => borrowBook(member).',
+    );
+  });
+});
+
+describe("forbiddenStepChanged", () => {
+  it('shows book before the call as [{ lentTo: "anna" }] against [{ lentTo: "ben" }] after borrowBook("ben")', () => {
+    expect(
+      forbiddenStepChanged(
+        { call: 'borrowBook("ben")', step: "member-borrows(ben)", after: "member-borrows(anna)" },
+        { member: ["anna", "ben"], book: [{ lentTo: "anna" }] },
+        { member: ["anna", "ben"], book: [{ lentTo: "ben" }] },
+      ),
+    ).toEqual(
+      [
+        'borrowBook("ben") changed the state where the model forbids it, after: member-borrows(anna)',
+        "",
+        "  book",
+        '    before the call   [{ lentTo: "anna" }]',
+        '    the code has      [{ lentTo: "ben" }]',
+        "",
+        "  member is the same on both sides.",
+        "  The model has no step member-borrows(ben) from this state, so the code must refuse the call and leave the state as it was.",
+      ].join("\n"),
+    );
+  });
+
+  it("says in the start state when no step came before", () => {
+    expect(forbiddenStepChanged({ call: "pressClose()", step: "door-closes()", after: "" }, { door: ["closed"] }, { door: ["open"] }).split("\n")[0]).toEqual(
+      "pressClose() changed the state where the model forbids it, in the start state",
     );
   });
 });

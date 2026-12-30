@@ -1,6 +1,6 @@
 import { testModel } from "@re-cinq/spec-proof/vitest";
-import { cancelReservation, readLibrary, reserveBook, returnBook } from "../../../examples/tutorials/library-settled/library.js";
-import { LIBRARY, TABLE } from "./library-model.js";
+import { LIBRARY } from "./library-model.js";
+import { cancelReservation, readLibrary, reserveBook, returnBook, TRUSTING_TABLE } from "./trusting-library.js";
 
 /** The mutant: a returned book goes back on the shelf although a member waits for it. */
 const returnToShelf = (member: string): void => {
@@ -16,4 +16,4 @@ const returnToShelf = (member: string): void => {
   reserveBook(waiting);
 };
 
-testModel(LIBRARY, { ...TABLE, "member-returns": returnToShelf }, readLibrary);
+testModel(LIBRARY, { ...TRUSTING_TABLE, "member-returns": returnToShelf }, readLibrary);

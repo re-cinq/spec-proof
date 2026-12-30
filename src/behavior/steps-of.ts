@@ -29,6 +29,17 @@ export interface Step {
   told: string;
 }
 
+export interface StateReached {
+  start: string;
+  given: PlainState;
+  /** a shortest way from the start to this state */
+  path: RuleCall[];
+  state: PlainState;
+  told: string;
+  /** the calls that are steps of the model from this state */
+  allowed: RuleCall[];
+}
+
 export interface RuleOfModel {
   label: string;
   /** an example of the values the rule offers, from the first step that fires it */
@@ -58,6 +69,7 @@ export interface ModelSteps {
   facts: string[];
   starts: Array<{ name: string; state: PlainState }>;
   steps: Step[];
+  states: StateReached[];
 }
 
 interface Graph {
@@ -187,21 +199,30 @@ function callsOnArcs(model: Model, graph: Graph): Map<string, RuleCall[]> {
 
 const shown = (value: PlainValue): string => (typeof value === "string" ? value : JSON.stringify(value));
 
-const toldCall = ({ rule, values }: RuleCall): string => `${rule}(${Object.values(values).map(shown).join(", ")})`;
+export const toldCall = ({ rule, values }: RuleCall): string => `${rule}(${Object.values(values).map(shown).join(", ")})`;
 
-function stepsFrom(model: Model, start: string): { steps: Step[]; given: PlainState; states: Map<number, string> } {
+function stepsFrom(model: Model, start: string): { steps: Step[]; given: PlainState; states: Map<number, string>; reached: StateReached[] } {
   const graph = graphFrom(model, start);
   const plain = plainStates(model, graph);
   const calls = callsOnArcs(model, graph);
   const paths = shortestPaths(graph.arcs);
   const given = plain.get(0) ?? {};
   const callsOf = (arc: Arc): RuleCall[] => calls.get(keyOf(arc)) ?? [];
+  const wayTo = (state: number): RuleCall[] => (paths.get(state) ?? []).flatMap((earlier) => callsOf(earlier).slice(0, 1));
 
   return {
     given,
     states: graph.states,
+    reached: [...graph.states.keys()].map((state) => ({
+      start,
+      given,
+      path: wayTo(state),
+      state: plain.get(state) ?? {},
+      told: wayTo(state).map(toldCall).join(", "),
+      allowed: graph.arcs.filter(({ from }) => from === state).flatMap(callsOf),
+    })),
     steps: graph.arcs.flatMap((arc) => {
-      const before = (paths.get(arc.from) ?? []).flatMap((earlier) => callsOf(earlier).slice(0, 1));
+      const before = wayTo(arc.from);
 
       return callsOf(arc).map((call) => {
         const path = [...before, call];
@@ -260,6 +281,7 @@ function read(model: Model) {
       facts: [...new Set(walked.flatMap(({ steps: found, given }) => [given, ...found.map(({ expected }) => expected)]).flatMap((state) => Object.keys(state)))],
       starts: walked.map(({ start, given }) => ({ name: start, state: given })),
       steps,
+      states: walked.flatMap((walk) => walk.reached),
     },
   };
 

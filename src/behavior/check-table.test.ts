@@ -14,6 +14,7 @@ const library: ModelSteps = {
   facts: ["member", "book"],
   starts: [{ name: "library", state: { member: ["anna", "ben"], book: ["onShelf"] } }],
   steps: [],
+  states: [],
 };
 
 const openLibrary = (members: string[]): string[] => members;

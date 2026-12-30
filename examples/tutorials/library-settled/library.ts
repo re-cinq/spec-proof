@@ -20,18 +20,30 @@ export const openLibrary = (members: string[]): void => {
 
 export const readLibrary = () => ({ member: enrolled, book: [book], reserved: reservedBy, refused: turnedAway });
 
+const isLentTo = (member: string): boolean => typeof book === "object" && "lentTo" in book && book.lentTo === member;
+
+const isLentToAnother = (member: string): boolean => typeof book === "object" && "lentTo" in book && book.lentTo !== member;
+
+const isHeldForAnother = (member: string): boolean => typeof book === "object" && "heldFor" in book && book.heldFor !== member;
+
 export const borrowBook = (member: string): void => {
-  book = { lentTo: member };
+  if (book === "onShelf") {
+    book = { lentTo: member };
+  }
 };
 
 export const reserveBook = (member: string): void => {
-  reservedBy = [member];
+  if (isLentToAnother(member) && reservedBy.length === 0) {
+    reservedBy = [member];
+  }
 };
 
-export const returnBook = (_member: string): void => {
+export const returnBook = (member: string): void => {
   const [waiting] = reservedBy;
 
-  book = waiting === undefined ? "onShelf" : { heldFor: waiting };
+  if (isLentTo(member)) {
+    book = waiting === undefined ? "onShelf" : { heldFor: waiting };
+  }
 };
 
 export const cancelReservation = (member: string): void => {
@@ -42,10 +54,14 @@ export const cancelReservation = (member: string): void => {
 };
 
 export const collectBook = (member: string): void => {
-  book = { lentTo: member };
-  dropReservation(member);
+  if (isHeldFor(member)) {
+    book = { lentTo: member };
+    dropReservation(member);
+  }
 };
 
 export const askForHeldBook = (member: string): void => {
-  turnedAway = [...turnedAway, member];
+  if (isHeldForAnother(member) && !turnedAway.includes(member)) {
+    turnedAway = [...turnedAway, member];
+  }
 };

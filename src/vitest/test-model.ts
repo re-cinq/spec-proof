@@ -5,6 +5,7 @@ import {
   callText,
   differs,
   factsNotRead,
+  forbiddenStepChanged,
   maudeRequired,
   nameOf,
   noInputs,
@@ -21,9 +22,20 @@ import {
   stepThrew,
   THE_READER,
 } from "../behavior/messages.js";
-import { callArguments, parametersOf, type AnyFunction } from "../behavior/parameter-names.js";
-import { bagOf, SOUP_SORTS, spelled, type PlainState, type PlainValue } from "../behavior/plain-value.js";
-import { applicationsOf, stepsOf, type Application, type ModelSteps, type OperatorOfModel, type Step } from "../behavior/steps-of.js";
+import { forbiddenCalls } from "../behavior/forbidden-calls.js";
+import { callArguments, offeredFor, parametersOf, type AnyFunction } from "../behavior/parameter-names.js";
+import { bagOf, frozen, SOUP_SORTS, spelled, type PlainState, type PlainValue } from "../behavior/plain-value.js";
+import {
+  applicationsOf,
+  stepsOf,
+  toldCall,
+  type Application,
+  type ModelSteps,
+  type OperatorOfModel,
+  type RuleCall,
+  type StateReached,
+  type Step,
+} from "../behavior/steps-of.js";
 import { enforce } from "../enforce.js";
 import { maudeAvailable, maudeBinary } from "../maude/run-maude.js";
 
@@ -31,6 +43,8 @@ export interface ModelUnderTest {
   /** the check file of the model, as a path from the working directory or as a URL beside the test file */
   checkFile: string | URL;
   module: string;
+  /** false leaves out the tests that call a function where the model forbids its rule; they run when this is left out */
+  forbiddenSteps?: boolean;
 }
 
 /** From a name of the model (a rule label, an operator, or "start") to the function of the project that stands for it. */
@@ -96,26 +110,73 @@ async function started(given: PlainState, table: FunctionTable, model: ModelStep
   return callText(nameOf(start, START), args);
 }
 
-async function replay(step: Step, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<void> {
-  const startCall = await started(step.given, table, model);
+interface Walk {
+  given: PlainState;
+  path: RuleCall[];
+  told: string;
+}
+
+interface Arrival {
+  atStart: Record<string, unknown[]>;
+  /** the last call of the way, as the code was called */
+  last: string;
+}
+
+async function walk({ given, path, told }: Walk, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<Arrival> {
+  const startCall = await started(given, table, model);
   const atStart = await factsRead(readState, model);
 
-  enforce(!differs(step.given, atStart), startMismatch(startCall, step.given, atStart));
+  enforce(!differs(given, atStart), startMismatch(startCall, given, atStart));
   let last = "";
 
-  for (const [index, { rule, values }] of step.path.entries()) {
-    const given = table[rule] as AnyFunction;
-    const args = argumentsFor(given, rule, values);
+  for (const [index, { rule, values }] of path.entries()) {
+    const step = table[rule] as AnyFunction;
+    const args = argumentsFor(step, rule, values);
 
-    last = callText(nameOf(given, rule), args);
-    await called(given, rule, args, (call) => stepThrew(call, index + 1, step.path.length, step.told));
+    last = callText(nameOf(step, rule), args);
+    await called(step, rule, args, (call) => stepThrew(call, index + 1, path.length, told));
   }
+
+  return { atStart, last };
+}
+
+async function replay(step: Step, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<void> {
+  const { atStart, last } = await walk(step, table, readState, model);
   const read = observedIn(atStart, await factsRead(readState, model));
   const rule = step.path.at(-1)?.rule ?? "";
   const where = model.rules.find(({ label }) => label === rule)?.where ?? "";
 
   enforce(!differs(step.expected, read), stateMismatch({ call: last, step: step.path.length, of: step.path.length, told: step.told, rule, where }, step.expected, read));
 }
+
+const frozenRead = (read: Record<string, unknown[]>): Record<string, unknown[]> =>
+  Object.fromEntries(Object.entries(read).map(([fact, entries]) => [fact, entries.map(frozen)]));
+
+/** A refusal may be a thrown error or a plain return: what counts is that the state stays as it was. */
+async function refuse(state: StateReached, call: RuleCall, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<void> {
+  const { atStart } = await walk(state, table, readState, model);
+  const seenBefore = frozenRead(observedIn(atStart, await factsRead(readState, model)));
+  const forbidden = table[call.rule] as AnyFunction;
+  const args = argumentsFor(forbidden, call.rule, call.values);
+
+  try {
+    await called(forbidden, call.rule, args, String);
+  } catch (error) {
+    if (error instanceof LeftOut) {
+      throw error;
+    }
+  }
+  const seenAfter = observedIn(atStart, await factsRead(readState, model));
+  const before = observedIn(seenAfter, seenBefore);
+  const after = observedIn(seenBefore, seenAfter);
+
+  enforce(
+    !differs(before as PlainState, after),
+    forbiddenStepChanged({ call: callText(nameOf(forbidden, call.rule), args), step: toldCall(call), after: state.told }, before, after),
+  );
+}
+
+const refusalName = (call: RuleCall, { told }: StateReached): string => `refuses ${toldCall(call)} ${told === "" ? "in the start state" : `after ${told}`}`;
 
 async function apply(application: Application, { range }: OperatorOfModel, given: AnyFunction): Promise<void> {
   const spelling = SOUP_SORTS.includes(range) ? spelledAsBags : spelled;
@@ -154,7 +215,7 @@ const failing = (message: string) => (): never => {
   throw new Error(message);
 };
 
-function register(model: ModelSteps, located: { checkFile: string; module: string }, table: FunctionTable, readState: ReadState | undefined): void {
+function register(model: ModelSteps, located: Required<ModelUnderTest> & { checkFile: string }, table: FunctionTable, readState: ReadState | undefined): void {
   const problems = tableProblems(model, table, readState !== undefined);
   const broken = new Set(problems.map(({ key }) => key));
   const usable = (key: string): boolean => Object.hasOwn(table, key) && !broken.has(key);
@@ -165,6 +226,31 @@ function register(model: ModelSteps, located: { checkFile: string; module: strin
   model.rules.filter(({ label }) => rulesTested && !Object.hasOwn(table, label)).forEach(({ label }) => it.todo(`${label}: no function is given for this rule`));
 
   const reader: ReadState = readState ?? (() => ({}));
+  const functions = [...new Set(Object.values(table))];
+  /** What the code sees of a call: two rules may stand for one function. */
+  const codeCall = ({ rule, values }: RuleCall): string => {
+    const given = table[rule] as AnyFunction;
+
+    return `${functions.indexOf(given)} ${spelled(argumentsFor(given, rule, values))}`;
+  };
+  /** A call with only the values its function takes, so that a variable the code never sees multiplies nothing. */
+  const asTheCodeTakesIt = ({ rule, values }: RuleCall): RuleCall => {
+    const parameters = parametersOf(table[rule] as AnyFunction);
+    const taken = ("names" in parameters ? parameters.names : []).map((name) => offeredFor(name, Object.keys(values), false));
+
+    return { rule, values: Object.fromEntries(Object.entries(values).filter(([variable]) => taken.includes(variable))) };
+  };
+  const refusalsIn = (state: StateReached, made: RuleCall[]): RuleCall[] => {
+    const steps = state.allowed.filter(({ rule }) => usable(rule)).map(asTheCodeTakesIt);
+    const allowed = new Set(steps.map(codeCall));
+
+    return forbiddenCalls(steps, made).filter((call) => !allowed.has(codeCall(call)));
+  };
+  const refusalsOf = (label: string): Array<{ state: StateReached; call: RuleCall }> => {
+    const made = model.states.flatMap(({ allowed }) => allowed.filter(({ rule }) => rule === label)).map(asTheCodeTakesIt);
+
+    return model.states.filter(({ path }) => path.every(({ rule }) => usable(rule))).flatMap((state) => refusalsIn(state, made).map((call) => ({ state, call })));
+  };
 
   if (ready) {
     it(
@@ -197,6 +283,7 @@ function register(model: ModelSteps, located: { checkFile: string; module: strin
               it.todo(`${step.told}: the way there needs the rule ${missing}`);
             }
           });
+        (located.forbiddenSteps ? refusalsOf(label) : []).forEach(({ state, call }) => it(refusalName(call, state), orSkipped(() => refuse(state, call, table, reader, model))));
       }),
     );
 
@@ -216,7 +303,11 @@ function register(model: ModelSteps, located: { checkFile: string; module: strin
 
 /** Tests the functions of a table against the model: every step the model allows is replayed on the code, and the state the code is in is compared with the state the model expects. */
 export function testModel(model: ModelUnderTest, table: FunctionTable, readState?: ReadState): void {
-  const located = { checkFile: model.checkFile instanceof URL ? fileURLToPath(model.checkFile) : model.checkFile, module: model.module };
+  const located = {
+    checkFile: model.checkFile instanceof URL ? fileURLToPath(model.checkFile) : model.checkFile,
+    module: model.module,
+    forbiddenSteps: model.forbiddenSteps ?? true,
+  };
 
   describe(model.module, () => {
     if (!maudeAvailable()) {

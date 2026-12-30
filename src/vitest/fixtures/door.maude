@@ -1,0 +1,16 @@
+*** One door with two rules, for a project that has one function for both: a button that toggles.
+load spec-proof.maude
+
+mod DOOR-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Position .
+  ops open closed : -> Position [ctor] .
+  op door : Position -> Fact [ctor] .
+
+  eq start("door") = door(closed) .
+
+  rl [door-opens] : { door(closed) } => { door(open) } .
+  rl [door-closes] : { door(open) } => { door(closed) } .
+endm

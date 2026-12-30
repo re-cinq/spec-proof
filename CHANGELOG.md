@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.2.0
+
+- `testModel` now tries what the model forbids. In every state the model reaches, each rule is called with every combination of the values its variables take anywhere in the model, counting only the variables the function takes, and where that call is no step of the model the code must leave the state as it was. The function may throw or return; only the state counts. A function that lets the call through fails with a message that shows the facts before and after the call. These tests are named `refuses <call> after <path>`.
+- Breaking for existing test files: a suite that passes with 0.1.9 fails where a function acts on a call the model forbids. Fix the function, or pass `forbiddenSteps: false` in the first argument to leave these tests out for one model.
+- When one function stands for two rules, put the same reference in both entries of the table: a call that one of the rules allows is then not tried as forbidden.
+- `stepsOf` and `spec-proof steps --json` return `states`: every reached state with the shortest way to it and the calls that are steps from it.
+- The functions of the tutorial's `library.ts` refuse the calls the model forbids. Before, 164 of them went through.
+
 ## 0.1.9
 
 - New: `testModel`, to test real JavaScript functions against a model in the project's own Vitest run. A test file gives a table from names of the model (rule labels, operators, and `start`) to references of the project's functions, and one function that reads the state. Every step the model allows becomes one test: the functions on the shortest way to it are called with the values the model's variables stood for, matched to parameters by name, and the state the code is in is compared with the state the model expects. Import it from `@re-cinq/spec-proof/vitest`.

@@ -1,6 +1,6 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { parseMetaTerm } from "./meta-term.js";
-import { plainState, plainValue, sameBag, sameState } from "./plain-value.js";
+import { frozen, plainState, plainValue, sameBag, sameState, spelled } from "./plain-value.js";
 
 const valueOf = (text: string) => plainValue(parseMetaTerm(text));
 const stateOf = (text: string) => plainState(parseMetaTerm(text));
@@ -125,4 +125,21 @@ it('keys the fact constructor(anna) as { constructor: ["anna"] }', () => {
 
 it("holds constructor: [] and a missing constructor key to be the same state", () => {
   expect(sameState({ constructor: [] }, {})).toEqual(true);
+});
+
+describe("frozen", () => {
+  it('keeps { position: "open" } after the live object changes its position to closed', () => {
+    const door = { position: "open" };
+    const kept = frozen(door);
+
+    door.position = "closed";
+
+    expect(kept).toEqual({ position: "open" });
+  });
+
+  it("spells a frozen value as the value was spelled, also with a toJSON of its own", () => {
+    const door = { position: "open", toJSON: (): string => "a door" };
+
+    expect([frozen(door), spelled(frozen(door)), frozen(undefined)]).toEqual(["a door", spelled(door), undefined]);
+  });
 });

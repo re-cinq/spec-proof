@@ -1,0 +1,18 @@
+*** A lamp that glows while it is on: a fact the start state does not hold.
+load spec-proof.maude
+
+mod LAMP-CHECK is
+  including SOUP .
+  including STORY .
+
+  sorts Switch Colour .
+  ops on off : -> Switch [ctor] .
+  op warm : -> Colour [ctor] .
+  op lamp : Switch -> Fact [ctor] .
+  op glow : Colour -> Fact [ctor] .
+
+  eq start("lamp") = lamp(off) .
+
+  rl [switch-on] : { lamp(off) } => { lamp(on) glow(warm) } .
+  rl [switch-off] : { lamp(on) glow(warm) } => { lamp(off) } .
+endm

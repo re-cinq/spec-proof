@@ -13,7 +13,7 @@ const listable = library.operators.filter(({ domain }) => domain.every((sort) =>
 
 interface VitestReport {
   numFailedTestSuites: number;
-  testResults: Array<{ assertionResults: Array<{ status: string; fullName: string; ancestorTitles: string[] }> }>;
+  testResults: Array<{ assertionResults: Array<{ status: string; fullName: string; title: string; ancestorTitles: string[] }> }>;
 }
 
 const linesOf = (model: ModelSteps = library, operators: OperatorOfModel[] = listable): string[] =>
@@ -231,17 +231,18 @@ describe("spec-proof test-file", () => {
     expect(diagnosticsOf(file)).toEqual([]);
   }, 60_000);
 
-  it("generates a file that runs under Vitest with 0 failed and every step skipped", () => {
+  it("generates a file that runs under Vitest with 0 failed and every step and forbidden call skipped", () => {
     const { stdout } = spawnSync("npx", ["vitest", "run", `${folder}/library.test.ts`, "--reporter=json"], { encoding: "utf8" });
     const report = JSON.parse(stdout) as VitestReport;
     const results = report.testResults.flatMap(({ assertionResults }) => assertionResults);
-    const stepResults = results.filter(({ ancestorTitles }) => library.rules.some(({ label }) => ancestorTitles.includes(label)));
+    const ofRules = results.filter(({ ancestorTitles }) => library.rules.some(({ label }) => ancestorTitles.includes(label)));
+    const stepResults = ofRules.filter(({ title }) => !title.startsWith("refuses "));
 
     expect({
       failed: results.filter(({ status }) => status === "failed").map(({ fullName }) => fullName),
       suitesFailed: report.numFailedTestSuites,
       steps: stepResults.length,
-      stepStatuses: [...new Set(stepResults.map(({ status }) => status))],
+      stepStatuses: [...new Set(ofRules.map(({ status }) => status))],
     }).toEqual({ failed: [], suitesFailed: 0, steps: library.steps.length, stepStatuses: ["skipped"] });
   }, 300_000);
 });

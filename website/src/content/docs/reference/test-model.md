@@ -5,7 +5,7 @@ sidebar:
   order: 9
 ---
 
-`testModel` turns every step a model allows into a test of your own functions. It is imported from `@re-cinq/spec-proof/vitest` and runs in [Vitest](https://vitest.dev/) 3 or later. The tutorial [test your code against the model](/spec-proof/tutorials/test-your-code-against-the-model/) builds one from an empty file.
+`testModel` turns every step a model allows into a test of your own functions, and every call the model forbids into a test that the code refuses it. It is imported from `@re-cinq/spec-proof/vitest` and runs in [Vitest](https://vitest.dev/) 3 or later. The tutorial [test your code against the model](/spec-proof/tutorials/test-your-code-against-the-model/) builds one from an empty file.
 
 ```ts
 import { testModel } from "@re-cinq/spec-proof/vitest";
@@ -17,7 +17,7 @@ testModel(model, table, readState);
 
 | Argument | What it is |
 |---|---|
-| `model` | `{ checkFile, module }`. `checkFile` is the check file of the model, as a path from the working directory or as a `URL`, for example `new URL("../specs/check.maude", import.meta.url)`. `module` is the name of the check module. |
+| `model` | `{ checkFile, module, forbiddenSteps }`. `checkFile` is the check file of the model, as a path from the working directory or as a `URL`, for example `new URL("../specs/check.maude", import.meta.url)`. `module` is the name of the check module. `forbiddenSteps` is optional, and `false` leaves out the tests of the calls the model forbids. |
 | `table` | An object from names of the model to functions of your project. A key is the label of a rule, the name of an operator that has equations, or `start`. |
 | `readState` | A function without arguments that returns what your system holds now. It is needed when the table has rules, and it may be left out when the table has only operators. |
 
@@ -57,6 +57,7 @@ The facts the reader returns right after `start` are the facts a test compares. 
 - **For rules,** each step in Maude's search graph of the model is one test. The test reaches the step by the shortest path from the start, and it is named after the calls on that path.
 - **For operators,** there is one test for each input the model can list: every reachable state for an argument that is a state, and every constant for an argument of another sort. The returned value is compared with what Maude reduces the application to. In a state that an operator returns, an empty list equals a fact that is left out. A result that is not a state is compared in order.
 - **A step can be reached with different values.** When a rule fires on one state with several sets of values, each set is one test, even when all of them lead to the same state.
+- **For calls the model forbids,** there is one test for each call that is no step from a reachable state. The candidates are every rule with every combination of the values its variables take anywhere in the model. Only the variables your function takes are combined and named, so `reserveBook(member)` is tried as `member-reserves(ben)` although the rule also binds `OTHER`. The test replays the shortest path to the state, reads the state, makes the call, and reads the state again: it passes when the two reads are equal. The first read is copied, so a function that changes a list the reader handed out is caught, and every fact seen before or after the call is compared. The function may throw or return, and an error it throws is not reported. A call is left out when another rule with the same function reference in the table allows the same arguments in that state. A state whose path needs a rule without an entry has no such tests. These tests are named `refuses <call> after <path>`, or `refuses <call> in the start state`.
 - **A rule without an entry** is a todo, and so are the steps whose path needs it. This holds as soon as the table has `start`, a rule, or a reader, so a table with only `start` lists every rule as a todo.
 - **One more test** checks the reader. It is skipped with a note when the reader leaves some facts of the model out, and it fails when the reader returns none of them, because then nothing would be compared.
 - **A placeholder** from a generated file, `notWrittenYet()`, makes the tests that reach it skipped.
@@ -225,6 +226,19 @@ returnBook("anna") threw in step 3 of 3: member-borrows(anna), member-reserves(b
 The model allows this step, so the code must not refuse it.
 ```
 
+A function changes the state where the model forbids the call:
+
+```text
+borrowBook("ben") changed the state where the model forbids it, after: member-borrows(anna)
+
+  book
+    before the call   [{ lentTo: "anna" }]
+    the code has      [{ lentTo: "ben" }]
+
+  member, reserved and refused are the same on both sides.
+  The model has no step member-borrows(ben) from this state, so the code must refuse the call and leave the state as it was.
+```
+
 A function for an operator returns another value:
 
 ```text
@@ -253,7 +267,9 @@ SPEC_PROOF_REQUIRED=1 turns the skipped tests into this failure.
 Set MAUDE to the Maude binary.
 ```
 
-## A limit
+## Two limits
+
+The forbidden calls use only values that some step of the model uses. A value that no rule ever takes, such as a member the model does not have, is not tried. A rule that never fires has no values, so it has no forbidden calls either.
 
 To find every set of values, the library asks Maude for each way a rule can fire on a state. A rule with two variables that each stand for a part of the state can fire in very many ways. Past 1024 ways on one state the run stops and names the rule.
 

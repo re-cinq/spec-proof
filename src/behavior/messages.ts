@@ -287,6 +287,20 @@ export function stateMismatch(
   );
 }
 
+export function forbiddenStepChanged(
+  refused: { call: string; step: string; after: string },
+  before: Record<string, unknown[]>,
+  actual: Record<string, unknown[]>,
+): string {
+  const place = refused.after === "" ? "in the start state" : `after: ${refused.after}`;
+
+  return lines(
+    `${refused.call} changed the state where the model forbids it, ${place}`,
+    ...comparison(before as PlainState, actual, "before the call"),
+    `  The model has no step ${refused.step} from this state, so the code must refuse the call and leave the state as it was.`,
+  );
+}
+
 export const startMismatch = (call: string, expected: PlainState, actual: Record<string, unknown[]>): string =>
   lines(
     `after ${call} the code must be in the start state of the model`,

@@ -94,6 +94,9 @@ const ordered = (value: unknown): unknown => {
 /** One spelling for a value whatever order its keys were written in, so two values can be compared as text. */
 export const spelled = (value: unknown): string => JSON.stringify(ordered(value)) ?? "undefined";
 
+/** A value fixed as it is compared now: read back from its spelling, so that nothing of the live value is left in it. */
+export const frozen = (value: unknown): unknown => (spelled(value) === "undefined" ? undefined : JSON.parse(spelled(value)));
+
 /** The entries of one fact as a bag: order never counts in a soup. */
 export const bagOf = (entries: readonly unknown[]): string[] => entries.map(spelled).sort();
 

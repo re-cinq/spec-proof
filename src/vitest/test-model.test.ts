@@ -1,11 +1,18 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { factsNotRead, maudeRequired, noReader, noStart, nothingRead, placeholder, startMismatch } from "../behavior/messages.js";
+import { factsNotRead, forbiddenStepChanged, maudeRequired, noReader, noStart, nothingRead, placeholder, startMismatch } from "../behavior/messages.js";
 import { stepsOf } from "../behavior/steps-of.js";
 import { countsOf, LIBRARY, runCases, type CaseReport } from "./fixtures/run-cases.js";
 
 let reports: Map<string, CaseReport>;
 
-const testsOf = (caseName: string): CaseReport["tests"] => reports.get(caseName)?.tests ?? [];
+const isRefusal = ({ name }: CaseReport["tests"][number]): boolean => name.includes(" > refuses ");
+
+/** The tests of a case that replay what the model allows; the calls it forbids are counted apart, by refusalsOf. */
+const testsOf = (caseName: string): CaseReport["tests"] => (reports.get(caseName)?.tests ?? []).filter((test) => !isRefusal(test));
+
+const refusalsOf = (caseName: string): CaseReport["tests"] => (reports.get(caseName)?.tests ?? []).filter(isRefusal);
+
+const statusesOf = (tests: CaseReport["tests"]): Array<{ name: string; status: string }> => tests.map(({ name, status }) => ({ name, status }));
 
 const withStatus = (caseName: string, wanted: string): CaseReport["tests"] => testsOf(caseName).filter(({ status }) => status === wanted);
 
@@ -302,5 +309,103 @@ describe("testModel with a rule of the variables MEMBER and MEMBER'", () => {
       counts: { passed: 2, failed: 0, skipped: 0, todo: 0 },
       failures: [],
     });
+  });
+});
+
+describe("testModel with calls the model forbids", () => {
+  it("passes the 276 forbidden calls of the library, which its functions refuse by leaving the state as it was", () => {
+    expect(countsOf(refusalsOf("correct"))).toEqual({ passed: 276, failed: 0, skipped: 0, todo: 0 });
+  });
+
+  it("refuses only member-reserves(anna) after member-borrows(anna), since reserveBook takes the member alone and ben may reserve there", () => {
+    const reserves = refusalsOf("correct").map(({ name }) => name).filter((name) => name.includes(" > member-reserves > ") && name.endsWith(" after member-borrows(anna)"));
+
+    expect(reserves).toEqual(["LIBRARY-SETTLED-CHECK > member-reserves > refuses member-reserves(anna) after member-borrows(anna)"]);
+  });
+
+  it("fails 164 of the forbidden calls and no step for a library whose functions trust their caller", () => {
+    expect({ steps: countsOf(testsOf("trusting")), refusals: countsOf(refusalsOf("trusting")) }).toEqual({
+      steps: { passed: 61, failed: 0, skipped: 0, todo: 0 },
+      refusals: { passed: 112, failed: 164, skipped: 0, todo: 0 },
+    });
+  });
+
+  it("fails door-opens() after door-opens() with forbiddenStepChanged when the open button shuts an open door", () => {
+    expect({ steps: countsOf(testsOf("two-buttons")), refusals: refusalsOf("two-buttons").map(({ name, status, errors }) => ({ name, status, message: errors[0]?.message })) }).toEqual({
+      steps: { passed: 3, failed: 0, skipped: 0, todo: 0 },
+      refusals: [
+        {
+          name: "DOOR-CHECK > door-opens > refuses door-opens() after door-opens()",
+          status: "failed",
+          message: forbiddenStepChanged({ call: "pressOpen()", step: "door-opens()", after: "door-opens()" }, { door: ["open"] }, { door: ["closed"] }),
+        },
+        { name: "DOOR-CHECK > door-closes > refuses door-closes() in the start state", status: "passed", message: undefined },
+      ],
+    });
+  });
+
+  it("runs no forbidden call for the same buttons with forbiddenSteps: false", () => {
+    expect({ steps: countsOf(testsOf("two-buttons-unchecked")), refusals: refusalsOf("two-buttons-unchecked") }).toEqual({
+      steps: { passed: 3, failed: 0, skipped: 0, todo: 0 },
+      refusals: [],
+    });
+  });
+
+  it("passes both forbidden calls when the buttons refuse by throwing", () => {
+    expect(statusesOf(refusalsOf("refusal-throws"))).toEqual([
+      { name: "DOOR-CHECK > door-opens > refuses door-opens() after door-opens()", status: "passed" },
+      { name: "DOOR-CHECK > door-closes > refuses door-closes() in the start state", status: "passed" },
+    ]);
+  });
+
+  it("runs no forbidden call when one button stands for door-opens and door-closes, since every press is a step of the model", () => {
+    expect({ steps: countsOf(testsOf("one-function")), refusals: refusalsOf("one-function") }).toEqual({
+      steps: { passed: 3, failed: 0, skipped: 0, todo: 0 },
+      refusals: [],
+    });
+  });
+
+  it("skips the forbidden calls of member-reserves with the placeholder note while its function is notWrittenYet()", () => {
+    const reserves = refusalsOf("not-written").filter(({ name }) => name.includes(" > member-reserves > "));
+
+    expect([...new Set(reserves.map(({ status, note }) => ({ status, note })).map((one) => JSON.stringify(one)))]).toEqual([
+      JSON.stringify({ status: "skipped", note: placeholder("member-reserves") }),
+    ]);
+  });
+
+  it("lists no forbidden call in a state whose way there needs a rule the table leaves out", () => {
+    expect(refusalsOf("rule-left-out").filter(({ name }) => name.includes("member-reserves("))).toEqual([]);
+  });
+
+  it("fails door-opens() after door-opens() when the reader hands back one live list that the open button changes in place", () => {
+    expect(statusesOf(refusalsOf("live-reader"))).toEqual([
+      { name: "DOOR-CHECK > door-opens > refuses door-opens() after door-opens()", status: "failed" },
+      { name: "DOOR-CHECK > door-closes > refuses door-closes() in the start state", status: "passed" },
+    ]);
+  });
+
+  it("fails switch-on() after switch-on() with glow before the call [\"warm\"] against [] when the call makes the reader drop glow", () => {
+    expect(refusalsOf("drops-glow").map(({ name, errors }) => ({ name, message: errors[0]?.message }))).toEqual([
+      {
+        name: "LAMP-CHECK > switch-on > refuses switch-on() after switch-on()",
+        message: forbiddenStepChanged({ call: "switchOn()", step: "switch-on()", after: "switch-on()" }, { lamp: ["on"], glow: ["warm"] }, { lamp: ["on"], glow: [] }),
+      },
+      { name: "LAMP-CHECK > switch-off > refuses switch-off() in the start state", message: undefined },
+    ]);
+  });
+
+  it("passes both forbidden calls when the reader hands back a list behind a proxy and the buttons refuse", () => {
+    expect(statusesOf(refusalsOf("proxy-reader"))).toEqual([
+      { name: "DOOR-CHECK > door-opens > refuses door-opens() after door-opens()", status: "passed" },
+      { name: "DOOR-CHECK > door-closes > refuses door-closes() in the start state", status: "passed" },
+    ]);
+  });
+
+  it("passes the 276 forbidden calls when the reader returns the book as an object with its own toJSON", () => {
+    expect(countsOf(refusalsOf("to-json-reader"))).toEqual({ passed: 276, failed: 0, skipped: 0, todo: 0 });
+  });
+
+  it("fails door-opens() after door-opens() when the reader returns a door whose own toJSON reads its position", () => {
+    expect(statusesOf(refusalsOf("own-to-json")).slice(0, 1)).toEqual([{ name: "DOOR-CHECK > door-opens > refuses door-opens() after door-opens()", status: "failed" }]);
   });
 });
