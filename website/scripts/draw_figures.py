@@ -258,6 +258,40 @@ def library_break():
     )
 
 
+def library_amendment():
+    steps(
+        "library-amendment",
+        "Lending taken as written, with its statement L4 not amended: Anna borrows, Ben reserves, Anna returns, and the book goes back on the shelf although Ben has a reservation.",
+        [
+            (facts('without("lending:L4") member(Member.anna) member(Member.ben) book(Shelf.onShelf)'), ("A member borrows the book.", "The rule member-borrows fires. Anna has the book.")),
+            (facts('without("lending:L4") member(Member.anna) member(Member.ben) *book(lentTo(Member.anna))'), ("Another member reserves the book.", "The rule member-reserves fires. Ben has a reservation.")),
+            (facts('without("lending:L4") member(Member.anna) member(Member.ben) book(lentTo(Member.anna)) *reserved(Member.ben)'), ("The member returns the book.", "The rule member-returns fires. The fact without(\"lending:L4\") switches the override off, so the book is shelved as lending says.")),
+            (facts('without("lending:L4") member(Member.anna) member(Member.ben) *book(Shelf.onShelf) reserved(Member.ben)'), None),
+        ],
+        "Broken: reservations:R3. The book is on the shelf while Ben has a reservation, so the change to lending:L4 is needed.",
+        " fig-hot",
+        mono_titles=False,
+    )
+
+
+def library_deadlock():
+    steps(
+        "library-deadlock",
+        "The path that breaks the promise reservations R9: the book is held for Ben, Ben gives the reservation up, Anna is turned away, and then no rule can fire.",
+        [
+            (facts("member(Member.anna) member(Member.ben) book(Shelf.onShelf)"), ("A member borrows the book.", "The rule member-borrows fires. Anna has the book.")),
+            (facts("member(Member.anna) member(Member.ben) *book(lentTo(Member.anna))"), ("Another member reserves the book.", "The rule member-reserves fires. Ben has a reservation.")),
+            (facts("member(Member.anna) member(Member.ben) book(lentTo(Member.anna)) *reserved(Member.ben)"), ("The member returns the book.", "The rule member-returns fires. Somebody waits, so the book is held for Ben.")),
+            (facts("member(Member.anna) member(Member.ben) *book(heldFor(Member.ben)) reserved(Member.ben)"), ("The member gives the reservation up.", "The rule member-cancels fires. Ben no longer has a reservation, and the book stays held.")),
+            (facts("member(Member.anna) member(Member.ben) book(heldFor(Member.ben))"), ("Another member asks for the held book.", "The rule member-asks-for-held-book fires. Anna asks for the book and is turned away.")),
+            (facts("member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) *refused(Member.anna)"), None),
+        ],
+        "Deadlock: no rule fits this state, so it lasts forever. The book is held and is never collected: reservations:R9 is broken.",
+        " fig-hot",
+        mono_titles=False,
+    )
+
+
 def gate_hole():
     steps(
         "gate-hole",
@@ -469,5 +503,5 @@ def sorts_and_subsorts():
     ]
     svg(name, 280, "The sort Fact drawn inside the sort State, and the sort Car apart from both. The operator parked leads from a car to a fact.", "\n".join(parts))
 
-for draw in (equation_and_rule, term_tree, peano_reduction, account_path, turing_run, library_hole, library_break, gate_hole, gate_loop, account_search, turing_machine, soup_matching, library_contradiction, drift, sorts_and_subsorts):
+for draw in (equation_and_rule, term_tree, peano_reduction, account_path, turing_run, library_hole, library_break, library_amendment, library_deadlock, gate_hole, gate_loop, account_search, turing_machine, soup_matching, library_contradiction, drift, sorts_and_subsorts):
     draw()

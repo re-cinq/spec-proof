@@ -124,6 +124,8 @@ promises
       reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna)
 ```
 
+<Figure name="library-deadlock" caption="The five rules of that path. In the last state no rule can fire, which the report writes as deadlock." />
+
 R9 promises that a held book is collected in the end. The path shows a way it *never* is: the book is held for Ben, Ben gives up, and then nothing more can happen (`deadlock`) while the book is still held.
 
 ## 8. The last line

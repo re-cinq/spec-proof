@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 640 738" role="img" aria-label="The path that breaks the promise reservations R9: the book is held for Ben, Ben gives the reservation up, Anna is turned away, and then no rule can fire.">
+<style>
+.fig { font-family: var(--sl-font, system-ui, sans-serif); }
+:where(.fig) text { fill: var(--sl-color-white, #0b0b0b); font-size: 14px; }
+.fig-panel { fill: var(--fig-panel, #f3f5ff); }
+.fig-card { fill: var(--fig-card, #fff); stroke: var(--fig-stroke, #d5dbf5); }
+.fig-chip { fill: var(--fig-panel, #f3f5ff); }
+.fig-ghost { fill: none; stroke-dasharray: 4 4; }
+.fig-dashed { stroke-dasharray: 5 4; }
+.fig-hot, .fig-done, .fig-part-left, .fig-part-head, .fig-part-control { stroke-width: 2; }
+.fig-hot { stroke: var(--fig-alert, #d9283a); }
+.fig-done, .fig-part-head { stroke: var(--fig-good, #128a4b); }
+.fig-part-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-part-control { stroke: var(--fig-warm, #c9560a); }
+.fig-mono, .fig-mono-small { font-family: var(--__sl-font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: 13px; }
+.fig-mono-small { font-size: 11px; fill: var(--sl-color-gray-2, #474747); }
+.fig-big { font-size: 20px; }
+.fig-strong { font-weight: 600; }
+.fig-kicker { font-family: var(--font-headings, system-ui, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; fill: var(--fig-accent, #4a55cc); }
+.fig-muted, .fig-small { fill: var(--sl-color-gray-3, #727272); font-size: 13px; }
+.fig-small { font-size: 12px; }
+.fig-accent { fill: var(--fig-accent, #4a55cc); font-weight: 600; }
+.fig-alert { fill: var(--fig-alert, #d9283a); }
+.fig-line, .fig-line-accent, .fig-line-hot, .fig-rule { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 1.5; }
+.fig-rule { stroke: var(--fig-stroke, #d5dbf5); stroke-dasharray: 3 5; }
+.fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
+.fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
+.fig-tip { fill: var(--sl-color-gray-3, #727272); }
+.fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
+.fig-tip-hot { fill: var(--fig-alert, #d9283a); }
+.fig-tip-warm { fill: var(--fig-warm, #c9560a); }
+.fig-under-left, .fig-under-control, .fig-under-head, .fig-under-right { stroke-width: 3; stroke-linecap: round; }
+.fig-under-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-under-control { stroke: var(--fig-warm, #c9560a); }
+.fig-under-head { stroke: var(--fig-good, #128a4b); }
+.fig-under-right { stroke: var(--sl-color-gray-3, #727272); }
+</style>
+<defs><marker id="library-deadlock-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="library-deadlock-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="library-deadlock-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="640" height="738" rx="20"/>
+<text class="fig-kicker" x="24" y="34" text-anchor="start">START</text>
+<rect class="fig-card" x="24" y="44" width="592" height="40" rx="10"/>
+<text class="fig-mono" x="44" y="69" text-anchor="start">member(Member.anna) member(Member.ben) book(Shelf.onShelf)</text>
+<path class="fig-line-accent" d="M56 90 56 142" marker-end="url(#library-deadlock-tip-accent)"/>
+<text class="fig-kicker" x="80" y="110" text-anchor="start">STEP 1</text>
+<text class="fig-label fig-strong" x="144" y="110" text-anchor="start">A member borrows the book.</text>
+<text class="fig-small" x="80" y="132" text-anchor="start">The rule member-borrows fires. Anna has the book.</text>
+<rect class="fig-card" x="24" y="146" width="592" height="40" rx="10"/>
+<text class="fig-mono" x="44" y="171" text-anchor="start">member(Member.anna) member(Member.ben) <tspan class="fig-accent">book(lentTo(Member.anna))</tspan></text>
+<path class="fig-line-accent" d="M56 192 56 244" marker-end="url(#library-deadlock-tip-accent)"/>
+<text class="fig-kicker" x="80" y="212" text-anchor="start">STEP 2</text>
+<text class="fig-label fig-strong" x="144" y="212" text-anchor="start">Another member reserves the book.</text>
+<text class="fig-small" x="80" y="234" text-anchor="start">The rule member-reserves fires. Ben has a reservation.</text>
+<rect class="fig-card" x="24" y="248" width="592" height="60" rx="10"/>
+<text class="fig-mono" x="44" y="273" text-anchor="start">member(Member.anna) member(Member.ben) book(lentTo(Member.anna))</text>
+<text class="fig-mono" x="44" y="293" text-anchor="start"><tspan class="fig-accent">reserved(Member.ben)</tspan></text>
+<path class="fig-line-accent" d="M56 314 56 366" marker-end="url(#library-deadlock-tip-accent)"/>
+<text class="fig-kicker" x="80" y="334" text-anchor="start">STEP 3</text>
+<text class="fig-label fig-strong" x="144" y="334" text-anchor="start">The member returns the book.</text>
+<text class="fig-small" x="80" y="356" text-anchor="start">The rule member-returns fires. Somebody waits, so the book is held for Ben.</text>
+<rect class="fig-card" x="24" y="370" width="592" height="60" rx="10"/>
+<text class="fig-mono" x="44" y="395" text-anchor="start">member(Member.anna) member(Member.ben) <tspan class="fig-accent">book(heldFor(Member.ben))</tspan></text>
+<text class="fig-mono" x="44" y="415" text-anchor="start">reserved(Member.ben)</text>
+<path class="fig-line-accent" d="M56 436 56 506" marker-end="url(#library-deadlock-tip-accent)"/>
+<text class="fig-kicker" x="80" y="456" text-anchor="start">STEP 4</text>
+<text class="fig-label fig-strong" x="144" y="456" text-anchor="start">The member gives the reservation up.</text>
+<text class="fig-small" x="80" y="478" text-anchor="start">The rule member-cancels fires. Ben no longer has a reservation, and the book stays</text>
+<text class="fig-small" x="80" y="496" text-anchor="start">held.</text>
+<rect class="fig-card" x="24" y="510" width="592" height="40" rx="10"/>
+<text class="fig-mono" x="44" y="535" text-anchor="start">member(Member.anna) member(Member.ben) book(heldFor(Member.ben))</text>
+<path class="fig-line-accent" d="M56 556 56 608" marker-end="url(#library-deadlock-tip-accent)"/>
+<text class="fig-kicker" x="80" y="576" text-anchor="start">STEP 5</text>
+<text class="fig-label fig-strong" x="144" y="576" text-anchor="start">Another member asks for the held book.</text>
+<text class="fig-small" x="80" y="598" text-anchor="start">The rule member-asks-for-held-book fires. Anna asks for the book and is turned away.</text>
+<rect class="fig-card fig-hot" x="24" y="612" width="592" height="60" rx="10"/>
+<text class="fig-mono" x="44" y="637" text-anchor="start">member(Member.anna) member(Member.ben) book(heldFor(Member.ben))</text>
+<text class="fig-mono" x="44" y="657" text-anchor="start"><tspan class="fig-accent">refused(Member.anna)</tspan></text>
+<text class="fig-muted fig-alert" x="44" y="698" text-anchor="start">Deadlock: no rule fits this state, so it lasts forever. The book is held and is</text>
+<text class="fig-muted fig-alert" x="44" y="718" text-anchor="start">never collected: reservations:R9 is broken.</text>
+</svg>

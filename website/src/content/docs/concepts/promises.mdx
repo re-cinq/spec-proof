@@ -5,6 +5,8 @@ sidebar:
   order: 5
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 Some statements are about *paths*, not states: *a held book is collected in the end*. No single state breaks that. A path breaks it, one on which the book is held and never collected.
 
 Such a statement is a **promise**, a temporal formula:
@@ -54,6 +56,8 @@ A state where nothing more can happen counts as **lasting forever**. So `<> [] s
       member-borrows > member-reserves > member-returns > member-cancels > member-asks-for-held-book > deadlock
       reaches: member(Member.anna) member(Member.ben) book(heldFor(Member.ben)) refused(Member.anna)
 ```
+
+<Figure name="library-deadlock" caption="The five rules of that path. In the last state no rule can fire, which the report writes as deadlock." />
 
 ## No fairness
 

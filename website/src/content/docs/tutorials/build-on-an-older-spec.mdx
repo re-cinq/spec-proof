@@ -5,6 +5,8 @@ sidebar:
   order: 3
 ---
 
+import Figure from '../../../components/Figure.astro';
+
 You will see how a newer spec is modelled on top of an older one, and how it says which older statements it rewrites. This tutorial reads `examples/library/`; you write nothing. You need to have read [your first story](/spec-proof/tutorials/read-your-first-story/).
 
 ## 1. The older model leaves a door open
@@ -70,6 +72,8 @@ In the `amendments` section, the check asks whether the declaration is true. It 
       member-borrows > member-reserves > member-returns
       reaches: without("lending:L4") member(Member.anna) member(Member.ben) book(Shelf.onShelf) reserved(Member.ben)
 ```
+
+<Figure name="library-amendment" caption="The same three rules with the override switched off. The returned book goes where lending says, and that is a state the newer spec forbids." />
 
 With lending as written, the returned book goes to the shelf while Ben has a reservation, which breaks R3. So the change is `needed`.
 
