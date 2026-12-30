@@ -425,6 +425,8 @@ result NzNat: 11
 
 For `oneMore(3)`, `NUMBER` stands for `3`, so the right side becomes `3 + 1`. For `oneMore(10)` it stands for `10`. Nobody assigns `NUMBER` a value. It gets one each time the equation is used, from the term the equation is used on, and it has none in between.
 
+<Figure name="one-more" caption="The first of the two commands, one replacement at a time. The highlighted part is what is replaced next." />
+
 ### Naming a variable
 
 The sort already says *what kind* of thing a variable stands for, so the name is free to say what the thing is *for*. `oneMore` works on any number at all, and `NUMBER` is the honest name there. In the garage the same sort gets another name:
@@ -647,6 +649,19 @@ An **equation** defines what an operator computes. The left side is a pattern, a
 - The first equation matches any state that contains a parked car, *wherever* it stands in the bag. `REST` takes all the other facts, and may be empty.
 - `[owise]` means "otherwise": this equation applies only when no other equation for the operator matches.
 
+Asked about a state with two parked cars, the first equation is used twice, once for each car, and then the second one ends the count:
+
+```maude
+reduce parkedCars(parked(mini) parked(van) free(0)) .
+```
+
+```maude
+rewrites: 5 in 0ms cpu (0ms real) (~ rewrites/second)
+result NzNat: 2
+```
+
+<Figure name="parked-cars" caption="The five rewrites the machine reports. Each parked car is taken out of the state and counted as one, and what is left counts as zero." />
+
 A condition is written with `ceq` and `if`. Text is joined with `+`, a number becomes text with `string(number, 10)`, and `if ... then ... else ... fi` chooses between two values:
 
 ```maude
@@ -711,6 +726,10 @@ result Bool: true
 result String: "Spaces: 1"
 ```
 
+The third of these takes the most steps, because the equation for `sign` uses two other operators:
+
+<Figure name="garage-sign" caption="The third command, one replacement at a time. Three steps use equations of the garage, and three use what is built into the language." />
+
 `rewrite` also applies rules, following *one* way through the system. The number in brackets is how many rules it may apply. Without it, this garage would never stop, since a car can drive in and out forever.
 
 ```maude
@@ -720,6 +739,8 @@ rewrite [1] outside(mini) outside(van) free(1) .
 ```maude
 result State: outside(van) parked(mini) free(0)
 ```
+
+<Figure name="garage-rewrite" caption="The one step that rewrite took. A rule changes only the facts it names." />
 
 `search` tries *every* way. It takes a start, an arrow, and a pattern to look for:
 
@@ -741,6 +762,8 @@ No more solutions.
 ```
 
 The first search proves that **two cars are never parked in a garage with one space**, whatever order they arrive in. The second finds both states in which the garage is full. The outputs above leave out the lines that report timing.
+
+<Figure name="garage-search" caption="Everything the search looked at. The second search prints the two states in green, and the first search finds no state of the shape it asked for." />
 
 The arrow of a search says how far to look:
 

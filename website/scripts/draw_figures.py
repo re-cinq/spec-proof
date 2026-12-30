@@ -326,6 +326,94 @@ def gate_loop():
     )
 
 
+def one_more():
+    steps(
+        "one-more",
+        "oneMore of 3 worked out in two steps: the equation puts 3 in the place of NUMBER, and the built-in addition makes 4.",
+        [
+            (changed("oneMore(3)"), ("eq oneMore(NUMBER) = NUMBER + 1", "The left side fits when NUMBER stands for 3, so the right side is written with 3 in that place.")),
+            (changed("3 + 1"), ("built-in addition", "The numbers come with the module NAT, which knows how to add.")),
+            ("4", None),
+        ],
+        "No equation fits a plain number, so 4 is the answer.",
+    )
+
+
+def parked_cars():
+    first = "eq parkedCars(parked(CAR) REST) = 1 + parkedCars(REST)"
+    steps(
+        "parked-cars",
+        "The parked cars of a state with two parked cars counted in five steps: one car is taken out and counted, then the other, then the state without parked cars counts as zero, and the two additions make 2.",
+        [
+            (changed("parkedCars(parked(mini) parked(van) free(0))"), (first, "fits with CAR as mini. REST takes everything else: parked(van) free(0).")),
+            ("1 + " + changed("parkedCars(parked(van) free(0))"), (first, "fits again, with CAR as van. REST takes free(0).")),
+            ("1 + (1 + " + changed("parkedCars(free(0))") + ")", ("eq parkedCars(REST) = 0 [owise]", "No parked car is left, so the first equation does not fit, and the otherwise equation does.")),
+            ("1 + (" + changed("1 + 0") + ")", ("built-in addition", "The inner sum is worked out first.")),
+            (changed("1 + 1"), ("built-in addition", "Nothing but two numbers is left.")),
+            ("2", None),
+        ],
+        "No equation fits a plain number, so 2 is the answer: two cars are parked.",
+    )
+
+
+def garage_sign():
+    state = "outside(mini) outside(van) free(1)"
+    steps(
+        "garage-sign",
+        "The sign of a garage with one free space worked out in six steps: the equation for sign gives an if, its condition is false, the else part is taken, the free spaces are looked up as 1, the number becomes text, and the two texts are joined.",
+        [
+            ([changed(f"sign({state})")], ("eq sign(REST) = if REST isFull then ... fi", "REST stands for the whole state, and the right side is written out with it.")),
+            (["if", changed(f"({state}) isFull"), "then", '"Full"', "else", '"Spaces: "', "+", f"string(spaces({state}), 10)", "fi"], ("eq REST isFull = false [owise]", "The condition is worked out first. The state has no free(0), so the otherwise equation fits.")),
+            ([changed("if false then"), '"Full"', changed("else"), '"Spaces: "', "+", f"string(spaces({state}), 10)", changed("fi")], ("built-in if", "The condition is false, so the whole if is replaced by what stands after else.")),
+            (['"Spaces: "', "+", "string(" + changed(f"spaces({state})") + ", 10)"], ("eq spaces(free(SPACES) REST) = SPACES", "fits with SPACES as 1. REST takes the two cars outside.")),
+            (['"Spaces: "', "+", changed("string(1, 10)")], ("built-in string", "The number 1 becomes the text \"1\", written in base 10.")),
+            ([changed('"Spaces: " + "1"')], ("built-in +", "On two texts, + joins them.")),
+            (['"Spaces: 1"'], None),
+        ],
+        "No equation fits a plain text, so this is the answer.",
+    )
+
+
+def garage_rewrite():
+    steps(
+        "garage-rewrite",
+        "One step of rewrite on the garage: the rule drive-in fits with the mini and one free space, and the mini is parked.",
+        [
+            ("outside(mini) outside(van) free(1)", ("crl [drive-in]", "fits with CAR as mini and SPACES as 1. The condition 1 &gt; 0 holds. The van and its fact are left alone.")),
+            ("outside(van) " + changed("parked(mini) free(0)"), None),
+        ],
+        "The limit of one rule is used up, so the machine stops and prints this state. It took the mini, and it could as well have taken the van.",
+    )
+
+
+def garage_search():
+    name = "garage-search"
+    wide = STEPS_WIDTH
+    parts = [
+        text(24, 34, "START", "fig-kicker", "start"),
+        card(150, 44, 340, 40),
+        text(320, 69, "outside(mini) outside(van) free(1)", "fig-mono"),
+        arrow(name, 250, 90, 172, 148, "-accent"),
+        arrow(name, 390, 90, 468, 148, "-accent"),
+        text(176, 112, "drive-in", "fig-mono", "end"),
+        text(176, 130, "CAR is mini", "fig-small", "end"),
+        text(464, 112, "drive-in", "fig-mono", "start"),
+        text(464, 130, "CAR is van", "fig-small", "start"),
+    ]
+    for x, number, state in ((24, 1, "outside(van) " + changed("parked(mini) free(0)")), (332, 2, "outside(mini) " + changed("parked(van) free(0)"))):
+        parts += [
+            card(x, 154, 284, 40, " fig-done"),
+            text(x + 142, 179, state, "fig-mono"),
+            text(x + 142, 220, f"SOLUTION {number}", "fig-kicker"),
+            text(x + 142, 240, "It has free(0), so it is full.", "fig-small"),
+        ]
+    parts += [
+        text(wide / 2, 276, "From each of the two, drive-out leads back to the start, so no new state turns up.", "fig-muted"),
+        text(wide / 2, 296, "These three states are all there are, and in none of them are both cars parked.", "fig-muted"),
+    ]
+    svg(name, 320, "The three states of the garage with one space: the start, and the two states with one car parked, which are the two solutions of the search for a full garage.", "\n".join(parts), wide)
+
+
 def account_search():
     name = "account-search"
     width, height = 184, 48
@@ -503,5 +591,5 @@ def sorts_and_subsorts():
     ]
     svg(name, 280, "The sort Fact drawn inside the sort State, and the sort Car apart from both. The operator parked leads from a car to a fact.", "\n".join(parts))
 
-for draw in (equation_and_rule, term_tree, peano_reduction, account_path, turing_run, library_hole, library_break, library_amendment, library_deadlock, gate_hole, gate_loop, account_search, turing_machine, soup_matching, library_contradiction, drift, sorts_and_subsorts):
+for draw in (equation_and_rule, term_tree, peano_reduction, account_path, turing_run, library_hole, library_break, library_amendment, library_deadlock, gate_hole, gate_loop, one_more, parked_cars, garage_sign, garage_rewrite, garage_search, account_search, turing_machine, soup_matching, library_contradiction, drift, sorts_and_subsorts):
     draw()

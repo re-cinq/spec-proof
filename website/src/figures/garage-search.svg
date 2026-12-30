@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 640 320" role="img" aria-label="The three states of the garage with one space: the start, and the two states with one car parked, which are the two solutions of the search for a full garage.">
+<style>
+.fig { font-family: var(--sl-font, system-ui, sans-serif); }
+:where(.fig) text { fill: var(--sl-color-white, #0b0b0b); font-size: 14px; }
+.fig-panel { fill: var(--fig-panel, #f3f5ff); }
+.fig-card { fill: var(--fig-card, #fff); stroke: var(--fig-stroke, #d5dbf5); }
+.fig-chip { fill: var(--fig-panel, #f3f5ff); }
+.fig-ghost { fill: none; stroke-dasharray: 4 4; }
+.fig-dashed { stroke-dasharray: 5 4; }
+.fig-hot, .fig-done, .fig-part-left, .fig-part-head, .fig-part-control { stroke-width: 2; }
+.fig-hot { stroke: var(--fig-alert, #d9283a); }
+.fig-done, .fig-part-head { stroke: var(--fig-good, #128a4b); }
+.fig-part-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-part-control { stroke: var(--fig-warm, #c9560a); }
+.fig-mono, .fig-mono-small { font-family: var(--__sl-font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: 13px; }
+.fig-mono-small { font-size: 11px; fill: var(--sl-color-gray-2, #474747); }
+.fig-big { font-size: 20px; }
+.fig-strong { font-weight: 600; }
+.fig-kicker { font-family: var(--font-headings, system-ui, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; fill: var(--fig-accent, #4a55cc); }
+.fig-muted, .fig-small { fill: var(--sl-color-gray-3, #727272); font-size: 13px; }
+.fig-small { font-size: 12px; }
+.fig-accent { fill: var(--fig-accent, #4a55cc); font-weight: 600; }
+.fig-alert { fill: var(--fig-alert, #d9283a); }
+.fig-line, .fig-line-accent, .fig-line-hot, .fig-rule { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 1.5; }
+.fig-rule { stroke: var(--fig-stroke, #d5dbf5); stroke-dasharray: 3 5; }
+.fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
+.fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
+.fig-tip { fill: var(--sl-color-gray-3, #727272); }
+.fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
+.fig-tip-hot { fill: var(--fig-alert, #d9283a); }
+.fig-tip-warm { fill: var(--fig-warm, #c9560a); }
+.fig-under-left, .fig-under-control, .fig-under-head, .fig-under-right { stroke-width: 3; stroke-linecap: round; }
+.fig-under-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-under-control { stroke: var(--fig-warm, #c9560a); }
+.fig-under-head { stroke: var(--fig-good, #128a4b); }
+.fig-under-right { stroke: var(--sl-color-gray-3, #727272); }
+</style>
+<defs><marker id="garage-search-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="garage-search-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="garage-search-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="640" height="320" rx="20"/>
+<text class="fig-kicker" x="24" y="34" text-anchor="start">START</text>
+<rect class="fig-card" x="150" y="44" width="340" height="40" rx="10"/>
+<text class="fig-mono" x="320" y="69" text-anchor="middle">outside(mini) outside(van) free(1)</text>
+<path class="fig-line-accent" d="M250 90 172 148" marker-end="url(#garage-search-tip-accent)"/>
+<path class="fig-line-accent" d="M390 90 468 148" marker-end="url(#garage-search-tip-accent)"/>
+<text class="fig-mono" x="176" y="112" text-anchor="end">drive-in</text>
+<text class="fig-small" x="176" y="130" text-anchor="end">CAR is mini</text>
+<text class="fig-mono" x="464" y="112" text-anchor="start">drive-in</text>
+<text class="fig-small" x="464" y="130" text-anchor="start">CAR is van</text>
+<rect class="fig-card fig-done" x="24" y="154" width="284" height="40" rx="10"/>
+<text class="fig-mono" x="166" y="179" text-anchor="middle">outside(van) <tspan class="fig-accent">parked(mini) free(0)</tspan></text>
+<text class="fig-kicker" x="166" y="220" text-anchor="middle">SOLUTION 1</text>
+<text class="fig-small" x="166" y="240" text-anchor="middle">It has free(0), so it is full.</text>
+<rect class="fig-card fig-done" x="332" y="154" width="284" height="40" rx="10"/>
+<text class="fig-mono" x="474" y="179" text-anchor="middle">outside(mini) <tspan class="fig-accent">parked(van) free(0)</tspan></text>
+<text class="fig-kicker" x="474" y="220" text-anchor="middle">SOLUTION 2</text>
+<text class="fig-small" x="474" y="240" text-anchor="middle">It has free(0), so it is full.</text>
+<text class="fig-muted" x="320.0" y="276" text-anchor="middle">From each of the two, drive-out leads back to the start, so no new state turns up.</text>
+<text class="fig-muted" x="320.0" y="296" text-anchor="middle">These three states are all there are, and in none of them are both cars parked.</text>
+</svg>
