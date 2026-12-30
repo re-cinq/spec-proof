@@ -308,4 +308,4 @@ To find every set of values, the library asks Maude for each way a rule can fire
 
 ## The commands that go with it
 
-[`spec-proof steps`](/spec-proof/reference/cli/) lists the rules, operators, facts and steps of a model, and what no step reaches: the rules that never fire and the declared values no step gives a variable. [`spec-proof test-file`](/spec-proof/reference/cli/) writes the boilerplate test file.
+[`spec-proof steps`](/spec-proof/reference/cli/) lists the rules, operators, facts and steps of a model, and what no step reaches: the rules that never fire and the declared values no step gives a variable. [`spec-proof test-file`](/spec-proof/reference/cli/) writes the boilerplate test file. [`spec-proof mutants`](/spec-proof/reference/mutants/) shows which parts of the model the tests do not depend on.
