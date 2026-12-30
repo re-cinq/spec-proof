@@ -248,11 +248,12 @@ function register(model: ModelSteps, located: Required<ModelUnderTest> & { check
 
     return { rule, values: Object.fromEntries(Object.entries(values).filter(([variable]) => taken.includes(variable))) };
   };
+  const declared = Object.fromEntries(model.rules.map(({ label, declared: values }) => [label, values]));
   const refusalsIn = (state: StateReached, made: RuleCall[]): RuleCall[] => {
     const steps = state.allowed.filter(({ rule }) => usable(rule)).map(asTheCodeTakesIt);
     const allowed = new Set(steps.map(codeCall));
 
-    return forbiddenCalls(steps, made).filter((call) => !allowed.has(codeCall(call)));
+    return forbiddenCalls(steps, made, declared).filter((call) => !allowed.has(codeCall(call)));
   };
   const refusalsOf = (label: string): Array<{ state: StateReached; call: RuleCall }> => {
     const made = model.states.flatMap(({ allowed }) => allowed.filter(({ rule }) => rule === label)).map(asTheCodeTakesIt);
