@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { stepsOf } from "./steps-of.js";
-import { stepsText } from "./steps-text.js";
+import { stepsText, unusedValues } from "./steps-text.js";
 
 const library = stepsOf({ checkFile: "examples/tutorials/library-settled/check.maude", module: "LIBRARY-SETTLED-CHECK" });
 
@@ -42,6 +42,29 @@ describe("stepsText steps", () => {
 
   it("lists member-reserves with what is told after anna borrows and ben reserves", () => {
     expect(stepsText(library)).toContain("  member-reserves            member-borrows(anna), member-reserves(ben, anna)");
+  });
+});
+
+describe("stepsText never reached", () => {
+  const weeks = stepsOf({ checkFile: "src/vitest/fixtures/weeks.maude", module: "WEEKS-CHECK" });
+  const dormant = stepsOf({ checkFile: "src/vitest/fixtures/dormant.maude", module: "DORMANT-CHECK" });
+
+  it("says WEEK of note-written is never current, the constant no step notes", () => {
+    expect(block(stepsText(weeks), "never reached", 2)).toEqual(["never reached", "  note-written  WEEK is never current"]);
+  });
+
+  it("lists { rule: note-written, variable: WEEK, values: [current] } as unused", () => {
+    expect(unusedValues(weeks)).toEqual([{ rule: "note-written", variable: "WEEK", values: ["current"] }]);
+  });
+
+  it("prints no never reached block for the library, where every member borrows and every rule fires", () => {
+    expect({ unused: unusedValues(library), block: stepsText(library).includes("never reached") }).toEqual({ unused: [], block: false });
+  });
+
+  it("names the rules of dormant.maude that never fire", () => {
+    expect(block(stepsText(dormant), "never reached", 1 + dormant.neverFired.length).slice(1)).toEqual(
+      dormant.neverFired.map((label) => expect.stringMatching(new RegExp(`^  ${label} +never fires$`))),
+    );
   });
 });
 
