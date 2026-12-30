@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 640 528" role="img" aria-label="The variable REST takes the facts the rest of the pattern left over: two facts in the first term, and the empty state nothing in the second.">
+<style>
+.fig { font-family: var(--sl-font, system-ui, sans-serif); }
+:where(.fig) text { fill: var(--sl-color-white, #0b0b0b); font-size: 14px; }
+.fig-panel { fill: var(--fig-panel, #f3f5ff); }
+.fig-card { fill: var(--fig-card, #fff); stroke: var(--fig-stroke, #d5dbf5); }
+.fig-chip { fill: var(--fig-panel, #f3f5ff); }
+.fig-ghost { fill: none; stroke-dasharray: 4 4; }
+.fig-dashed { stroke-dasharray: 5 4; }
+.fig-hot, .fig-done, .fig-part-left, .fig-part-head, .fig-part-control { stroke-width: 2; }
+.fig-hot { stroke: var(--fig-alert, #d9283a); }
+.fig-done, .fig-part-head { stroke: var(--fig-good, #128a4b); }
+.fig-part-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-part-control { stroke: var(--fig-warm, #c9560a); }
+.fig-mono, .fig-mono-small { font-family: var(--__sl-font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: 13px; }
+.fig-mono-small { font-size: 11px; fill: var(--sl-color-gray-2, #474747); }
+.fig-big { font-size: 20px; }
+.fig-strong { font-weight: 600; }
+.fig-kicker { font-family: var(--font-headings, system-ui, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; fill: var(--fig-accent, #4a55cc); }
+.fig-muted, .fig-small { fill: var(--sl-color-gray-3, #727272); font-size: 13px; }
+.fig-small { font-size: 12px; }
+.fig-accent { fill: var(--fig-accent, #4a55cc); font-weight: 600; }
+.fig-alert { fill: var(--fig-alert, #d9283a); }
+.fig-line, .fig-line-accent, .fig-line-hot, .fig-rule { fill: none; stroke: var(--sl-color-gray-3, #727272); stroke-width: 1.5; }
+.fig-rule { stroke: var(--fig-stroke, #d5dbf5); stroke-dasharray: 3 5; }
+.fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
+.fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
+.fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
+.fig-tip { fill: var(--sl-color-gray-3, #727272); }
+.fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
+.fig-tip-hot { fill: var(--fig-alert, #d9283a); }
+.fig-tip-warm { fill: var(--fig-warm, #c9560a); }
+.fig-under-left, .fig-under-control, .fig-under-head, .fig-under-right { stroke-width: 3; stroke-linecap: round; }
+.fig-under-left { stroke: var(--fig-accent, #4a55cc); }
+.fig-under-control { stroke: var(--fig-warm, #c9560a); }
+.fig-under-head { stroke: var(--fig-good, #128a4b); }
+.fig-under-right { stroke: var(--sl-color-gray-3, #727272); }
+</style>
+<defs><marker id="match-rest-tip" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip" d="M0 0 10 5 0 10z"/></marker><marker id="match-rest-tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-accent" d="M0 0 10 5 0 10z"/></marker><marker id="match-rest-tip-hot" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-hot" d="M0 0 10 5 0 10z"/></marker><marker id="match-rest-tip-warm" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="fig-tip-warm" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-panel" width="640" height="528" rx="20"/>
+<text class="fig-kicker" x="24" y="34" text-anchor="start">REST TAKES WHAT IS LEFT OVER</text>
+<rect class="fig-card fig-part-left" x="112" y="50" width="114" height="40" rx="10"/><text class="fig-mono" x="169.0" y="75" text-anchor="middle">parked(<tspan class="fig-accent">CAR</tspan>)</text>
+<rect class="fig-card fig-part-control fig-dashed" x="242" y="50" width="59" height="40" rx="10"/><text class="fig-mono" x="271.5" y="75" text-anchor="middle">REST</text>
+<rect class="fig-card fig-part-left" x="112" y="146" width="122" height="40" rx="10"/><text class="fig-mono" x="173.0" y="171" text-anchor="middle">parked(<tspan class="fig-accent">mini</tspan>)</text>
+<rect class="fig-card fig-part-control fig-dashed" x="250" y="146" width="122" height="40" rx="10"/><text class="fig-mono" x="311.0" y="171" text-anchor="middle">outside(van)</text>
+<rect class="fig-card fig-part-control fig-dashed" x="387" y="146" width="83" height="40" rx="10"/><text class="fig-mono" x="428.5" y="171" text-anchor="middle">free(0)</text>
+<text class="fig-small" x="24" y="75" text-anchor="start">pattern</text>
+<text class="fig-small" x="24" y="171" text-anchor="start">term</text>
+<path class="fig-line-accent" d="M169 94 173 142" marker-end="url(#match-rest-tip-accent)"/>
+<path class="fig-line-warm" d="M271 94 310 142" marker-end="url(#match-rest-tip-warm)"/>
+<path class="fig-line-warm" d="M271 94 428 142" marker-end="url(#match-rest-tip-warm)"/>
+<text class="fig-mono" x="112" y="214" text-anchor="start">CAR --&gt; mini</text>
+<text class="fig-mono" x="112" y="234" text-anchor="start">REST --&gt; outside(van) free(0)</text>
+<path class="fig-rule" d="M24 262H616"/>
+<text class="fig-kicker" x="24" y="304" text-anchor="start">NOTHING IS LEFT OVER</text>
+<rect class="fig-card fig-part-left" x="112" y="320" width="114" height="40" rx="10"/><text class="fig-mono" x="169.0" y="345" text-anchor="middle">parked(<tspan class="fig-accent">CAR</tspan>)</text>
+<rect class="fig-card fig-part-control fig-dashed" x="242" y="320" width="59" height="40" rx="10"/><text class="fig-mono" x="271.5" y="345" text-anchor="middle">REST</text>
+<rect class="fig-card fig-part-left" x="112" y="416" width="122" height="40" rx="10"/><text class="fig-mono" x="173.0" y="441" text-anchor="middle">parked(<tspan class="fig-accent">mini</tspan>)</text>
+<rect class="fig-card fig-ghost fig-part-control" x="250" y="416" width="83" height="40" rx="10"/><text class="fig-mono" x="291.5" y="441" text-anchor="middle">nothing</text>
+<text class="fig-small" x="24" y="345" text-anchor="start">pattern</text>
+<text class="fig-small" x="24" y="441" text-anchor="start">term</text>
+<path class="fig-line-accent" d="M169 364 173 412" marker-end="url(#match-rest-tip-accent)"/>
+<path class="fig-line-warm" d="M271 364 291 412" marker-end="url(#match-rest-tip-warm)"/>
+<text class="fig-mono" x="112" y="484" text-anchor="start">CAR --&gt; mini</text>
+<text class="fig-mono" x="112" y="504" text-anchor="start">REST --&gt; nothing</text>
+</svg>

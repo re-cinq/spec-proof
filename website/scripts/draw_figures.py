@@ -31,6 +31,7 @@ STYLE = """
 .fig-rule { stroke: var(--fig-stroke, #d5dbf5); stroke-dasharray: 3 5; }
 .fig-line-accent { stroke: var(--fig-accent, #4a55cc); stroke-width: 2; }
 .fig-line-hot { stroke: var(--fig-alert, #d9283a); stroke-width: 2.5; }
+.fig-line-warm { fill: none; stroke: var(--fig-warm, #c9560a); stroke-width: 2; }
 .fig-tip { fill: var(--sl-color-gray-3, #727272); }
 .fig-tip-accent { fill: var(--fig-accent, #4a55cc); }
 .fig-tip-hot { fill: var(--fig-alert, #d9283a); }
@@ -47,7 +48,7 @@ def svg(name, height, label, body, width=WIDTH):
     tips = "".join(
         f'<marker id="{name}-tip{suffix}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">'
         f'<path class="fig-tip{suffix}" d="M0 0 10 5 0 10z"/></marker>'
-        for suffix in ("", "-accent", "-hot")
+        for suffix in ("", "-accent", "-hot", "-warm")
     )
     document = (
         f'<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 {width} {height}" role="img" aria-label="{label}">\n'
@@ -414,6 +415,159 @@ def garage_search():
     svg(name, 320, "The three states of the garage with one space: the start, and the two states with one car parked, which are the two solutions of the search for a full garage.", "\n".join(parts), wide)
 
 
+CHIP_KINDS = {"": "", "one": " fig-part-left", "bag": " fig-part-control fig-dashed", "none": " fig-ghost fig-part-control"}
+LINK_KINDS = {"one": "-accent", "bag": "-warm", "fails": "-hot"}
+
+
+def chip_row(chips, y):
+    """Chips side by side from one left edge, so that a part of the pattern stands above what it takes; gives back the drawing and the middle of each chip."""
+    widths = [len(plain(words)) * 7.8 + 28 for words, _ in chips]
+    x = 112
+    parts, middles = [], []
+    for (words, kind), width in zip(chips, widths):
+        parts.append(chip(round(x), y, round(width), words, CHIP_KINDS[kind]))
+        middles.append(round(x + width / 2))
+        x += width + 16
+    return parts, middles
+
+
+def matching(name, label, blocks):
+    """What match does, drawn: the pattern above, the term below, and an arrow from each part of the pattern to what it takes.
+    A block is one match command: its title, its pattern, its term, the arrows, and the lines of the answer."""
+    parts = []
+    y = 0
+    for index, (title, pattern, term, links, answer, fits) in enumerate(blocks):
+        if index:
+            parts.append(f'<path class="fig-rule" d="M24 {y + 8}H{STEPS_WIDTH - 24}"/>')
+            y += 16
+        parts.append(text(24, y + 34, title, "fig-kicker", "start"))
+        above, tops = chip_row(pattern, y + 50)
+        below, bottoms = chip_row(term, y + 146)
+        parts += above + below
+        parts += [text(24, y + 75, "pattern", "fig-small", "start"), text(24, y + 171, "term", "fig-small", "start")]
+        parts += [arrow(name, tops[start], y + 94, bottoms[end], y + 142, LINK_KINDS[kind]) for start, end, kind in links]
+        parts += [text(112, y + 214 + 20 * line, words, "fig-mono" if fits else "fig-muted fig-alert", "start") for line, words in enumerate(answer)]
+        y += 214 + 20 * len(answer)
+    svg(name, y + 4, label, "\n".join(parts), STEPS_WIDTH)
+
+
+CAR = changed("CAR")
+
+
+def match_one():
+    matching(
+        "match-one",
+        "The pattern parked CAR fits the term parked mini, with CAR standing for mini. It does not fit the term free 1.",
+        [
+            ("IT FITS", [(f"parked({CAR})", "one")], [("parked(" + changed("mini") + ")", "one")], [(0, 0, "one")], ["CAR --&gt; mini"], True),
+            ("IT DOES NOT FIT", [(f"parked({CAR})", "one")], [("free(1)", "")], [(0, 0, "fails")], ["No match. The pattern asks for a parked car, and this fact is about free spaces."], False),
+        ],
+    )
+
+
+def match_rest():
+    matching(
+        "match-rest",
+        "The variable REST takes the facts the rest of the pattern left over: two facts in the first term, and the empty state nothing in the second.",
+        [
+            (
+                "REST TAKES WHAT IS LEFT OVER",
+                [(f"parked({CAR})", "one"), ("REST", "bag")],
+                [("parked(" + changed("mini") + ")", "one"), ("outside(van)", "bag"), ("free(0)", "bag")],
+                [(0, 0, "one"), (1, 1, "bag"), (1, 2, "bag")],
+                ["CAR --&gt; mini", "REST --&gt; outside(van) free(0)"],
+                True,
+            ),
+            (
+                "NOTHING IS LEFT OVER",
+                [(f"parked({CAR})", "one"), ("REST", "bag")],
+                [("parked(" + changed("mini") + ")", "one"), ("nothing", "none")],
+                [(0, 0, "one"), (1, 1, "bag")],
+                ["CAR --&gt; mini", "REST --&gt; nothing"],
+                True,
+            ),
+        ],
+    )
+
+
+def match_one_fact():
+    one = (changed("ONE") + ":Fact", "one")
+    matching(
+        "match-one-fact",
+        "A variable of sort Fact takes exactly one fact. With two facts left over the pattern does not fit, and with one left over it does.",
+        [
+            (
+                "TWO FACTS ARE LEFT OVER",
+                [(f"parked({CAR})", "one"), one],
+                [("parked(" + changed("mini") + ")", "one"), ("outside(van)", ""), ("free(0)", "")],
+                [(0, 0, "one"), (1, 1, "fails"), (1, 2, "fails")],
+                ["No match. ONE can stand for one fact only, and two are left over."],
+                False,
+            ),
+            (
+                "ONE FACT IS LEFT OVER",
+                [(f"parked({CAR})", "one"), one],
+                [("parked(" + changed("mini") + ")", "one"), (changed("free(0)"), "one")],
+                [(0, 0, "one"), (1, 1, "one")],
+                ["CAR --&gt; mini", "ONE:Fact --&gt; free(0)"],
+                True,
+            ),
+        ],
+    )
+
+
+def match_two_ways():
+    pattern = [(f"parked({CAR})", "one"), ("REST", "bag")]
+    matching(
+        "match-two-ways",
+        "With two parked cars in the term the pattern fits in two ways: CAR stands for mini and REST takes the van, or CAR stands for van and REST takes the mini.",
+        [
+            (
+                "MATCHER 1",
+                pattern,
+                [("parked(" + changed("mini") + ")", "one"), ("parked(van)", "bag"), ("free(0)", "bag")],
+                [(0, 0, "one"), (1, 1, "bag"), (1, 2, "bag")],
+                ["CAR --&gt; mini", "REST --&gt; parked(van) free(0)"],
+                True,
+            ),
+            (
+                "MATCHER 2",
+                pattern,
+                [("parked(mini)", "bag"), ("parked(" + changed("van") + ")", "one"), ("free(0)", "bag")],
+                [(0, 1, "one"), (1, 0, "bag"), (1, 2, "bag")],
+                ["CAR --&gt; van", "REST --&gt; parked(mini) free(0)"],
+                True,
+            ),
+        ],
+    )
+
+
+def match_same_name():
+    other = changed("OTHER") + ":Car"
+    matching(
+        "match-same-name",
+        "A variable used twice must stand for the same car both times, so parked CAR outside CAR does not fit a state where the mini is parked and the van is outside. With a second variable, OTHER, it fits.",
+        [
+            (
+                "THE SAME NAME TWICE",
+                [(f"parked({CAR})", "one"), (f"outside({CAR})", "one"), ("REST", "bag")],
+                [("parked(" + changed("mini") + ")", "one"), ("outside(van)", ""), ("free(0)", "bag")],
+                [(0, 0, "one"), (1, 1, "fails"), (2, 2, "bag")],
+                ["No match. CAR stands for mini in the first fact, and the car outside is the van."],
+                False,
+            ),
+            (
+                "TWO NAMES",
+                [(f"parked({CAR})", "one"), (f"outside({other})", "one"), ("REST", "bag")],
+                [("parked(" + changed("mini") + ")", "one"), ("outside(" + changed("van") + ")", "one"), ("free(0)", "bag")],
+                [(0, 0, "one"), (1, 1, "one"), (2, 2, "bag")],
+                ["CAR --&gt; mini", "OTHER:Car --&gt; van", "REST --&gt; free(0)"],
+                True,
+            ),
+        ],
+    )
+
+
 def account_search():
     name = "account-search"
     width, height = 184, 48
@@ -591,5 +745,5 @@ def sorts_and_subsorts():
     ]
     svg(name, 280, "The sort Fact drawn inside the sort State, and the sort Car apart from both. The operator parked leads from a car to a fact.", "\n".join(parts))
 
-for draw in (equation_and_rule, term_tree, peano_reduction, account_path, turing_run, library_hole, library_break, library_amendment, library_deadlock, gate_hole, gate_loop, one_more, parked_cars, garage_sign, garage_rewrite, garage_search, account_search, turing_machine, soup_matching, library_contradiction, drift, sorts_and_subsorts):
+for draw in (equation_and_rule, term_tree, peano_reduction, account_path, turing_run, library_hole, library_break, library_amendment, library_deadlock, gate_hole, gate_loop, one_more, parked_cars, garage_sign, garage_rewrite, garage_search, match_one, match_rest, match_one_fact, match_two_ways, match_same_name, account_search, turing_machine, soup_matching, library_contradiction, drift, sorts_and_subsorts):
     draw()

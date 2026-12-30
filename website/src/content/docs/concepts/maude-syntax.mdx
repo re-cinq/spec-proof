@@ -526,6 +526,8 @@ match parked(CAR) <=? free(1) .
 No match.
 ```
 
+<Figure name="match-one" caption="The two commands above. An arrow leads from the pattern to what it takes, and a red arrow marks the part that cannot fit." />
+
 ### A variable for everything else
 
 `REST` has the sort `State`, so it can stand for a whole bag of facts. In a pattern it takes whatever the other parts of the pattern left over:
@@ -551,6 +553,8 @@ Matcher 1
 REST --> nothing
 CAR --> mini
 ```
+
+<Figure name="match-rest" caption="The two commands above. The dashed parts are what REST takes: two facts in the first term, and the empty state in the second." />
 
 ### `REST` is an ordinary variable
 
@@ -581,6 +585,8 @@ ONE:Fact --> free(0)
 CAR --> mini
 ```
 
+<Figure name="match-one-fact" caption="The two commands above. A variable of sort Fact takes one fact, never two." />
+
 spec-proof models call this variable `SOUP`, because their state is a soup. A rule or an equation that forgets it only fits a state that holds the named facts and *nothing else*, which is a common first mistake.
 
 ### More than one way to fit
@@ -600,6 +606,8 @@ Matcher 2
 REST --> parked(mini) free(0)
 CAR --> van
 ```
+
+<Figure name="match-two-ways" caption="The two answers of the one command. The pattern is the same, and the car it takes is different." />
 
 This is how the equation for `parkedCars` in the next section counts: it takes one parked car out, counts one, and goes on with the rest.
 
@@ -627,6 +635,8 @@ REST --> free(0)
 OTHER:Car --> van
 CAR --> mini
 ```
+
+<Figure name="match-same-name" caption="The two commands above. One name must take the same car in both places, and two names may take two cars." />
 
 `OTHER:Car` is a variable written where it is used, with its sort after a colon. It needs no `vars` line.
 
