@@ -15,7 +15,7 @@ spec-proof check examples/library/check.maude LIBRARY-CHECK
 
 The report, with the stories left out here:
 
-```
+```report title="The report"
 check of reservations
   walked    library: 36 states
 scenarios
@@ -62,7 +62,7 @@ The command **exits 1**, because four **judgements** are left to settle: one `CO
 spec-proof story examples/library/check.maude LIBRARY-CHECK library reservations:R6
 ```
 
-```
+```report title="The story of reservations:R6"
 Given:
      Anna is a member.
      Ben is a member.
@@ -86,7 +86,14 @@ The spec says *a member may give a reservation up*, and it says *a held book is 
 spec-proof links examples/library/*/spec.maude
 ```
 
-The last line reads `15 statements linked`. Each line before it gives one statement, its line in the spec, its line in the model, and the rules and operators that state it.
+Each line gives one statement, its line in the spec, its line in the model, and the rules and operators that state it. The last line counts them. Here are the first three lines and the last:
+
+```report title="The links"
+lending:L1  examples/library/lending/spec.md:7  examples/library/lending/spec.maude:21  member-borrows lend
+lending:L2  examples/library/lending/spec.md:8  examples/library/lending/spec.maude:27  member-returns giveBack
+lending:L3  examples/library/lending/spec.md:9  examples/library/lending/spec.maude:32
+15 statements linked
+```
 
 ## Next
 
