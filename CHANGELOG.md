@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0
+
 - `lint` and `links` end with a block `How to fix this` when they report something to fix. It names the command with `--fix` for what needs no judgement, and for the rest it prints the task to give an agent with the convert-spec skill. The summary line `<n> to fix` is no longer the last line of the output.
 - `testModel` skips a step when the reader returns none of the facts the step changes. Such a step passed whatever the code did. The skipped test names the facts to return.
 - `testModel` tries a forbidden call with every constant the model declares for the sort of a variable, not only with the values some step uses. A function that acts on a value the model never allows, such as the one week no rule writes, now fails.
