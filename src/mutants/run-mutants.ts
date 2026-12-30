@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { relative, resolve } from "node:path";
+import { isAbsolute, relative, resolve } from "node:path";
 import { stepsOf, type Model } from "../behavior/steps-of.js";
 import { enforce } from "../enforce.js";
 import { statementsOf } from "../lint/declarations.js";
+import { loadedFile } from "../maude/load-line.js";
 import { loadedSources } from "../maude/loaded-sources.js";
 import { copyWithMutant, modelFiles } from "./copy-model.js";
 import { mutantsOf, type Mutant } from "./mutations.js";
@@ -77,13 +78,22 @@ export function runMutants({ checkFile, module, command, only, limit, mutantTime
   const wanted = only === undefined ? undefined : resolve(only);
 
   enforce(wanted === undefined || files.own.includes(wanted), `${only} is not a file of the model's own; the files are: ${files.own.join(", ")}`);
+  const sources = loadedSources(checkFile);
+  const [fixedLoad] = sources.flatMap(({ file, statements }) =>
+    statements
+      .flatMap(({ text }) => loadedFile(text) ?? [])
+      .filter((loaded) => isAbsolute(loaded) && loadedSources(loaded).some((reached) => files.own.includes(reached.file)))
+      .map((loaded) => `${file} loads ${loaded}`),
+  );
+
+  enforce(fixedLoad === undefined, `${fixedLoad} by its full path, so a changed copy of the model would still load the unchanged files: write the load relative to the file`);
   const baseline = runTestCommand(command, withoutModelCopy());
 
   enforce(baseline.passed, `The tests fail on the model as it is, so no mutant means anything yet:\n${baseline.output}`);
   const began = Date.now();
   const original = behaviourOf({ checkFile, module });
   const timeout = mutantTimeoutMs ?? Math.max(MUTANT_FLOOR_MS, MUTANT_FACTOR * (Date.now() - began));
-  const statements = statementsOf(loadedSources(checkFile).filter(({ file }) => files.own.includes(file) && (wanted === undefined || file === wanted)));
+  const statements = statementsOf(sources.filter(({ file }) => files.own.includes(file) && (wanted === undefined || file === wanted)));
   const mutants = mutantsOf(statements);
   const results: MutantResult[] = [];
   let ran = 0;

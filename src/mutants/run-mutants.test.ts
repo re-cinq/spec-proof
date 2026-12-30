@@ -109,6 +109,7 @@ function lampThatImportsDimmer(loaded = "../imports/all.maude"): string {
   });
 
   chmodSync(join(root, DIMMER_SPEC), 0o444);
+  chmodSync(join(root, "specs/lamp/check.maude"), 0o444);
   symlinkSync(join(root, "specs/lamp/gone.maude"), join(root, "specs/lamp/unused.maude"));
 
   return root;
@@ -152,6 +153,28 @@ describe("runMutants on a lamp that loads the dimmer through a link of its own",
 
   it("removes only the lamp's own rule switch-on, which survives, when the folder dimmer links to the imported folder", () => {
     expect(mutantsThrough("dimmer/spec.maude", "specs/lamp/dimmer", dirname(DIMMER_SPEC))).toEqual(onlySwitchOn);
+  });
+});
+
+describe("runMutants on a check file that loads a file of the model by a full path", () => {
+  function refusalOf(loadedName: string) {
+    const root = mkdtempSync(join(tmpdir(), "spec-proof-mutants-full-path-"));
+    const checkFile = join(root, "check.maude");
+
+    writeFileSync(join(root, "words.maude"), ["mod WORDS is", "  including SOUP .", "endm", ""].join("\n"));
+    writeFileSync(join(root, "loader.maude"), "load words.maude\n");
+    writeFileSync(checkFile, ["load spec-proof.maude", `load ${join(root, loadedName)}`, "mod CHECK is", "  including WORDS .", "endm", ""].join("\n"));
+
+    return {
+      thrown: () => runMutants({ checkFile, module: "CHECK", command: ["node", "-e", "process.exit(0)"] }),
+      message: `${checkFile} loads ${join(root, loadedName)} by its full path, so a changed copy of the model would still load the unchanged files: write the load relative to the file`,
+    };
+  }
+
+  it.each(["words.maude", "loader.maude"])("refuses the full path of %s, through which a changed copy would still load the unchanged words.maude", (loadedName) => {
+    const { thrown, message } = refusalOf(loadedName);
+
+    expect(thrown).toThrow(new Error(message));
   });
 });
 

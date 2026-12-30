@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { inKernel } from "../behavior/steps-of.js";
@@ -78,7 +78,7 @@ export function copyWithMutant(checkFile: string, files: ModelFiles, mutant: Mut
       return;
     }
     mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(file, target);
+    writeFileSync(target, readFileSync(file));
   });
   writeFileSync(join(root, relative(files.root, mutant.file)), applyMutant(readFileSync(mutant.file, "utf8"), mutant));
 
