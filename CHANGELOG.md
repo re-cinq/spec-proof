@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `lint` and `links` end with a block `How to fix this` when they report something to fix. It names the command with `--fix` for what needs no judgement, and for the rest it prints the task to give an agent with the convert-spec skill. The summary line `<n> to fix` is no longer the last line of the output.
+
 ## 0.2.0
 
 - `testModel` now tries what the model forbids. In every state the model reaches, each rule is called with every combination of the values its variables take anywhere in the model, counting only the variables the function takes, and where that call is no step of the model the code must leave the state as it was. The function may throw or return; only the state counts. A function that lets the call through fails with a message that shows the facts before and after the call. These tests are named `refuses <call> after <path>`.

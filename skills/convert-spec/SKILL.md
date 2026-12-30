@@ -58,7 +58,7 @@ An older spec's statements belong to its model. Never write an equation for an o
 2. **Read the shared vocabulary, then the older models.** Note the facts, rules and effect operators they already define. Reuse them. Defining a second fact for something an older spec already has makes the two specs talk past each other, and no contradiction between them can then be found.
 3. **Decide what each statement is.** See the table below. Write it, with its tag directly above.
 4. **Write the check file.**
-5. **Run the tools and fix the model until they pass**, in this order: `lint`, then `links --fix`, then `check`. After any edit to the model, however small, run all three again: the last thing you do before you finish is see all three pass on the files as they are.
+5. **Run the tools and fix the model until they pass**, in this order: `lint`, then `links --fix`, then `check`. After any edit to the model, however small, run all three again: the last thing you do before you finish is see all three pass on the files as they are. Under their findings, `lint` and `links` print a block `How to fix this` with a task for an agent: you are that agent, so fix the findings yourself and hand the task to nobody.
 6. **Read every finding of the check** and decide what it is, as described under "Reading the check".
 
 ## The shared vocabulary

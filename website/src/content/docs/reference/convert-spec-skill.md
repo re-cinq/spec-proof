@@ -52,6 +52,10 @@ It never changes `spec.md`, the kernel or another spec's model. A spec that look
 5. Run `lint`, then `links --fix`, then `check`, and fix the model until they pass.
 6. Read every finding and judge it: a step the spec does not allow means the model is wrong; every step as the specs say means the finding is real and stays.
 
+## Fixing what lint and links report
+
+The same skill repairs a model that exists. When `lint` or `links` reports findings that no command can settle, it prints the task to give an agent: read the skill, fix everything the command reports, and run the command again until nothing is left. See [how to fix this](/spec-proof/reference/cli/#how-to-fix-this).
+
 ## When it is done
 
 - `lint` reports nothing to fix.

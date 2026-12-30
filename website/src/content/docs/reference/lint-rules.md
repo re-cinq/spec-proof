@@ -181,3 +181,5 @@ bad.maude:3  variable-name  S: name a variable as a whole word in capitals, thre
 bad.maude:2  fact-phrase  the fact j1 has no say(...) phrase
 9 to fix
 ```
+
+Under the count, `lint` prints [how to fix this](/spec-proof/reference/cli/#how-to-fix-this): the task to give an agent with the convert-spec skill.

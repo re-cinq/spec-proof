@@ -52,6 +52,8 @@ gate/spec.md:9  unmodelled-statement  no @stmt tag of gate/spec.maude cites this
 2 to fix
 ```
 
+Under the count, the command prints a block `How to fix this`. It names `links --fix` for what needs no judgement, and for the rest it prints a task you can give to an agent with [the convert-spec skill](/spec-proof/reference/convert-spec-skill/). The examples on this page leave that block out.
+
 Two problems for one change. The tag cites words that are gone, and the new words have no model. That is the point: when the meaning of a statement changes, **somebody has to look at the model again**. When you have, write `@L9` in the tag and run `--fix`. Had the tag's words been close to the new line, the problem would be `statement-reworded`, naming the line, and `--fix` would not touch it.
 
 ## 4. Add a statement

@@ -126,9 +126,31 @@ Links every statement of each spec to the part of its model that states it. This
 | `--since <git-ref>` | read each spec as it was at that commit, so a broken link is told exactly as reworded or removed, with the old and the present words. Without it, or where git has no answer, the kind is guessed from the words in the tag. An unknown commit is an error |
 | `--json` | print links and problems as JSON |
 
-Prints one line per link: the statement, its place in the spec, its place in the model, and the rule labels and operators under the tag. Then one line per problem. Exits 0 with `<n> statements linked`, 1 with `<n> to fix`, 2 when the command could not run. See [link tags](/spec-proof/reference/link-tags/) and [drift](/spec-proof/concepts/drift/).
+Prints one line per link: the statement, its place in the spec, its place in the model, and the rule labels and operators under the tag. Then one line per problem. Exits 0 with `<n> statements linked`, 1 with `<n> to fix`, 2 when the command could not run. After `<n> to fix` it prints [how to fix this](#how-to-fix-this), except with `--json`. See [link tags](/spec-proof/reference/link-tags/) and [drift](/spec-proof/concepts/drift/).
 
 Lines inside a fenced code block of a spec are neither headings nor statements.
+
+## How to fix this
+
+When `lint` or `links` reports something to fix, it ends with a block that says what to do next:
+
+```report
+3 to fix
+
+How to fix this
+  This command settles what needs no judgement (1 of 3):
+    spec-proof links --fix specs/gate/spec.maude
+  What is left (2 of 3) takes judgement, so no command fixes it. An agent fixes it with the convert-spec skill:
+    1. Lay out what the skill reads, unless skills/, kernel/ and examples/library/ are in this folder already:
+         spec-proof workspace .
+    2. Give the agent this task:
+         Read skills/convert-spec/SKILL.md, above all its section "Tags: the link to the spec". Then fix everything this command reports: ...
+```
+
+The block has up to two parts, and each one is printed only when it applies.
+
+- **What a command settles.** These are the findings that need no judgement: for `links`, a tag that still cites a line number, the tag of a removed statement that models nothing and a `@skip` of a statement that is gone; for `lint`, a stale generated index. The part is left out when you already ran the command with `--fix`.
+- **What an agent settles.** Every other finding asks somebody to read the model against the spec, and no command does that. The block prints the task for an agent, which names [the convert-spec skill](/spec-proof/reference/convert-spec-skill/), the section of it that covers these findings, and the command to run until nothing is left. Paste the task into any agent tool that can read files and run commands.
 
 ## workspace and prompt
 
@@ -158,7 +180,7 @@ Checks that [Maude](https://maude.cs.illinois.edu/) files are formatted, readabl
 | `--load <check.maude>` | also load that file in [Maude](https://maude.cs.illinois.edu/) and report every warning and advisory it prints |
 | `--subjects <subjects.json>` | the register of subjects to judge sayings against; without it, the `subjects.json` of a `vocabulary` folder that holds a linted file is used |
 
-Prints one line per finding, `<file>:<line>  <rule>  <message>`. Exits 0 with `<n> files, nothing to fix`, 1 with `<n> to fix`. See [lint rules](/spec-proof/reference/lint-rules/).
+Prints one line per finding, `<file>:<line>  <rule>  <message>`. Exits 0 with `<n> files, nothing to fix`, 1 with `<n> to fix`, followed by [how to fix this](#how-to-fix-this). See [lint rules](/spec-proof/reference/lint-rules/).
 
 ```sh
 spec-proof lint --load examples/library/check.maude kernel/*.maude examples/library/check.maude examples/library/vocabulary/*.maude examples/library/*/spec.maude

@@ -7,6 +7,7 @@ import { reportText } from "./check/report-text.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { instruction, layOutWorkspace } from "./convert/converter.js";
+import { fixAdvice } from "./convert/fix-advice.js";
 import { enforce } from "./enforce.js";
 import { agreeModels } from "./links/agree-models.js";
 import { linksText } from "./links/report-links.js";
@@ -59,9 +60,17 @@ function lint(parameters: string[]): number {
     fixIndexes(files).forEach((index) => console.log(`${index}  rewritten`));
   }
   const findings = lintFiles(files, entry, subjects);
+  const typed = parameters.filter((parameter) => parameter !== "--fix").join(" ");
 
   findings.forEach((found) => console.log(findingText(found)));
   console.log(findings.length === 0 ? `${files.length} files, nothing to fix` : `${findings.length} to fix`);
+  fixAdvice({
+    command: `spec-proof lint ${typed}`,
+    fixCommand: `spec-proof lint --fix ${typed}`,
+    total: findings.length,
+    settledByFix: parameters.includes("--fix") ? 0 : findings.filter(({ rule }) => rule === "stale-index").length,
+    section: "What the linter insists on",
+  }).forEach((line) => console.log(line));
 
   return findings.length === 0 ? 0 : 1;
 }
@@ -145,7 +154,21 @@ function links(parameters: string[]): number {
   }
   const report = linkSpecs(files, options);
 
-  console.log(parameters.includes("--json") ? JSON.stringify(report, null, 2) : linksText(report).join("\n"));
+  if (parameters.includes("--json")) {
+    console.log(JSON.stringify(report, null, 2));
+
+    return report.problems.length === 0 ? 0 : 1;
+  }
+  const typed = parameters.filter((parameter) => !["--fix", "--agree"].includes(parameter)).join(" ");
+  const advice = fixAdvice({
+    command: `spec-proof links --fix ${typed}`,
+    fixCommand: `spec-proof links --fix ${typed}`,
+    total: report.problems.length,
+    settledByFix: parameters.includes("--fix") ? 0 : report.problems.filter(({ rule, fixable }) => fixable || rule === "unstamped-tag").length,
+    section: "Tags: the link to the spec",
+  });
+
+  console.log([...linksText(report), ...advice].join("\n"));
 
   return report.problems.length === 0 ? 0 : 1;
 }
