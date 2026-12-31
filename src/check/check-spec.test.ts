@@ -137,3 +137,11 @@ describe("checkSpec on the shop fixture", () => {
   });
 });
 
+
+describe("checkSpec on a check that loads the pantry spec and includes only the kitchen", () => {
+  it("judges kitchen:K1 and none of pantry:P1, pantry:P2 and pantry:P3", () => {
+    const aside = checkSpec({ checkFile: "src/check/fixtures/aside.maude", module: "ASIDE-CHECK" });
+
+    expect(aside.judgements.map(({ pass, verdict, subject }) => `${pass} ${verdict} ${subject}`)).toEqual(["holes ok kitchen:K1"]);
+  });
+});

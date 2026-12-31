@@ -55,7 +55,7 @@ Fetching replaces `<specs>/imports/` with one copy of each imported repository, 
 spec-proof check [--json] <check.maude> <CHECK-MODULE>
 ```
 
-Checks one spec's model against the specs it includes, in **six passes**:
+Checks one spec's model against the specs it includes. A file the check file loads counts only as far as the check module includes its modules, directly or through another module. The check runs in **six passes**:
 
 | Pass | What it judges |
 |---|---|

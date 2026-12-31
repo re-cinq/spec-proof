@@ -74,7 +74,7 @@ load ../vocabulary/all.maude
 load spec.maude
 ```
 
-A model then builds on an imported module the way it builds on an older spec of its own project, with `including`. Loading a file brings nothing into a proof by itself: a rule or a statement acts only in a module that includes its module.
+A model then builds on an imported module the way it builds on an older spec of its own project, with `including`. Loading a file brings nothing into a proof by itself: a rule or a statement acts only in a module that includes its module. The check judges the same way: an example, a statement or a promise of a module the check module does not include is left out of the report, so a project can load everything a repository shares and build on one part of it.
 
 The check judges every statement of every file the check file loads. An imported statement that the project's rules break is reported as `BREAKS`, or as `AMENDS` when the project declares the amendment. See [amendments](/spec-proof/concepts/amendments/).
 

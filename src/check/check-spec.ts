@@ -1,5 +1,6 @@
 import { dirname, resolve } from "node:path";
 import { enforce } from "../enforce.js";
+import { includedModules } from "./included-modules.js";
 import { enforceImportsCurrent } from "../imports/fetch-imports.js";
 import { equationsOf, rulesOf, statementsOf } from "../lint/declarations.js";
 import { loadedSources } from "../maude/loaded-sources.js";
@@ -105,7 +106,9 @@ function stuckTrace(answer: string): Pick<Judgement, "path" | "reaches"> {
 export function checkSpec({ checkFile, module }: CheckRequest): Report {
   enforceImportsCurrent(dirname(resolve(checkFile)));
   const ask = (commands: string[]): string[] => runMaude(checkFile, [`select ${module} .`, ...commands]).answers;
-  const loaded = statementsOf(loadedSources(checkFile));
+  const everyLoaded = statementsOf(loadedSources(checkFile));
+  const included = includedModules(everyLoaded, module);
+  const loaded = everyLoaded.filter((statement) => statement.module !== null && included.has(statement.module));
   const equations = equationsOf(loaded);
   const ownRules = new Set(
     rulesOf(loaded.filter(({ file }) => dirname(resolve(file)) === dirname(resolve(checkFile)))).flatMap(({ label }) => label ?? []),

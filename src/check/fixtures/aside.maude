@@ -1,0 +1,35 @@
+*** A check that loads a spec it does not include: the pantry's example, statement and promise are not its to judge.
+load spec-proof.maude
+
+mod KITCHEN is
+  including SOUP .
+  protecting PHRASES .
+
+  op kettleOn : -> Fact [ctor] .
+
+  vars SOUP : Soup .
+
+  eq holds("kitchen:K1", SOUP) = true .
+  eq say(kettleOn) = "The kettle is on." .
+endm
+
+mod PANTRY is
+  including PROMISE .
+
+  op jarFull : -> Fact [ctor] .
+
+  vars SOUP : Soup .
+
+  eq scenario("pantry:P1") = has(jarFull, jarFull) .
+  eq holds("pantry:P2", SOUP) = true .
+  eq promise("pantry:P3") = <> there(jarFull) .
+  eq say(jarFull) = "The jar is full." .
+endm
+
+mod ASIDE-CHECK is
+  including KITCHEN .
+  including STORY .
+
+  eq checked = "kitchen" .
+  eq start("kitchen") = kettleOn .
+endm
