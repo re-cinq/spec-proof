@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.4.2
+
+- `check` judges only what the check module includes. An example, a statement, an amendment or a promise of a module that a loaded file declares and the check module does not include, directly or through another module, is left out. Before, a project that loaded everything another repository shares and built on one part of it got `FAILS` for the examples and promises of the other parts.
+
 ## 0.4.1
 
 - `spec-proof mutants` refuses a model that loads one of its own files by a full path, directly or through another file. A changed copy would still have loaded the unchanged file, and the mutant would have read as equivalent.
