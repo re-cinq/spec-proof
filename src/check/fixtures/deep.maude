@@ -1,0 +1,25 @@
+*** A check whose start never stops unfolding, so Maude runs out of stack before it searches.
+load spec-proof.maude
+
+mod WELL is
+  including SOUP .
+  protecting PHRASES .
+
+  op bucket : -> Fact [ctor] .
+  op depth : Nat -> Nat .
+
+  vars SOUP : Soup .
+  vars DEPTH : Nat .
+
+  eq depth(DEPTH) = s(depth(s(DEPTH))) .
+  ceq holds("well:W1", SOUP) = true if depth(0) > 0 .
+  eq say(bucket) = "The bucket is down." .
+endm
+
+mod DEEP-CHECK is
+  including WELL .
+  including STORY .
+
+  eq checked = "well" .
+  eq start("well") = bucket .
+endm

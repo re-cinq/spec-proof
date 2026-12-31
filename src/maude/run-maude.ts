@@ -37,6 +37,7 @@ function spawnMaude(path: string, commands: string[], stdio: SpawnSyncOptions["s
 
   enforce(run.signal !== "SIGTERM", `Maude did not finish ${basename(path)} in time: the model's world may grow without bound`);
   enforce(!run.error, `Maude did not start (${maudeBinary()}): set MAUDE to the binary`);
+  enforce(run.status === 0, `Maude stopped before it answered everything asked of ${basename(path)}: an equation of the model may never stop unfolding`);
 
   return run;
 }

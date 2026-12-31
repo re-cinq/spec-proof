@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Every command that asks Maude refuses a run in which Maude stopped with a failure, such as an equation that never stops unfolding and runs out of stack. Before, `check` reported `walked <start>: 0 states`, `ok` for every statement and "nothing to settle" for a model Maude never searched.
+
 ## 0.4.2
 
 - `check` judges only what the check module includes. An example, a statement, an amendment or a promise of a module that a loaded file declares and the check module does not include, directly or through another module, is left out. Before, a project that loaded everything another repository shares and built on one part of it got `FAILS` for the examples and promises of the other parts.

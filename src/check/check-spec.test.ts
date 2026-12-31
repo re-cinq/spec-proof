@@ -101,6 +101,12 @@ describe("checkSpec on the door fixture", () => {
       new Error('DOOR-NOWHERE states no start("<name>") to search from'),
     );
   });
+
+  it("refuses DEEP-CHECK, whose statement well:W1 never stops unfolding", () => {
+    expect(() => checkSpec({ checkFile: "src/check/fixtures/deep.maude", module: "DEEP-CHECK" })).toThrow(
+      new Error("Maude stopped before it answered everything asked of deep.maude: an equation of the model may never stop unfolding"),
+    );
+  });
 });
 
 describe("checkSpec on the hidden fixture", () => {
