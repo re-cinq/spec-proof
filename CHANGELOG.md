@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.3
+
 - Every command that asks Maude refuses a run in which Maude stopped with a failure, such as an equation that never stops unfolding and runs out of stack. Before, `check` reported `walked <start>: 0 states`, `ok` for every statement and "nothing to settle" for a model Maude never searched.
 
 ## 0.4.2
