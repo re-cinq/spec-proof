@@ -181,7 +181,7 @@ function replayed(parameters: string[]): number {
 
   console.log(ours.includes("--json") ? replayedJson(report, process.cwd()) : replayedText(report, process.cwd()).join("\n"));
 
-  return report.unexplained.length === 0 ? 0 : 1;
+  return report.unexplained.length + report.unexplainedFacts.length === 0 ? 0 : 1;
 }
 
 function links(parameters: string[]): number {

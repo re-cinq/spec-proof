@@ -1,5 +1,5 @@
 import { relative } from "node:path";
-import type { GivenRule, LeftOutPart, Reasoned, ReplayedReport } from "./replayed-report.js";
+import type { GivenFact, GivenRule, LeftOutPart, Reasoned, ReplayedReport } from "./replayed-report.js";
 
 const block = (heading: string, lines: string[]): string[] => (lines.length === 0 ? [] : [heading, ...lines]);
 
@@ -9,14 +9,24 @@ const partLines = (parts: LeftOutPart[]): string[] => parts.flatMap((part) => re
 
 const ruleLine = ({ label, file, line, statements }: GivenRule, folder: string): string => `  ${relative(folder, file)}:${line}  ${label}  ${statements.join(" ")}`.trimEnd();
 
-export function replayedText({ rules, replayed, unexplained, leftOutEverywhere, coveredElsewhere, forbiddenCalls }: ReplayedReport, folder: string): string[] {
+const factLine = ({ name, file, line }: GivenFact, folder: string): string => `  ${relative(folder, file)}:${line}  ${name}`;
+
+const countLine = (covered: string[], total: number, what: string, leftOut: LeftOutPart[], kind: LeftOutPart["kind"], unexplained: number): string =>
+  `${covered.length} of ${total} ${what}, ${leftOut.filter((part) => part.kind === kind).length} left out with a reason, ${unexplained} unexplained`;
+
+export function replayedText(report: ReplayedReport, folder: string): string[] {
+  const { rules, replayed, unexplained, facts, compared, unexplainedFacts, leftOutEverywhere, coveredElsewhere, forbiddenCalls } = report;
   const rulesAre = unexplained.length === 1 ? "rule is" : "rules are";
-  const leftOutRules = leftOutEverywhere.filter(({ kind }) => kind === "rule").length;
+  const factsAre = unexplainedFacts.length === 1 ? "fact is" : "facts are";
 
   return [
     ...block(
       `${unexplained.length} ${rulesAre} replayed by no test, and no test says why:`,
       unexplained.map((rule) => ruleLine(rule, folder)),
+    ),
+    ...block(
+      `${unexplainedFacts.length} ${factsAre} compared by no test, and no test says why:`,
+      unexplainedFacts.map((fact) => factLine(fact, folder)),
     ),
     ...block("Left out by every test that meets it:", partLines(leftOutEverywhere)),
     ...block("Left out by one test and covered by another:", partLines(coveredElsewhere)),
@@ -24,9 +34,13 @@ export function replayedText({ rules, replayed, unexplained, leftOutEverywhere, 
       "Forbidden calls that are not tried:",
       forbiddenCalls.flatMap((call) => reasonLines(call.name, call)),
     ),
-    `${replayed.length} of ${rules} rules replayed, ${leftOutRules} left out with a reason, ${unexplained.length} unexplained`,
+    countLine(replayed, rules, "rules replayed", leftOutEverywhere, "rule", unexplained.length),
+    ...(facts === 0 ? [] : [countLine(compared, facts, "facts compared", leftOutEverywhere, "fact", unexplainedFacts.length)]),
   ];
 }
 
-export const replayedJson = (report: ReplayedReport, folder: string): string =>
-  JSON.stringify({ ...report, unexplained: report.unexplained.map((rule) => ({ ...rule, file: relative(folder, rule.file) })) }, null, 2);
+export const replayedJson = (report: ReplayedReport, folder: string): string => {
+  const fromFolder = <Placed extends { file: string }>(placed: Placed): Placed => ({ ...placed, file: relative(folder, placed.file) });
+
+  return JSON.stringify({ ...report, unexplained: report.unexplained.map(fromFolder), unexplainedFacts: report.unexplainedFacts.map(fromFolder) }, null, 2);
+};

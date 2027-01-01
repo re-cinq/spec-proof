@@ -66,7 +66,7 @@ spec-proof mutants specs/library/check.maude LIBRARY-CHECK -- npx vitest run spe
 ```
 
 **`replayed`** *Which rules does no test put to my code?*
-Your tests run once, and every rule none of them replays is listed with the statements it stands for, next to every reason given for leaving something out.
+Your tests run once. Every rule none of them replays and every fact none compares is listed when no test says why, next to the reasons that were given.
 
 ```sh
 spec-proof replayed specs/*/spec.maude -- npx vitest run specs

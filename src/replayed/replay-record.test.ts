@@ -12,11 +12,19 @@ let records: ReplayRecord[];
 
 const recordsOf = (module: string): ReplayRecord[] => records.filter((record) => record.module === module);
 
-beforeAll(() => {
+const sorted = ({ replayed, facts, ...others }: ReplayRecord): ReplayRecord => ({ ...others, replayed: [...replayed].sort(), facts: [...facts].sort() });
+
+/** Runs the cases, with any further arguments of Vitest, and gives back the records they wrote. */
+function recordsWritten(args: string[]): ReplayRecord[] {
   const folder = mkdtempSync(join(tmpdir(), "spec-proof-records-"));
 
-  runCases({ SPEC_PROOF_REPLAYED_TO: folder }, CASES);
-  records = readdirSync(folder).map((file) => JSON.parse(readFileSync(join(folder, file), "utf8")) as ReplayRecord);
+  runCases({ SPEC_PROOF_REPLAYED_TO: folder }, args);
+
+  return readdirSync(folder).map((file) => sorted(JSON.parse(readFileSync(join(folder, file), "utf8")) as ReplayRecord));
+}
+
+beforeAll(() => {
+  records = recordsWritten(CASES);
 }, 120_000);
 
 describe("the records testModel writes into SPEC_PROOF_REPLAYED_TO", () => {
@@ -31,14 +39,14 @@ describe("the records testModel writes into SPEC_PROOF_REPLAYED_TO", () => {
     ]);
   });
 
-  it("records no rule as replayed when the way to door-closes needs door-opens, which has no function", () => {
+  it("records no rule and no fact when the way to door-closes needs door-opens, which has no function", () => {
     expect(recordsOf("DOOR-CHECK")).toEqual([
-      { module: "DOOR-CHECK", replayed: [], facts: ["door"], leftOut: { facts: {}, rules: { "door-opens": "a motor opens the door" }, forbiddenCalls: {} } },
+      { module: "DOOR-CHECK", replayed: [], facts: [], leftOut: { facts: {}, rules: { "door-opens": "a motor opens the door" }, forbiddenCalls: {} } },
     ]);
   });
 
   it("records lamp-hums, which changes no fact, as replayed, and not bell-rings, which changes only the left out fact bell", () => {
-    expect(recordsOf("BELL-CHECK").map((record) => ({ ...record, replayed: [...record.replayed].sort() }))).toEqual([
+    expect(recordsOf("BELL-CHECK")).toEqual([
       {
         module: "BELL-CHECK",
         replayed: ["lamp-hums", "switch-on"],
@@ -55,10 +63,37 @@ describe("the records testModel writes into SPEC_PROOF_REPLAYED_TO", () => {
       recordsOf(LIBRARY.module)
         .map((record) => record.facts)
         .sort((left, right) => left.length - right.length),
-    ).toEqual([facts.filter((fact) => fact !== "refused"), facts]);
+    ).toEqual([facts.filter((fact) => fact !== "refused").sort(), [...facts].sort()]);
   });
 
   it("writes none for the table of operators-only.case, which tests no rule", () => {
     expect(records.map(({ module }) => module).sort()).toEqual(["BELL-CHECK", "DOOR-CHECK", "DORMANT-CHECK", LIBRARY.module, LIBRARY.module]);
   });
+});
+
+describe("the records of testModel calls whose steps do not all run and pass", () => {
+  let unpassed: ReplayRecord[];
+
+  beforeAll(() => {
+    unpassed = recordsWritten(["not-written.case", "door-stuck.case"]);
+  }, 120_000);
+
+  it("records member-borrows and not member-reserves, whose steps are all skipped as notWrittenYet()", () => {
+    const replayed = unpassed.filter(({ module }) => module === LIBRARY.module).flatMap((record) => record.replayed);
+
+    expect({ borrows: replayed.includes("member-borrows"), reserves: replayed.includes("member-reserves") }).toEqual({ borrows: true, reserves: false });
+  });
+
+  it("records no rule and no fact when the one step of door-opens fails", () => {
+    expect(unpassed.filter(({ module }) => module === "DOOR-CHECK").flatMap(({ replayed, facts }) => [...replayed, ...facts])).toEqual([]);
+  });
+});
+
+describe("the records of a testModel call filtered by Vitest", () => {
+  it.each([
+    ["no-such-name", "matches no test"],
+    ["facts the code does not read", "keeps only the facts test"],
+  ])("records no rule and no fact when -t %s %s", (filter) => {
+    expect(recordsWritten(["correct.case", "-t", filter]).flatMap(({ replayed, facts }) => [...replayed, ...facts])).toEqual([]);
+  }, 60_000);
 });

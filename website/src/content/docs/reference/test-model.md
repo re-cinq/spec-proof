@@ -59,7 +59,7 @@ The facts the reader returns right after `start` are the facts a test compares. 
 - **A step can be reached with different values.** When a rule fires on one state with several sets of values, each set is one test, even when all of them lead to the same state.
 - **For calls the model forbids,** there is one test for each call that is no step from a reachable state. The candidates are every rule with every combination of the values its variables take anywhere in the model, and of the constants the model declares for the sort of each variable, so a value no step ever uses is tried too. Only the variables your function takes are combined and named, so `reserveBook(member)` is tried as `member-reserves(ben)` although the rule also binds `OTHER`. The test replays the shortest path to the state, reads the state, makes the call, and reads the state again: it passes when the two reads are equal. The first read is copied, so a function that changes a list the reader handed out is caught, and every fact seen before or after the call is compared. The function may throw or return, and an error it throws is not reported. A call is left out when another rule with the same function reference in the table allows the same arguments in that state. A state whose path needs a rule without an entry has no such tests. These tests are named `refuses <call> after <path>`, or `refuses <call> in the start state`.
 - **A step the reader cannot see** is skipped. When the reader returns none of the facts a step changes, the comparison would pass whatever the code did, so the test is skipped with a message that names those facts.
-- **A rule that fires and has no entry** fails, unless [`leftOut`](#what-is-left-out) gives the reason. The steps whose path needs it are counted in one skipped test. This holds as soon as the table has `start`, a rule, or a reader.
+- **A rule that fires and has no entry** fails, unless [`leftOut`](#what-is-left-out) gives the reason. The steps of other rules whose path needs it are counted in one skipped test for each of those rules. This holds as soon as the table has `start`, a rule, or a reader.
 - **One more test** checks the reader in every start of the model. It fails when the reader leaves out a fact nobody explained.
 - **A placeholder** from a generated file, `notWrittenYet()`, makes the tests that reach it skipped. With `SPEC_PROOF_REQUIRED=1` they fail.
 
@@ -83,7 +83,7 @@ A request is recognised in the left-hand side of a rule when its arguments are v
 
 ## What is left out
 
-A test that disagrees with the model can be made green by comparing less. So whatever is not compared has to be named, with the reason:
+A test that disagrees with the model can be made green by comparing less. So a fact, a rule or a forbidden call that is not compared has to be named, with the reason:
 
 ```ts
 testModel(
@@ -107,7 +107,7 @@ testModel(
 | `rules` | a rule that has no function in the table. A rule that never fires here may be named too, for [`spec-proof replayed`](/spec-proof/reference/replayed/) |
 | `forbiddenCalls` | the calls of one rule that the model forbids |
 
-Each entry is one skipped test that shows its reason. An entry fails when its reason is empty, when it names nothing in the model, or when nothing is left out any more.
+Each entry is one skipped test that shows its reason. An entry fails when its reason is empty, when it names nothing in the model, or when nothing is left out any more. A table of operators only does not read `leftOut`, and an operator that is missing from a table needs no reason.
 
 **"The model and the code disagree" is no reason.** One of the two is wrong: correct it. Good reasons say that the code does not hold the fact, or that another program does the step.
 
@@ -231,7 +231,7 @@ Give a function that does this step, or say why there is none: leftOut: { rules:
 
 ### What is left out, and wrongly
 
-Each of these is a failing test named after the entry, such as `leftOut.facts.refusd`.
+Each of these is a failing test named after the entry, such as `leftOut.facts.refusd`. A left-out fact that the reader does return fails the test `facts the code does not read`.
 
 ```text
 "refusd" is left out in leftOut.facts and is no fact of the model.
@@ -246,6 +246,13 @@ Say why the code cannot be compared here; a model and a code that disagree are n
 ```text
 readLibrary returns refused, which leftOut.facts says it leaves out.
 Remove refused from leftOut.facts.
+```
+
+The reader returns a fact after some starts and not after others, whether the fact is left out or not:
+
+```text
+readLibrary returns reserved after some starts and not after others.
+Return it after every start, as an empty list when there is none, or after no start and name it in leftOut.facts.
 ```
 
 ```text

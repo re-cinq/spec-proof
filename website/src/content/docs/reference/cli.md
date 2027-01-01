@@ -150,7 +150,7 @@ Prints the story, or `Kept: <statement> holds in every state the model reaches.`
 spec-proof replayed [--json] <model.maude>... -- <test command...>
 ```
 
-Runs your tests once and lists the rules of the models that **no test replays**, with the statements they stand for, and everything the tests leave out with the reason given. Exits 0 when every rule is replayed or explained, 1 when one is not, 2 when the command could not run. See [replayed](/spec-proof/reference/replayed/).
+Runs your tests once and lists the rules that **no test replays** and the facts that no test compares, when no test says why, and everything the tests leave out with the reason given. Exits 0 when every rule and fact is covered or explained, 1 when one is not, 2 when the command could not run. See [replayed](/spec-proof/reference/replayed/).
 
 ## links
 

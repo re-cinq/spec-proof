@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   factNotLeftOut,
   factsNotRead,
+  factSometimesRead,
   forbiddenStepChanged,
   forbiddenStepsGone,
   leftOutUnknown,
@@ -533,6 +534,23 @@ describe("testModel with a rule left out with a reason", () => {
     ]);
   });
 
+  it("counts the steps behind member-reserves, which has no function and no reason, in one skipped test per rule and 0 todo", () => {
+    const { rules, steps } = stepsOf(LIBRARY);
+    const pairs = rules
+      .filter(({ label }) => label !== "member-reserves")
+      .map(({ label }) => ({ label, count: steps.filter(({ path }) => path.at(-1)?.rule === label && path.some(({ rule }) => rule === "member-reserves")).length }))
+      .filter(({ count }) => count > 0)
+      .map(({ label, count }) => ({
+        name: under(`${label} > ${count} ${count === 1 ? "step is" : "steps are"} not replayed: the way there needs the rule member-reserves`),
+        status: "skipped",
+      }));
+
+    expect({
+      todo: countsOf(testsOf("rule-left-out")).todo,
+      skipped: byName(statusesOf(testsOf("rule-left-out").filter(({ name }) => name.includes("not replayed")))),
+    }).toEqual({ todo: 0, skipped: byName(pairs) });
+  });
+
   it("skips one test naming lamp-is-mended, a rule that never fires", () => {
     expect(statusesOf(testsOf("dormant-left-out").filter(({ name }) => name.includes("lamp-is-mended")))).toEqual([
       { name: "DORMANT-CHECK > the rule lamp-is-mended is left out: a broken lamp is replaced", status: "skipped" },
@@ -563,25 +581,20 @@ describe("testModel with a fact left out with a reason", () => {
 });
 
 describe("testModel with a reader that returns reserved after only one of two starts", () => {
-  const unreadReserved = (): Array<{ name: string; message: string }> => [
-    { name: "SHELVES-CHECK > facts the code does not read", message: factsNotRead("read", stepsOf(SHELVES).facts, ["reserved"]) },
+  const sometimesReserved = (): Array<{ name: string; message: string }> => [
+    { name: "SHELVES-CHECK > facts the code does not read", message: factSometimesRead("read", "reserved") },
   ];
 
-  it('fails the facts test when reserved is missing after the start "unreserved"', () => {
-    expect(factsFailuresOf("reader-drops-empty-reserved", SHELVES.module)).toEqual(unreadReserved());
+  it('fails the facts test with factSometimesRead when reserved is missing after the start "unreserved"', () => {
+    expect(factsFailuresOf("reader-drops-empty-reserved", SHELVES.module)).toEqual(sometimesReserved());
   });
 
-  it('fails the facts test when reserved is missing after the start "reserved"', () => {
-    expect(factsFailuresOf("reader-drops-held-reserved", SHELVES.module)).toEqual(unreadReserved());
+  it('fails the facts test with factSometimesRead when reserved is missing after the start "reserved"', () => {
+    expect(factsFailuresOf("reader-drops-held-reserved", SHELVES.module)).toEqual(sometimesReserved());
   });
 
-  it("passes the facts test and skips one test naming reserved when reserved has a reason", () => {
-    expect(byName(statusesOf(testsOf("reader-drops-empty-reserved-declared").filter(({ name }) => name.includes("fact"))))).toEqual(
-      byName([
-        { name: "SHELVES-CHECK > facts the code does not read", status: "passed" },
-        { name: "SHELVES-CHECK > the fact reserved is left out: an empty queue is not stored", status: "skipped" },
-      ]),
-    );
+  it("fails the facts test with factSometimesRead when reserved has a reason", () => {
+    expect(factsFailuresOf("reader-drops-empty-reserved-declared", SHELVES.module)).toEqual(sometimesReserved());
   });
 });
 

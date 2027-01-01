@@ -229,6 +229,12 @@ export const factsNotRead = (reader: string, facts: string[], unread: string[]):
     `Or say why the code does not hold ${unread.length === 1 ? "it" : "them"}: ${leftOutExample("facts", unread)}.`,
   );
 
+export const factSometimesRead = (reader: string, fact: string): string =>
+  lines(
+    `${opening(reader)} returns ${fact} after some starts and not after others.`,
+    "Return it after every start, as an empty list when there is none, or after no start and name it in leftOut.facts.",
+  );
+
 const leftOutExample = (kind: string, names: string[]): string => `leftOut: ${literal({ [kind]: Object.fromEntries(names.map((name) => [name, "<why>"])) })}`;
 
 export const ruleWithoutFunction = (rule: string, module: string): string =>

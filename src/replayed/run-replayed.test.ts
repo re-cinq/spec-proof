@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { enforce } from "../enforce.js";
 import { runReplayed } from "./run-replayed.js";
 
 const PORCH = "src/vitest/fixtures/porch.maude";
@@ -13,13 +14,33 @@ const FAILING = ["node", "-e", "console.log('red');process.exit(1)"];
 const TESTS_FAIL = "The tests fail, so what they replay means nothing yet:\nred";
 
 /** A test command that does no more than write the one record a testModel call would. */
-function recording(replayed: string[]): string[] {
-  const record = JSON.stringify({ module: "PORCH-CHECK", replayed, facts: ["lamp"], leftOut: { facts: {}, rules: {}, forbiddenCalls: {} } });
+function recording(replayed: string[], facts: string[] = ["lamp"]): string[] {
+  const record = JSON.stringify({ module: "PORCH-CHECK", replayed, facts, leftOut: { facts: {}, rules: {}, forbiddenCalls: {} } });
 
   return ["node", "-e", `require("node:fs").writeFileSync(require("node:path").join(process.env.SPEC_PROOF_REPLAYED_TO, "porch.json"), ${JSON.stringify(record)})`];
 }
 
 const freshFolder = (): string => mkdtempSync(join(tmpdir(), "spec-proof-replayed-"));
+
+/** A file of one module with the given lines, in a folder of its own. */
+function modelOf(...body: string[]): string {
+  const file = join(freshFolder(), "model.maude");
+
+  writeFileSync(file, ["mod MODEL is", "  including SOUP .", ...body, "endm", ""].join("\n"));
+
+  return file;
+}
+
+/** What the porch tests replay; a run that writes no record at all replays nothing. */
+function replayedByPorchTests(filter: string): string[] {
+  try {
+    return runReplayed({ files: [PORCH], command: [...PORCH_TESTS, "-t", filter] }).replayed;
+  } catch (error) {
+    enforce(error instanceof Error && error.message === "The test command ran no testModel that tests rules.", String(error));
+
+    return [];
+  }
+}
 
 const cli = (...parameters: string[]) => spawnSync("npx", ["tsx", "src/cli.ts", "replayed", ...parameters], { encoding: "utf8" });
 
@@ -58,6 +79,65 @@ describe("runReplayed", () => {
 
     expect(() => runReplayed({ files: [words], command: PASSING })).toThrow(new Error("The models given have no rules."));
   });
+
+  it("throws that the models have no rules for a model whose only rule has no label", () => {
+    const unlabelled = modelOf("  sort Light .", "  op lamp : -> Light [ctor] .", "  rl lamp => lamp .");
+
+    expect(() => runReplayed({ files: [unlabelled], command: PASSING })).toThrow(new Error("The models given have no rules."));
+  });
+
+  it("names the shared labels a-moves and b-moves once each, sorted, before the test command runs", () => {
+    const rules = ["  rl [b-moves] : none => none .", "  rl [a-moves] : none => none ."];
+    const marker = join(freshFolder(), "ran");
+    const command = ["node", "-e", `require("node:fs").writeFileSync(${JSON.stringify(marker)}, "")`];
+    let message = "";
+
+    try {
+      runReplayed({ files: [modelOf(...rules), modelOf(...rules), modelOf(...rules)], command });
+    } catch (error) {
+      message = String(error instanceof Error ? error.message : error);
+    }
+
+    expect({ message, ran: existsSync(marker) }).toEqual({
+      message: "Two rules of the models given share a label, and the report could not tell them apart: a-moves, b-moves",
+      ran: false,
+    });
+  });
+
+  it.each([
+    ["the same path", PORCH],
+    ["its full path", resolve(PORCH)],
+  ])("counts 3 rules and 1 fact when porch.maude is given again by %s", (_spelling, again) => {
+    expect(runReplayed({ files: [PORCH, again], command: recording(PORCH_RULES) })).toMatchObject({ rules: 3, facts: 1 });
+  });
+
+  it("takes red, green, _holds_ and the twice declared open as the 4 facts of a model, and not the Light dark", () => {
+    const model = modelOf(
+      "  sort Light .",
+      "  op dark : -> Light [ctor] .",
+      "  ops red green : -> Fact [ctor] .",
+      "  op _holds_ : Light Light -> Fact [ctor] .",
+      "  op open : -> Fact [ctor] .",
+      "  op open : Light -> Fact [ctor] .",
+      "  rl [lamp-moves] : red => green .",
+    );
+
+    expect(runReplayed({ files: [model], command: recording(["lamp-moves"], ["green", "_holds_", "dark"]) })).toMatchObject({
+      facts: 4,
+      compared: ["_holds_", "green"],
+      unexplainedFacts: [
+        { name: "red", file: model, line: 5 },
+        { name: "open", file: model, line: 7 },
+      ],
+    });
+  });
+
+  it.each([
+    ["no-such-name", "matches no test"],
+    ["facts the code does not read", "keeps only the facts test"],
+  ])("replays no porch rule when Vitest runs with -t %s, which %s", (filter) => {
+    expect(replayedByPorchTests(filter)).toEqual([]);
+  }, 60_000);
 });
 
 describe("spec-proof replayed", () => {
@@ -72,6 +152,7 @@ describe("spec-proof replayed", () => {
         "Left out by every test that meets it:",
         "  rule porch-darkens  PORCH-CHECK: a timer darkens it",
         "1 of 3 rules replayed, 1 left out with a reason, 1 unexplained",
+        "1 of 1 facts compared, 0 left out with a reason, 0 unexplained",
         "",
       ].join("\n"),
     });
@@ -80,11 +161,26 @@ describe("spec-proof replayed", () => {
   it("exits 0 when the record replays all 3 porch rules", () => {
     const { status, stdout } = cli(PORCH, "--", ...recording(PORCH_RULES));
 
-    expect({ status, stdout }).toEqual({ status: 0, stdout: "3 of 3 rules replayed, 0 left out with a reason, 0 unexplained\n" });
+    expect({ status, stdout }).toEqual({ status: 0, stdout: "3 of 3 rules replayed, 0 left out with a reason, 0 unexplained\n1 of 1 facts compared, 0 left out with a reason, 0 unexplained\n" });
+  });
+
+  it("exits 1 when all 3 porch rules are replayed and no record compares the fact lamp", () => {
+    const { status, stdout } = cli(PORCH, "--", ...recording(PORCH_RULES, []));
+
+    expect({ status, stdout }).toEqual({
+      status: 1,
+      stdout: [
+        "1 fact is compared by no test, and no test says why:",
+        `  ${PORCH}:11  lamp`,
+        "3 of 3 rules replayed, 0 left out with a reason, 0 unexplained",
+        "0 of 1 facts compared, 0 left out with a reason, 1 unexplained",
+        "",
+      ].join("\n"),
+    });
   });
 
   it("prints the report as JSON with the relative path of a model given by its full path", () => {
-    const { status, stdout } = cli("--json", resolve(PORCH), "--", ...recording(["porch-darkens", "porch-lights"]));
+    const { status, stdout } = cli("--json", resolve(PORCH), "--", ...recording(["porch-darkens", "porch-lights"], []));
 
     expect({ status, report: status === 1 ? (JSON.parse(stdout) as unknown) : stdout }).toEqual({
       status: 1,
@@ -92,6 +188,9 @@ describe("spec-proof replayed", () => {
         rules: 3,
         replayed: ["porch-darkens", "porch-lights"],
         unexplained: [{ label: "porch-is-mended", file: PORCH, line: 25, statements: ["porch:P3", "porch:P4"] }],
+        facts: 1,
+        compared: [],
+        unexplainedFacts: [{ name: "lamp", file: PORCH, line: 11 }],
         leftOutEverywhere: [],
         coveredElsewhere: [],
         forbiddenCalls: [],

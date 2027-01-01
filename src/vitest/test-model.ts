@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { describe, it, type TestContext } from "vitest";
+import { afterAll, describe, it, type TestContext } from "vitest";
 import { misspeltRules, offeredToStart, START, tableProblems, testsRules, type Problem } from "../behavior/check-table.js";
 import {
   callsLeftOut,
@@ -7,6 +7,7 @@ import {
   differs,
   factLeftOut,
   factNotLeftOut,
+  factSometimesRead,
   factsNotRead,
   forbiddenStepChanged,
   forbiddenStepsGone,
@@ -36,7 +37,7 @@ import {
 import { isAsked } from "../behavior/asked.js";
 import { forbiddenCalls } from "../behavior/forbidden-calls.js";
 import { callArguments, offeredFor, parametersOf, type AnyFunction } from "../behavior/parameter-names.js";
-import { bagOf, frozen, SOUP_SORTS, spelled, type PlainState, type PlainValue } from "../behavior/plain-value.js";
+import { bagOf, entriesOf, frozen, sameBag, SOUP_SORTS, spelled, type PlainState, type PlainValue } from "../behavior/plain-value.js";
 import {
   applicationsOf,
   stepsOf,
@@ -50,10 +51,9 @@ import {
 } from "../behavior/steps-of.js";
 import { leftOutKey, leftOutProblems, type LeftOut } from "../behavior/left-out.js";
 import { isMutantRun, modelCopyOf } from "../behavior/model-copy.js";
-import { changedBy, statesBefore } from "../behavior/step-changes.js";
 import { enforce } from "../enforce.js";
 import { maudeAvailable, maudeBinary } from "../maude/run-maude.js";
-import { replayRecordOf, writeReplayRecord } from "../replayed/replay-record.js";
+import { writeReplayRecord } from "../replayed/replay-record.js";
 
 export type { LeftOut };
 
@@ -159,7 +159,18 @@ async function walk({ given, path, told }: Walk, table: FunctionTable, readState
   return { atStart, last };
 }
 
-async function replay(step: Step, before: PlainState, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<void> {
+const changedBy = (before: PlainState, after: PlainState): string[] =>
+  [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((fact) => !sameBag(entriesOf(before, fact), entriesOf(after, fact)));
+
+/** From a step to the state the model is in right before its last call. */
+function statesBefore(model: ModelSteps): (step: Step) => PlainState {
+  const stateAt = new Map(model.states.map(({ start, told, state }) => [`${start} ${told}`, state]));
+
+  return ({ start, path }) => stateAt.get(`${start} ${path.slice(0, -1).map(toldCall).join(", ")}`) ?? {};
+}
+
+/** Gives back the facts the step was compared on. */
+async function replay(step: Step, before: PlainState, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<string[]> {
   const { atStart, last } = await walk(step, table, readState, model);
   const read = observedIn(atStart, await factsRead(readState, model));
   const rule = step.path.at(-1)?.rule ?? "";
@@ -170,6 +181,8 @@ async function replay(step: Step, before: PlainState, table: FunctionTable, read
   if (changed.length > 0 && !changed.some((fact) => Object.hasOwn(read, fact))) {
     throw new Skipped(stepNotCompared(nameOf(readState, THE_READER), changed));
   }
+
+  return Object.keys(read);
 }
 
 const frozenRead = (read: Record<string, unknown[]>): Record<string, unknown[]> =>
@@ -258,6 +271,8 @@ interface Registration {
   mutated: boolean;
   /** a start and a reader are there to replay from */
   ready: boolean;
+  /** the rules and facts that the steps run so far have compared with the code */
+  compared: { rules: Set<string>; facts: Set<string> };
   broken(key: string): boolean;
   /** the table has an entry under the key, and nothing is wrong with it */
   usable(key: string): boolean;
@@ -286,6 +301,7 @@ function registrationOf(model: ModelSteps, located: Located, table: FunctionTabl
     rulesTested,
     mutated,
     ready: usable(START) && readState !== undefined && !broken(THE_READER),
+    compared: { rules: new Set(), facts: new Set() },
     broken,
     usable,
   };
@@ -309,7 +325,7 @@ function registerLeftOut({ reasons }: Registration): void {
   reasons.rules.forEach((why, rule) => it.skip(ruleLeftOut(rule, why), () => undefined));
 }
 
-function recordReplayed({ model, reasons, rulesTested, ready, usable }: Registration): void {
+function recordReplayed({ model, reasons, rulesTested, compared }: Registration): void {
   if (!rulesTested) {
     return;
   }
@@ -319,7 +335,7 @@ function recordReplayed({ model, reasons, rulesTested, ready, usable }: Registra
     forbiddenCalls: Object.fromEntries(reasons.forbiddenCalls),
   };
 
-  writeReplayRecord(replayRecordOf(model, (key) => ready && usable(key), leftOut), process.env);
+  afterAll(() => writeReplayRecord({ module: model.module, replayed: [...compared.rules], facts: [...compared.facts], leftOut }, process.env));
 }
 
 /** The facts the reader does not return right after a start, one list for each start of the model. */
@@ -342,10 +358,12 @@ async function compareFactsRead(registration: Registration): Promise<void> {
   const unreadAtStarts = await unreadAfterStarts(registration);
   const name = nameOf(reader, THE_READER);
   const unread = model.facts.filter((fact) => unreadAtStarts.some((missing) => missing.includes(fact)));
+  const sometimesRead = unread.find((fact) => unreadAtStarts.some((missing) => !missing.includes(fact)));
   const unexplained = unread.filter((fact) => !Object.hasOwn(leftOut.facts ?? {}, fact));
   const stale = [...reasons.facts.keys()].filter((fact) => !unread.includes(fact));
 
   enforce(model.facts.length === 0 || unreadAtStarts.some((missing) => missing.length < model.facts.length), nothingRead(name, model.facts));
+  enforce(mutated || sometimesRead === undefined, factSometimesRead(name, sometimesRead ?? ""));
   if (mutated && unexplained.length > 0) {
     throw new Skipped(factsNotRead(name, model.facts, unexplained));
   }
@@ -401,9 +419,15 @@ function forbiddenCallsIn({ model, located, table, usable }: Registration): (lab
 }
 
 /** One test for each step whose last call is the rule; the steps the table cannot walk to are told apart. */
-function registerSteps({ model, table, reader, usable }: Registration, label: string): void {
+function registerSteps({ model, table, reader, usable, compared }: Registration, label: string): void {
   const stateBefore = statesBefore(model);
   const unreplayed = new Map<string, number>();
+  const compare = async (step: Step): Promise<void> => {
+    const facts = await replay(step, stateBefore(step), table, reader, model);
+
+    compared.rules.add(label);
+    facts.forEach((fact) => compared.facts.add(fact));
+  };
 
   model.steps
     .filter(({ path }) => path.at(-1)?.rule === label)
@@ -411,7 +435,7 @@ function registerSteps({ model, table, reader, usable }: Registration, label: st
       const missing = step.path.find(({ rule }) => !usable(rule))?.rule;
 
       if (missing === undefined) {
-        it(step.told, orSkipped(() => replay(step, stateBefore(step), table, reader, model)));
+        it(step.told, orSkipped(() => compare(step)));
       } else if (Object.hasOwn(table, missing)) {
         it.todo(`${step.told}: the way there needs the rule ${missing}`);
       } else {

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { replayedText } from "./replayed-text.js";
+import { replayedJson, replayedText } from "./replayed-text.js";
 
-const NOTHING = { rules: 2, replayed: ["lights", "mends"], unexplained: [], leftOutEverywhere: [], coveredElsewhere: [], forbiddenCalls: [] };
+const NOTHING = { rules: 2, replayed: ["lights", "mends"], unexplained: [], facts: 0, compared: [], unexplainedFacts: [], leftOutEverywhere: [], coveredElsewhere: [], forbiddenCalls: [] };
 const MENDS = { label: "mends", file: "/project/porch/spec.maude", line: 9, statements: ["porch:P3", "porch:P4"] };
 const DIMS = { label: "dims", file: "/project/porch/spec.maude", line: 12, statements: [] };
+const LAMP = { name: "lamp", file: "/project/porch/spec.maude", line: 3 };
+const GLOW = { name: "glow", file: "/project/porch/spec.maude", line: 4 };
 
 describe("replayedText for the folder /project", () => {
   it("tells only the counts, 2 of 2 rules replayed, when there is nothing else to say", () => {
@@ -57,5 +59,40 @@ describe("replayedText for the folder /project", () => {
       "  mends  FRONT: idempotent",
       "2 of 3 rules replayed, 1 left out with a reason, 0 unexplained",
     ]);
+  });
+
+  it("heads 1 unexplained fact in the singular after the rules block, and tells the facts after the rules in the last lines", () => {
+    expect(replayedText({ ...NOTHING, replayed: ["lights"], unexplained: [MENDS], facts: 2, compared: ["glow"], unexplainedFacts: [LAMP] }, "/project")).toEqual([
+      "1 rule is replayed by no test, and no test says why:",
+      "  porch/spec.maude:9  mends  porch:P3 porch:P4",
+      "1 fact is compared by no test, and no test says why:",
+      "  porch/spec.maude:3  lamp",
+      "1 of 2 rules replayed, 0 left out with a reason, 1 unexplained",
+      "1 of 2 facts compared, 0 left out with a reason, 1 unexplained",
+    ]);
+  });
+
+  it("heads 2 unexplained facts in the plural", () => {
+    expect(replayedText({ ...NOTHING, facts: 2, unexplainedFacts: [LAMP, GLOW] }, "/project")).toEqual([
+      "2 facts are compared by no test, and no test says why:",
+      "  porch/spec.maude:3  lamp",
+      "  porch/spec.maude:4  glow",
+      "2 of 2 rules replayed, 0 left out with a reason, 0 unexplained",
+      "0 of 2 facts compared, 0 left out with a reason, 2 unexplained",
+    ]);
+  });
+
+  it("counts the fact glow as left out with a reason in the last line", () => {
+    const leftOutEverywhere = [{ kind: "fact" as const, name: "glow", reasons: [{ module: "FRONT", why: "nobody looks" }] }];
+
+    expect(replayedText({ ...NOTHING, facts: 2, compared: ["lamp"], leftOutEverywhere }, "/project").at(-1)).toEqual("1 of 2 facts compared, 1 left out with a reason, 0 unexplained");
+  });
+});
+
+describe("replayedJson for the folder /project", () => {
+  it("gives the file of the unexplained fact lamp as porch/spec.maude", () => {
+    expect(JSON.parse(replayedJson({ ...NOTHING, facts: 1, unexplainedFacts: [LAMP] }, "/project"))).toMatchObject({
+      unexplainedFacts: [{ name: "lamp", file: "porch/spec.maude", line: 3 }],
+    });
   });
 });

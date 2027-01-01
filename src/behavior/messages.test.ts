@@ -5,6 +5,7 @@ import {
   didNotLoad,
   factNotLeftOut,
   factsNotRead,
+  factSometimesRead,
   forbiddenStepChanged,
   forbiddenStepsGone,
   leftOutUnknown,
@@ -420,6 +421,20 @@ describe("factsNotRead", () => {
   });
 });
 
+describe("factSometimesRead", () => {
+  it("says read returns reserved after some starts only and asks for it after every start or none", () => {
+    expect(factSometimesRead("read", "reserved")).toEqual(
+      "read returns reserved after some starts and not after others.\nReturn it after every start, as an empty list when there is none, or after no start and name it in leftOut.facts.",
+    );
+  });
+
+  it("opens with The function that reads the state for a reader without a name", () => {
+    expect(factSometimesRead("the function that reads the state", "reserved").split("\n")[0]).toEqual(
+      "The function that reads the state returns reserved after some starts and not after others.",
+    );
+  });
+});
+
 describe("stepNotCompared", () => {
   it("asks readLibrary to return refused, the one fact the step changes", () => {
     expect(stepNotCompared("readLibrary", ["refused"])).toEqual(
@@ -695,6 +710,10 @@ describe("factNotLeftOut", () => {
 describe("leftOutUnknown", () => {
   it("says refusd is no fact and names refused as the nearest", () => {
     expect(leftOutUnknown("facts", "refusd", ["member", "refused"])).toEqual('"refusd" is left out in leftOut.facts and is no fact of the model.\nThe nearest name is "refused".');
+  });
+
+  it("says the model has no facts for refusd when no fact is known", () => {
+    expect(leftOutUnknown("facts", "refusd", [])).toEqual('"refusd" is left out in leftOut.facts and is no fact of the model.\nThe model has no facts.');
   });
 
   it("says member-borows is no rule for leftOut.rules", () => {
