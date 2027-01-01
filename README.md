@@ -45,7 +45,7 @@ Each statement is tied to the part of the model that states it by a hash of its 
 Format, names, duplicates, a phrase for every fact and rule, and every warning [Maude](https://maude.cs.illinois.edu/) prints while loading.
 
 **`testModel`** *Does my code do what the model says?*
-In your own Vitest run, you give a table from the model's names to your functions. Every step the model allows is replayed on the code, and the state the code is in is compared with the state the model expects. Every call the model forbids is made too, and the code must leave the state as it was. A fact or a rule the test does not compare fails the run until the test says why (`leftOut`).
+In your own Vitest run, you give a table from the model's names to your functions. Every step the model allows is replayed on the code, and the state the code is in is compared with the state the model expects. Every call the model forbids is made too, and the code must leave the state as it was. A fact the test does not read, and a rule that fires and has no function, fail the run until the test says why (`leftOut`).
 
 ```ts
 import { testModel } from "@re-cinq/spec-proof/vitest";

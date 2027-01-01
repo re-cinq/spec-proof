@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { enforce } from "../enforce.js";
-import { linkSpecs } from "../links/link-spec.js";
+import { linkSpecs, type Link } from "../links/link-spec.js";
 import { factsDeclared, rulesOf } from "../lint/declarations.js";
 import { parseMaude } from "../lint/parse-maude.js";
 import { runTestCommand } from "../test-command.js";
@@ -16,25 +16,31 @@ export interface ReplayedRun {
   command: string[];
 }
 
-function givenRules(files: string[]): GivenRule[] {
-  const { links } = linkSpecs(files);
+const statementsCovering = (links: Link[], file: string, covers: (model: Link["model"]) => boolean): string[] =>
+  links.filter(({ model }) => model.file === file && covers(model)).map(({ statement }) => statement);
 
+function givenRules(files: string[], links: Link[]): GivenRule[] {
   return files.flatMap((file) =>
     rulesOf(parseMaude(file, readFileSync(file, "utf8")).statements).flatMap(({ statement, label }) => {
       if (label === null) {
         return [];
       }
-      const statements = links.filter(({ model }) => model.file === file && model.rules.includes(label)).map((link) => link.statement);
+      const statements = statementsCovering(links, file, ({ rules }) => rules.includes(label));
 
       return [{ label, file, line: statement.line, statements }];
     }),
   );
 }
 
-function givenFacts(files: string[]): GivenFact[] {
+function givenFacts(files: string[], links: Link[]): GivenFact[] {
   const statements = files.flatMap((file) => parseMaude(file, readFileSync(file, "utf8")).statements);
 
-  return factsDeclared(statements).map(({ name, statement }) => ({ name, file: statement.file, line: statement.line }));
+  return factsDeclared(statements).map(({ name, statement: { file, line } }) => ({
+    name,
+    file,
+    line,
+    statements: statementsCovering(links, file, ({ operators }) => operators.includes(name)),
+  }));
 }
 
 /** A file given twice, by whatever path, counts once. */
@@ -66,7 +72,8 @@ export function runReplayed({ files, command }: ReplayedRun): ReplayedReport {
 
   enforce(missing.length === 0, `no such file: ${missing.join(", ")}`);
   const models = onceEach(files);
-  const rules = givenRules(models);
+  const { links } = linkSpecs(models);
+  const rules = givenRules(models, links);
 
   enforce(rules.length > 0, "The models given have no rules.");
   const shared = sharedLabels(rules);
@@ -76,5 +83,5 @@ export function runReplayed({ files, command }: ReplayedRun): ReplayedReport {
 
   enforce(records.length > 0, "The test command ran no testModel that tests rules.");
 
-  return replayedReport({ rules, facts: givenFacts(models) }, records);
+  return replayedReport({ rules, facts: givenFacts(models, links) }, records);
 }

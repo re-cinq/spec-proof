@@ -53,6 +53,7 @@ import {
 import { leftOutKey, leftOutProblems, type LeftOut } from "../behavior/left-out.js";
 import { isMutantRun, modelCopyOf } from "../behavior/model-copy.js";
 import { enforce } from "../enforce.js";
+import { loadedSources } from "../maude/loaded-sources.js";
 import { maudeAvailable, maudeBinary } from "../maude/run-maude.js";
 import { writeReplayRecord } from "../replayed/replay-record.js";
 
@@ -271,7 +272,8 @@ interface Registration {
   located: Located;
   table: FunctionTable;
   reader: ReadState;
-  /** what leftOut says, which is nothing for a table that tests no rule */
+  stateBefore: (step: Step) => PlainState;
+  /** what leftOut says, which is nothing for a table that tests no rule: its mistakes are told all the same */
   leftOut: LeftOut;
   /** the reasons of leftOut without its mistaken entries */
   reasons: Record<keyof LeftOut, Map<string, string>>;
@@ -293,7 +295,7 @@ function registrationOf(model: ModelSteps, located: Located, table: FunctionTabl
   const mutated = isMutantRun(process.env);
   const leftOut: LeftOut = rulesTested ? located.leftOut : {};
   const readable = [...new Set([...model.facts, ...declaredFactsOf(located)])];
-  const leftOutMistakes = leftOutProblems(model, table, leftOut, readable);
+  const leftOutMistakes = leftOutProblems(model, table, located.leftOut, readable);
   const mistaken = new Set(leftOutMistakes.map(({ key }) => key));
   const reasonsFor = (kind: keyof LeftOut): Map<string, string> => new Map(Object.entries(leftOut[kind] ?? {}).filter(([name]) => !mistaken.has(leftOutKey(kind, name))));
   const problems = [...tableProblems(model, table, readState !== undefined), ...(mutated ? [] : leftOutMistakes)];
@@ -307,6 +309,7 @@ function registrationOf(model: ModelSteps, located: Located, table: FunctionTabl
     located,
     table,
     reader: readState ?? (() => ({})),
+    stateBefore: statesBefore(model),
     leftOut,
     reasons: { facts: reasonsFor("facts"), rules: reasonsFor("rules"), forbiddenCalls: reasonsFor("forbiddenCalls") },
     problems,
@@ -337,7 +340,7 @@ function registerLeftOut({ reasons }: Registration): void {
   reasons.rules.forEach((why, rule) => it.skip(ruleLeftOut(rule, why), () => undefined));
 }
 
-function recordReplayed({ model, reasons, rulesTested, compared }: Registration): void {
+function recordReplayed({ model, located, reasons, rulesTested, compared }: Registration): void {
   if (!rulesTested) {
     return;
   }
@@ -347,7 +350,9 @@ function recordReplayed({ model, reasons, rulesTested, compared }: Registration)
     forbiddenCalls: Object.fromEntries(reasons.forbiddenCalls),
   };
 
-  afterAll(() => writeReplayRecord({ module: model.module, replayed: [...compared.rules], facts: [...compared.facts], leftOut }, process.env));
+  const files = loadedSources(located.checkFile).map(({ file }) => file);
+
+  afterAll(() => writeReplayRecord({ module: model.module, files, replayed: [...compared.rules], facts: [...compared.facts], leftOut }, process.env));
 }
 
 /** The facts the reader returns right after a start, one list for each start of the model. */
@@ -432,8 +437,7 @@ function forbiddenCallsIn({ model, located, table, usable }: Registration): (lab
 
 /** One test for each step whose last call is the rule; the steps the table cannot walk to are told apart. */
 function registerSteps(registration: Registration, label: string): void {
-  const { model, table, reader, usable, compared } = registration;
-  const stateBefore = statesBefore(model);
+  const { model, table, reader, stateBefore, usable, compared } = registration;
   const unreplayed = new Map<string, number>();
   const compare = async (step: Step): Promise<void> => {
     const facts = await replay(step, stateBefore(step), table, reader, registration);

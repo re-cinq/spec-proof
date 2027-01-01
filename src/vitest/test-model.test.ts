@@ -146,6 +146,10 @@ describe("testModel with a table that does not fit the model", () => {
     ]);
   });
 
+  it('fails member-borrows under its own name beside the unrelated key "helper"', () => {
+    expect(failuresOf("unrelated-key").map(({ name }) => name)).toEqual([under("helper"), under("member-borrows")]);
+  });
+
   it('fails one test named member-reserves and runs no step of that rule for the parameter "who"', () => {
     expect({
       failures: failuresOf("parameter-who"),
@@ -663,8 +667,11 @@ describe("testModel with a mistake in leftOut", () => {
     expect(failuresOf("one-function-calls-left-out")).toEqual([{ name: "DOOR-CHECK > leftOut.forbiddenCalls.door-opens", message: noCallsLeftOut("door-opens") }]);
   });
 
-  it("passes the 8 lend tests and adds no test for a table of operators only", () => {
-    expect(countsOf(testsOf("operators-only-left-out"))).toEqual({ passed: 8, failed: 0, skipped: 0, todo: 0 });
+  it("passes the 8 lend tests and fails leftOut.facts.refusd and leftOut.rules.member-borows for a table of operators only", () => {
+    expect({ counts: countsOf(testsOf("operators-only-left-out")), failed: leftOutFailuresOf("operators-only-left-out").map(({ name }) => name) }).toEqual({
+      counts: { passed: 8, failed: 2, skipped: 0, todo: 0 },
+      failed: [under("leftOut.facts.refusd"), under("leftOut.rules.member-borows")],
+    });
   });
 });
 
@@ -674,7 +681,7 @@ describe("testModel with SPEC_PROOF_REQUIRED=1", () => {
   const testsWith = (caseName: string, refusal: boolean): CaseReport["tests"] => (required.get(caseName)?.tests ?? []).filter((test) => isRefusal(test) === refusal);
 
   beforeAll(() => {
-    required = runCases({ SPEC_PROOF_REQUIRED: "1" }, ["not-written.case", "reader-without-refused-declared.case"]);
+    required = runCases({ SPEC_PROOF_REQUIRED: "1" }, ["not-written.case", "operator-not-written.case", "reader-without-refused-declared.case"]);
   }, 60_000);
 
   it("fails the 56 steps that reach notWrittenYet() with the placeholder message", () => {
@@ -684,6 +691,12 @@ describe("testModel with SPEC_PROOF_REQUIRED=1", () => {
       counts: countsOf(tests),
       messages: [...new Set(tests.filter(({ status }) => status === "failed").map(({ errors }) => errors[0]?.message))],
     }).toEqual({ counts: { passed: 5, failed: 56, skipped: 0, todo: 0 }, messages: [placeholder("member-reserves")] });
+  });
+
+  it("fails the 8 lend tests with the placeholder message of lend while lend is notWrittenYet()", () => {
+    expect(testsWith("operator-not-written", false).map(({ status, errors }) => ({ status, message: errors[0]?.message }))).toEqual(
+      Array.from({ length: 8 }, () => ({ status: "failed", message: placeholder("lend") })),
+    );
   });
 
   it("fails the forbidden calls of member-reserves while its function is notWrittenYet()", () => {

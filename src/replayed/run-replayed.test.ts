@@ -14,8 +14,8 @@ const FAILING = ["node", "-e", "console.log('red');process.exit(1)"];
 const TESTS_FAIL = "The tests fail, so what they replay means nothing yet:\nred";
 
 /** A test command that does no more than write the one record a testModel call would. */
-function recording(replayed: string[], facts: string[] = ["lamp"]): string[] {
-  const record = JSON.stringify({ module: "PORCH-CHECK", replayed, facts, leftOut: { facts: {}, rules: {}, forbiddenCalls: {} } });
+function recording(replayed: string[], facts: string[] = ["lamp"], model: string = PORCH): string[] {
+  const record = JSON.stringify({ module: "PORCH-CHECK", files: [resolve(model)], replayed, facts, leftOut: { facts: {}, rules: {}, forbiddenCalls: {} } });
 
   return ["node", "-e", `require("node:fs").writeFileSync(require("node:path").join(process.env.SPEC_PROOF_REPLAYED_TO, "porch.json"), ${JSON.stringify(record)})`];
 }
@@ -122,7 +122,7 @@ describe("runReplayed", () => {
       "  rl [lamp-moves] : red => green .",
     );
 
-    expect(runReplayed({ files: [model], command: recording(["lamp-moves"], ["green", "_holds_", "dark"]) })).toMatchObject({
+    expect(runReplayed({ files: [model], command: recording(["lamp-moves"], ["green", "_holds_", "dark"], model) })).toMatchObject({
       facts: 4,
       compared: ["_holds_", "green"],
       unexplainedFacts: [
@@ -130,6 +130,32 @@ describe("runReplayed", () => {
         { name: "open", file: model, line: 7 },
       ],
     });
+  });
+
+  it("gives lamp the statements porch:P1 and porch:P2, whose tags stand above its two declarations, and bell none", () => {
+    const folder = freshFolder();
+    const model = join(folder, "model.maude");
+    const declarations = [
+      "  sort Light .",
+      "  op dark : -> Light [ctor] .",
+      "  *** @stmt P1 @cfc8e41f",
+      "  op lamp : -> Fact [ctor] .",
+      "",
+      "  *** @stmt P2 @df20c761",
+      "  op lamp : Light -> Fact [ctor] .",
+      "",
+      "  op bell : -> Fact [ctor] .",
+      "  *** @stmt P3 @27ef240b",
+      "  rl [lamp-moves] : lamp => bell .",
+    ];
+
+    writeFileSync(join(folder, "porch.md"), readFileSync("src/vitest/fixtures/porch.md"));
+    writeFileSync(model, ["*** @spec porch porch.md", "mod MODEL is", "  including SOUP .", ...declarations, "endm", ""].join("\n"));
+
+    expect(runReplayed({ files: [model], command: recording(["lamp-moves"], [], model) }).unexplainedFacts.map(({ name, statements }) => ({ name, statements }))).toEqual([
+      { name: "lamp", statements: ["porch:P1", "porch:P2"] },
+      { name: "bell", statements: [] },
+    ]);
   });
 
   it.each([
@@ -190,7 +216,7 @@ describe("spec-proof replayed", () => {
         unexplained: [{ label: "porch-is-mended", file: PORCH, line: 25, statements: ["porch:P3", "porch:P4"] }],
         facts: 1,
         compared: [],
-        unexplainedFacts: [{ name: "lamp", file: PORCH, line: 11 }],
+        unexplainedFacts: [{ name: "lamp", file: PORCH, line: 11, statements: [] }],
         leftOutEverywhere: [],
         coveredElsewhere: [],
         forbiddenCalls: [],

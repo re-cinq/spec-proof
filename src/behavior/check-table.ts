@@ -5,6 +5,9 @@ import type { ModelSteps } from "./steps-of.js";
 
 export const START = "start";
 
+/** An unknown key further than this from every rule is taken for no misspelling of one. */
+const TYPO_EDITS = 2;
+
 export interface Problem {
   key: string;
   message: string;
@@ -45,11 +48,11 @@ export const testsRules = (model: ModelSteps, table: Record<string, unknown>, ha
   hasReader || [START, ...model.rules.map(({ label }) => label)].some((key) => Object.hasOwn(table, key));
 
 /** The rules an unknown key of the table was most likely meant for: that mistake is reported under the key, and not again under the rule. */
-export function misspeltRules(model: ModelSteps, table: Record<string, unknown>): Set<string | undefined> {
+export function misspeltRules(model: ModelSteps, table: Record<string, unknown>): Set<string> {
   const labels = model.rules.map(({ label }) => label);
   const known = [START, ...labels, ...model.neverFired, ...model.operators.map(({ name }) => name)];
 
-  return new Set(Object.keys(table).filter((key) => !known.includes(key)).map((key) => nearest(key, labels)));
+  return new Set(Object.keys(table).filter((key) => !known.includes(key)).flatMap((key) => nearest(key, labels, TYPO_EDITS) ?? []));
 }
 
 /** Every mistake in a table that can be seen before one step runs, each under the key it is about. */

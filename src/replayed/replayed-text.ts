@@ -9,7 +9,7 @@ const partLines = (parts: LeftOutPart[]): string[] => parts.flatMap((part) => re
 
 const ruleLine = ({ label, file, line, statements }: GivenRule, folder: string): string => `  ${relative(folder, file)}:${line}  ${label}  ${statements.join(" ")}`.trimEnd();
 
-const factLine = ({ name, file, line }: GivenFact, folder: string): string => `  ${relative(folder, file)}:${line}  ${name}`;
+const factLine = ({ name, file, line, statements }: GivenFact, folder: string): string => `  ${relative(folder, file)}:${line}  ${name}  ${statements.join(" ")}`.trimEnd();
 
 const countLine = (covered: string[], total: number, what: string, leftOut: LeftOutPart[], kind: LeftOutPart["kind"], unexplained: number): string =>
   `${covered.length} of ${total} ${what}, ${leftOut.filter((part) => part.kind === kind).length} left out with a reason, ${unexplained} unexplained`;

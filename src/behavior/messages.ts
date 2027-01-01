@@ -144,8 +144,8 @@ function distance(left: string, right: string): number {
   return lastRow.at(-1) ?? 0;
 }
 
-export const nearest = (name: string, known: string[]): string | undefined =>
-  known.map((one) => ({ one, far: distance(name, one) })).sort((left, right) => left.far - right.far)[0]?.one;
+export const nearest = (name: string, known: string[], within = Infinity): string | undefined =>
+  known.map((one) => ({ one, far: distance(name, one) })).filter(({ far }) => far <= within).sort((left, right) => left.far - right.far)[0]?.one;
 
 export const unknownKey = (key: string, module: string, known: string[]): string => {
   const close = nearest(key, known);

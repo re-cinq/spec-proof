@@ -4,8 +4,8 @@ import { replayedJson, replayedText } from "./replayed-text.js";
 const NOTHING = { rules: 2, replayed: ["lights", "mends"], unexplained: [], facts: 0, compared: [], unexplainedFacts: [], leftOutEverywhere: [], coveredElsewhere: [], forbiddenCalls: [] };
 const MENDS = { label: "mends", file: "/project/porch/spec.maude", line: 9, statements: ["porch:P3", "porch:P4"] };
 const DIMS = { label: "dims", file: "/project/porch/spec.maude", line: 12, statements: [] };
-const LAMP = { name: "lamp", file: "/project/porch/spec.maude", line: 3 };
-const GLOW = { name: "glow", file: "/project/porch/spec.maude", line: 4 };
+const LAMP = { name: "lamp", file: "/project/porch/spec.maude", line: 3, statements: [] };
+const GLOW = { name: "glow", file: "/project/porch/spec.maude", line: 4, statements: [] };
 
 describe("replayedText for the folder /project", () => {
   it("tells only the counts, 2 of 2 rules replayed, when there is nothing else to say", () => {
@@ -80,6 +80,12 @@ describe("replayedText for the folder /project", () => {
       "2 of 2 rules replayed, 0 left out with a reason, 0 unexplained",
       "0 of 2 facts compared, 0 left out with a reason, 2 unexplained",
     ]);
+  });
+
+  it("tells porch:P1 porch:P2 joined by a space after the unexplained fact lamp, and no trailing space after glow, which has no statement", () => {
+    const unexplainedFacts = [{ ...LAMP, statements: ["porch:P1", "porch:P2"] }, GLOW];
+
+    expect(replayedText({ ...NOTHING, facts: 2, unexplainedFacts }, "/project").slice(1, 3)).toEqual(["  porch/spec.maude:3  lamp  porch:P1 porch:P2", "  porch/spec.maude:4  glow"]);
   });
 
   it("counts the fact glow as left out with a reason in the last line", () => {

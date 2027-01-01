@@ -5,6 +5,8 @@ import type { LeftOut } from "../behavior/left-out.js";
 
 export interface ReplayRecord {
   module: string;
+  /** the absolute paths of the check file and of every file it loads */
+  files: string[];
   /** the rules of which at least one step is compared with the code */
   replayed: string[];
   /** the facts compared with the code */

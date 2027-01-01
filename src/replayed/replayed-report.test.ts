@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ReplayRecord } from "./replay-record.js";
 import { replayedReport, type GivenFact, type GivenRule } from "./replayed-report.js";
@@ -5,12 +6,15 @@ import { replayedReport, type GivenFact, type GivenRule } from "./replayed-repor
 const LIGHTS = { label: "lights", file: "porch.maude", line: 7, statements: ["porch:P1"] };
 const MENDS = { label: "mends", file: "porch.maude", line: 9, statements: [] };
 
-function record(module: string, { replayed = [], facts = [], leftOut = {} }: { replayed?: string[]; facts?: string[]; leftOut?: Partial<ReplayRecord["leftOut"]> } = {}): ReplayRecord {
-  return { module, replayed, facts, leftOut: { facts: {}, rules: {}, forbiddenCalls: {}, ...leftOut } };
+const PORCH_FILES = [resolve("porch.maude")];
+const SHED_FILES = [resolve("shed.maude")];
+
+function record(module: string, { replayed = [], facts = [], leftOut = {}, files = PORCH_FILES }: { replayed?: string[]; facts?: string[]; leftOut?: Partial<ReplayRecord["leftOut"]>; files?: string[] } = {}): ReplayRecord {
+  return { module, files, replayed, facts, leftOut: { facts: {}, rules: {}, forbiddenCalls: {}, ...leftOut } };
 }
 
-const LAMP = { name: "lamp", file: "porch.maude", line: 3 };
-const GLOW = { name: "glow", file: "porch.maude", line: 4 };
+const LAMP = { name: "lamp", file: "porch.maude", line: 3, statements: [] };
+const GLOW = { name: "glow", file: "porch.maude", line: 4, statements: [] };
 
 const NOTHING = { rules: 0, replayed: [], unexplained: [], facts: 0, compared: [], unexplainedFacts: [], leftOutEverywhere: [], coveredElsewhere: [], forbiddenCalls: [] };
 
@@ -62,7 +66,9 @@ describe("replayedReport", () => {
   });
 
   it("leaves out of both lists the rule dims that no model given has", () => {
-    expect(replayedReport(given([]), [record("FRONT", { leftOut: { rules: { dims: "a dimmer does it" } } })])).toEqual(NOTHING);
+    const front = record("FRONT", { replayed: ["lights"], leftOut: { rules: { dims: "a dimmer does it" } } });
+
+    expect(replayedReport(given([LIGHTS]), [front])).toEqual({ ...NOTHING, rules: 1, replayed: ["lights"] });
   });
 
   it("lists one reason once when FRONT runs twice with it, and keeps the reason of BACK beside it", () => {
@@ -108,5 +114,29 @@ describe("replayedReport", () => {
     const records = [record("FRONT", { facts: ["lamp"] }), record("BACK", { leftOut: { facts: { glow: "nobody looks" } } })];
 
     expect(replayedReport(given([], [LAMP, GLOW]), records)).toMatchObject({ unexplainedFacts: [] });
+  });
+
+  it("calls the porch rule mends unexplained when only a test that loads shed.maude replays a mends of its own", () => {
+    const shed = record("SHED", { files: SHED_FILES, replayed: ["mends"] });
+
+    expect(replayedReport(given([MENDS]), [shed])).toEqual({ ...NOTHING, rules: 1, unexplained: [MENDS] });
+  });
+
+  it("calls the porch fact lamp unexplained when only a test that loads shed.maude compares a lamp of its own", () => {
+    const shed = record("SHED", { files: SHED_FILES, facts: ["lamp"] });
+
+    expect(replayedReport(given([], [LAMP]), [shed])).toEqual({ ...NOTHING, facts: 1, unexplainedFacts: [LAMP] });
+  });
+
+  it("takes no reason for mends or lamp from a test that loads shed.maude only", () => {
+    const shed = record("SHED", { files: SHED_FILES, leftOut: { rules: { mends: "by hand" }, facts: { lamp: "no reader" }, forbiddenCalls: { mends: "idempotent" } } });
+
+    expect(replayedReport(given([MENDS], [LAMP]), [shed])).toEqual({ ...NOTHING, rules: 1, unexplained: [MENDS], facts: 1, unexplainedFacts: [LAMP] });
+  });
+
+  it("counts lights as replayed when porch.maude is the second file a record loads", () => {
+    const front = record("FRONT", { files: [...SHED_FILES, ...PORCH_FILES], replayed: ["lights"] });
+
+    expect(replayedReport(given([LIGHTS]), [front])).toEqual({ ...NOTHING, rules: 1, replayed: ["lights"] });
   });
 });

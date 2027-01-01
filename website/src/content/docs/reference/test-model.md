@@ -85,7 +85,7 @@ A request is recognised in the left-hand side of a rule when its arguments are v
 
 ## What is left out
 
-A test that disagrees with the model can be made green by comparing less. So a fact, a rule or a forbidden call that is not compared has to be named, with the reason:
+A test that disagrees with the model can be made green by comparing less. So these have to be named, with the reason: a fact the reader does not return, a rule that fires and has no function, and the forbidden calls of a rule that you do not want tried.
 
 ```ts
 testModel(
@@ -109,7 +109,7 @@ testModel(
 | `rules` | a rule that has no function in the table. A rule that never fires here may be named too, for [`spec-proof replayed`](/spec-proof/reference/replayed/) |
 | `forbiddenCalls` | the calls of one rule that the model forbids |
 
-Each entry is one skipped test that shows its reason. An entry fails when its reason is empty, when it names nothing in the model, or when nothing is left out any more. A table of operators only does not read `leftOut`, and an operator that is missing from a table needs no reason.
+Each entry is one skipped test that shows its reason. An entry fails when its reason is empty, when it names nothing in the model, or when nothing is left out any more. An operator that is missing from a table needs no reason. Neither does a rule that never fires here, or one that is reached only through a left-out rule: [`spec-proof replayed`](/spec-proof/reference/replayed/) finds those over all your tests.
 
 **"The model and the code disagree" is no reason.** One of the two is wrong: correct it. Good reasons say that the code does not hold the fact, or that another program does the step.
 
@@ -233,7 +233,7 @@ Give a function that does this step, or say why there is none: leftOut: { rules:
 
 ### What is left out, and wrongly
 
-Each of these is a failing test named after the entry, such as `leftOut.facts.refusd`. A left-out fact that the reader does return fails the test `facts the code does not read`.
+Each of these is a failing test named after the entry, such as `leftOut.facts.refusd`. A left-out fact that the reader does return, and a fact it returns after some starts and not after others, fail the test `facts the code does not read`.
 
 ```text
 "refusd" is left out in leftOut.facts and is no fact of the model.

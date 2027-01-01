@@ -1,8 +1,9 @@
 import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { stepsOf } from "../behavior/steps-of.js";
+import { loadedSources } from "../maude/loaded-sources.js";
 import { LIBRARY, runCases } from "../vitest/fixtures/run-cases.js";
 import type { ReplayRecord } from "./replay-record.js";
 
@@ -12,7 +13,9 @@ let records: ReplayRecord[];
 
 const recordsOf = (module: string): ReplayRecord[] => records.filter((record) => record.module === module);
 
-const sorted = ({ replayed, facts, ...others }: ReplayRecord): ReplayRecord => ({ ...others, replayed: [...replayed].sort(), facts: [...facts].sort() });
+const sorted = ({ files, replayed, facts, ...others }: ReplayRecord): ReplayRecord => ({ ...others, files: [...files].sort(), replayed: [...replayed].sort(), facts: [...facts].sort() });
+
+const fixture = (name: string): string[] => [resolve("src/vitest/fixtures", name)];
 
 /** Runs the cases, with any further arguments of Vitest, and gives back the records they wrote. */
 function recordsWritten(args: string[]): ReplayRecord[] {
@@ -32,6 +35,7 @@ describe("the records testModel writes into SPEC_PROOF_REPLAYED_TO", () => {
     expect(recordsOf("DORMANT-CHECK")).toEqual([
       {
         module: "DORMANT-CHECK",
+        files: fixture("dormant.maude"),
         replayed: ["lamp-lights"],
         facts: ["lamp"],
         leftOut: { facts: {}, rules: { "lamp-is-mended": "a broken lamp is replaced" }, forbiddenCalls: {} },
@@ -41,7 +45,7 @@ describe("the records testModel writes into SPEC_PROOF_REPLAYED_TO", () => {
 
   it("records no rule and no fact when the way to door-closes needs door-opens, which has no function", () => {
     expect(recordsOf("DOOR-CHECK")).toEqual([
-      { module: "DOOR-CHECK", replayed: [], facts: [], leftOut: { facts: {}, rules: { "door-opens": "a motor opens the door" }, forbiddenCalls: {} } },
+      { module: "DOOR-CHECK", files: fixture("door.maude"), replayed: [], facts: [], leftOut: { facts: {}, rules: { "door-opens": "a motor opens the door" }, forbiddenCalls: {} } },
     ]);
   });
 
@@ -49,6 +53,7 @@ describe("the records testModel writes into SPEC_PROOF_REPLAYED_TO", () => {
     expect(recordsOf("BELL-CHECK")).toEqual([
       {
         module: "BELL-CHECK",
+        files: fixture("bell.maude"),
         replayed: ["lamp-hums", "switch-on"],
         facts: ["lamp"],
         leftOut: { facts: { bell: "nobody hears the bell" }, rules: {}, forbiddenCalls: { "lamp-hums": "humming changes nothing" } },
@@ -64,6 +69,12 @@ describe("the records testModel writes into SPEC_PROOF_REPLAYED_TO", () => {
         .map((record) => record.facts)
         .sort((left, right) => left.length - right.length),
     ).toEqual([facts.filter((fact) => fact !== "refused").sort(), [...facts].sort()]);
+  });
+
+  it("records every file the library check file loads, by its absolute path", () => {
+    const loaded = loadedSources(LIBRARY.checkFile).map(({ file }) => file);
+
+    expect(recordsOf(LIBRARY.module)[0]?.files).toEqual(loaded.sort());
   });
 
   it("writes none for the table of operators-only.case, which tests no rule", () => {

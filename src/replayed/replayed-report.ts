@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import type { ReplayRecord } from "./replay-record.js";
 
 export interface GivenRule {
@@ -11,6 +12,7 @@ export interface GivenFact {
   name: string;
   file: string;
   line: number;
+  statements: string[];
 }
 
 /** What the models given hold that a test has to cover or explain. */
@@ -64,7 +66,9 @@ function reasonedBy(records: ReplayRecord[], kind: keyof ReplayRecord["leftOut"]
     .sort(byName);
 }
 
-export function replayedReport({ rules, facts }: Given, records: ReplayRecord[]): ReplayedReport {
+export function replayedReport({ rules, facts }: Given, allRecords: ReplayRecord[]): ReplayedReport {
+  const givenFiles = new Set([...rules, ...facts].map(({ file }) => resolve(file)));
+  const records = allRecords.filter(({ files }) => files.some((file) => givenFiles.has(file)));
   const labels = new Set(rules.map(({ label }) => label));
   const factNames = new Set(facts.map(({ name }) => name));
   const replayed = new Set(records.flatMap((record) => record.replayed).filter((label) => labels.has(label)));

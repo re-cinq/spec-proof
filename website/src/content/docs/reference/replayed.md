@@ -25,7 +25,7 @@ One test rarely fires every rule: a check file that loads several models holds m
 
 ## What counts as replayed
 
-A rule is replayed when at least one of its steps ran, passed and was compared: the reader returned a fact the step changes, or the step changes none. A fact is compared when the reader returned it in such a step. A test that is filtered out or skipped counts for nothing.
+A rule is replayed when at least one of its steps ran, passed and was compared: the reader returned a fact the step changes, or the step changes none. A fact is compared when the reader returned it in such a step. A test that is filtered out or skipped counts for nothing, and so does a test of a model that loads none of the files you gave.
 
 The facts of a model are the operators its files declare with the range `Fact`. One that the model never reaches stands for what must never happen: return it from a [reader](/spec-proof/reference/test-model/#how-values-of-the-model-look-in-javascript), and a test fails when the code gets there.
 
@@ -37,7 +37,7 @@ A rule or a fact that no test covers has to be named with its reason in the [`le
 1 rule is replayed by no test, and no test says why:
   specs/library/spec.maude:31  member-moves  library:L9
 1 fact is compared by no test, and no test says why:
-  specs/library/spec.maude:12  address
+  specs/library/spec.maude:12  address  library:L9
 Left out by every test that meets it:
   fact refused  LIBRARY-CHECK: the library keeps no list of the people it turned away
 Left out by one test and covered by another:
@@ -56,7 +56,7 @@ Forbidden calls that are not tried:
 | left out by one test, covered by another | nothing, when the other test covers the same case |
 | forbidden calls not tried | read the reasons. The model says no and the code may say yes |
 
-The words after a rule in the first block are the [statements](/spec-proof/reference/link-tags/) it stands for. The command exits 0 when every rule and every fact is covered or explained, 1 when one is not, and 2 when it could not run.
+The words after a rule or a fact in the first two blocks are the [statements](/spec-proof/reference/link-tags/) it stands for. The command exits 0 when every rule and every fact is covered or explained, 1 when one is not, and 2 when it could not run.
 
 ## What it does not tell
 
