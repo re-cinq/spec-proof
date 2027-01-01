@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Breaking for existing test files: `testModel` fails on what it does not compare until the test says why. A fact the reader never returns, in any start, and a rule that fires and has no function in the table were a skipped test and a todo before. The new option `leftOut: { facts, rules, forbiddenCalls }` names each with its reason, which the run shows. An entry without a reason, with an unknown name, or that is no longer needed fails.
+- Breaking: `forbiddenSteps: false` is no longer read. Name the rules in `leftOut.forbiddenCalls`, each with its reason.
+- Breaking: with `SPEC_PROOF_REQUIRED=1` a test that reaches `notWrittenYet()` fails in place of being skipped.
+- The steps whose path needs a rule without a function are one skipped test per rule that says how many there are, in place of one todo each.
+- `spec-proof mutants` switches the checks of `leftOut` off, so that a mutant counts as killed only when a test of the code noticed it.
+- `links` lists every `@skip` with its statement and its reason, and its last line counts them. `--json` has them in `leftOut`.
+- The convert-spec skill says that a skip is for what the model does not cover, and that a test which passes only after it was bent is a finding.
+
 ## 0.4.4
 
 - The hash of a statement leaves out every group of links that closes it: groups followed by a full stop, several groups in a row, labels that hold brackets, and words between the links. Before, only one plain group at the very end was left out, so a tag broke when a test moved to another line and the link to it was updated.

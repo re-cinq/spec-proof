@@ -17,7 +17,7 @@ testModel(model, table, readState);
 
 | Argument | What it is |
 |---|---|
-| `model` | `{ checkFile, module, forbiddenSteps, requests }`. `checkFile` is the check file of the model, as a path from the working directory or as a `URL`, for example `new URL("../specs/check.maude", import.meta.url)`. `module` is the name of the check module. `forbiddenSteps` is optional, and `false` leaves out the tests of the calls the model forbids. `requests` is optional: the names of the facts that stand for somebody asking, see [requests](#requests). |
+| `model` | `{ checkFile, module, requests, leftOut }`. `checkFile` is the check file of the model, as a path from the working directory or as a `URL`, for example `new URL("../specs/check.maude", import.meta.url)`. `module` is the name of the check module. `requests` is optional: the names of the facts that stand for somebody asking, see [requests](#requests). `leftOut` is optional: what the tests do not compare, each with its reason, see [what is left out](#what-is-left-out). |
 | `table` | An object from names of the model to functions of your project. A key is the label of a rule, the name of an operator that has equations, or `start`. |
 | `readState` | A function without arguments that returns what your system holds now. It is needed when the table has rules, and it may be left out when the table has only operators. |
 
@@ -50,7 +50,7 @@ Every function receives its own copy of each argument, so a function that change
 
 A state is an object keyed by fact name, and every fact holds a list, because a fact can occur several times. Lists are compared as bags, so the order of entries does not matter. The order inside a nested term does matter, so `{ pair: ["anna", "ben"] }` differs from `{ pair: ["ben", "anna"] }`.
 
-The facts the reader returns right after `start` are the facts a test compares. A fact that the reader returned at the start and leaves out later is compared as an empty list. Facts the reader never returns are not compared.
+The facts the reader returns right after `start` are the facts a test compares. A fact that the reader returned at the start and leaves out later is compared as an empty list. A fact the reader never returns is not compared, and the run fails until [`leftOut`](#what-is-left-out) says why.
 
 ## Which tests exist
 
@@ -59,9 +59,9 @@ The facts the reader returns right after `start` are the facts a test compares. 
 - **A step can be reached with different values.** When a rule fires on one state with several sets of values, each set is one test, even when all of them lead to the same state.
 - **For calls the model forbids,** there is one test for each call that is no step from a reachable state. The candidates are every rule with every combination of the values its variables take anywhere in the model, and of the constants the model declares for the sort of each variable, so a value no step ever uses is tried too. Only the variables your function takes are combined and named, so `reserveBook(member)` is tried as `member-reserves(ben)` although the rule also binds `OTHER`. The test replays the shortest path to the state, reads the state, makes the call, and reads the state again: it passes when the two reads are equal. The first read is copied, so a function that changes a list the reader handed out is caught, and every fact seen before or after the call is compared. The function may throw or return, and an error it throws is not reported. A call is left out when another rule with the same function reference in the table allows the same arguments in that state. A state whose path needs a rule without an entry has no such tests. These tests are named `refuses <call> after <path>`, or `refuses <call> in the start state`.
 - **A step the reader cannot see** is skipped. When the reader returns none of the facts a step changes, the comparison would pass whatever the code did, so the test is skipped with a message that names those facts.
-- **A rule without an entry** is a todo, and so are the steps whose path needs it. This holds as soon as the table has `start`, a rule, or a reader, so a table with only `start` lists every rule as a todo.
-- **One more test** checks the reader. It is skipped with a note when the reader leaves some facts of the model out, and it fails when the reader returns none of them, because then nothing would be compared.
-- **A placeholder** from a generated file, `notWrittenYet()`, makes the tests that reach it skipped.
+- **A rule that fires and has no entry** fails, unless [`leftOut`](#what-is-left-out) gives the reason. The steps whose path needs it are counted in one skipped test. This holds as soon as the table has `start`, a rule, or a reader.
+- **One more test** checks the reader in every start of the model. It fails when the reader leaves out a fact nobody explained.
+- **A placeholder** from a generated file, `notWrittenYet()`, makes the tests that reach it skipped. With `SPEC_PROOF_REQUIRED=1` they fail.
 
 ## Requests
 
@@ -80,6 +80,44 @@ A forbidden call is then tried only in the states that hold every request the ru
 ```
 
 A request is recognised in the left-hand side of a rule when its arguments are variables or constants. A request that holds a nested term, `ordered(for(TABLE))`, is not recognised, and its calls are tried as before.
+
+## What is left out
+
+A test that disagrees with the model can be made green by comparing less. So whatever is not compared has to be named, with the reason:
+
+```ts
+testModel(
+  {
+    checkFile: "specs/library/check.maude",
+    module: "LIBRARY-CHECK",
+    leftOut: {
+      facts: { refused: "the library keeps no list of the people it turned away" },
+      rules: { "member-moves": "the address book is another program" },
+      forbiddenCalls: { "member-returns": "the desk takes back any book, also one it never lent" },
+    },
+  },
+  table,
+  readLibrary,
+);
+```
+
+| Key | What it leaves out |
+|---|---|
+| `facts` | a fact of the model that the reader does not return |
+| `rules` | a rule that has no function in the table. A rule that never fires here may be named too, for [`spec-proof replayed`](/spec-proof/reference/replayed/) |
+| `forbiddenCalls` | the calls of one rule that the model forbids |
+
+Each entry is one skipped test that shows its reason. An entry fails when its reason is empty, when it names nothing in the model, or when nothing is left out any more.
+
+**"The model and the code disagree" is no reason.** One of the two is wrong: correct it. Good reasons say that the code does not hold the fact, or that another program does the step.
+
+Three workarounds cannot be seen from here, so look for them in review:
+
+- a reader or a function that changes a value on its way, such as one that numbers entries again or sets a clock of its own;
+- a function that does nothing for some values;
+- a start chosen so that the disagreement never comes up.
+
+`spec-proof mutants` switches these checks off while it runs your tests. Otherwise a change to the model would count as noticed when only this list noticed it.
 
 ## Without Maude
 
@@ -184,6 +222,49 @@ A name in `requests` is no fact of the model. The failing test is named `request
 The facts of the model are: ordered, served.
 ```
 
+A rule that fires has no function:
+
+```text
+The rule "member-reserves" fires in the model LIBRARY-SETTLED-CHECK, and the table has no function for it.
+Give a function that does this step, or say why there is none: leftOut: { rules: { "member-reserves": "<why>" } }.
+```
+
+### What is left out, and wrongly
+
+Each of these is a failing test named after the entry, such as `leftOut.facts.refusd`.
+
+```text
+"refusd" is left out in leftOut.facts and is no fact of the model.
+The nearest name is "refused".
+```
+
+```text
+leftOut.facts.refused gives no reason.
+Say why the code cannot be compared here; a model and a code that disagree are no reason: one of them is wrong.
+```
+
+```text
+readLibrary returns refused, which leftOut.facts says it leaves out.
+Remove refused from leftOut.facts.
+```
+
+```text
+The table has a function for "member-reserves", and leftOut.rules says it is left out.
+Remove one of the two.
+```
+
+```text
+The model forbids no call of "door-opens" that this table could try, so there is nothing to leave out.
+Remove "door-opens" from leftOut.forbiddenCalls.
+```
+
+The option of versions up to 0.4 that left out every forbidden call at once is refused:
+
+```text
+forbiddenSteps: false is no longer read.
+Name each rule whose forbidden calls are not tried, with the reason: leftOut: { forbiddenCalls: { "<rule>": "<why>" } }.
+```
+
 ### The reader
 
 The reader returns a name that is no fact of the model:
@@ -207,6 +288,7 @@ The reader leaves facts of the model out:
 readLibrary does not return: refused.
 The facts of the model are: member, book, reserved, refused.
 Return refused from readLibrary, as a list, so that every step compares it.
+Or say why the code does not hold it: leftOut: { facts: { refused: "<why>" } }.
 ```
 
 The reader returns none of the facts a step changes. The test is skipped:

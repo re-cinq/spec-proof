@@ -1,13 +1,18 @@
 import { fileURLToPath } from "node:url";
 import { describe, it, type TestContext } from "vitest";
-import { offeredToStart, START, tableProblems, testsRules } from "../behavior/check-table.js";
+import { misspeltRules, offeredToStart, START, tableProblems, testsRules } from "../behavior/check-table.js";
 import {
+  callsLeftOut,
   callText,
   differs,
+  factLeftOut,
+  factNotLeftOut,
   factsNotRead,
   forbiddenStepChanged,
+  forbiddenStepsGone,
   maudeRequired,
   nameOf,
+  noCallsLeftOut,
   noInputs,
   notAsked,
   nothingRead,
@@ -18,10 +23,13 @@ import {
   readerUnknownName,
   requestUnknown,
   resultMismatch,
+  ruleLeftOut,
+  ruleWithoutFunction,
   startMismatch,
   startThrew,
   stateMismatch,
   stepNotCompared,
+  stepsNotReplayed,
   stepThrew,
   THE_READER,
 } from "../behavior/messages.js";
@@ -40,18 +48,20 @@ import {
   type StateReached,
   type Step,
 } from "../behavior/steps-of.js";
-import { modelCopyOf } from "../behavior/model-copy.js";
+import { leftOutKey, leftOutProblems, type LeftOut } from "../behavior/left-out.js";
+import { isMutantRun, modelCopyOf } from "../behavior/model-copy.js";
 import { enforce } from "../enforce.js";
 import { maudeAvailable, maudeBinary } from "../maude/run-maude.js";
+
+export type { LeftOut };
 
 export interface ModelUnderTest {
   /** the check file of the model, as a path from the working directory or as a URL beside the test file */
   checkFile: string | URL;
   module: string;
-  /** false leaves out the tests that call a function where the model forbids its rule; they run when this is left out */
-  forbiddenSteps?: boolean;
   /** the facts that stand for something asked from outside, which the test puts there and the code never does: a call the model forbids only because nothing asked for it is not tried */
   requests?: string[];
+  leftOut?: LeftOut;
 }
 
 /** From a name of the model (a rule label, an operator, or "start") to the function of the project that stands for it. */
@@ -61,9 +71,9 @@ export type FunctionTable = Record<string, AnyFunction>;
 export type ReadState = () => unknown;
 
 /** Why a test is skipped: the project has not written what it would need. */
-class LeftOut extends Error {}
+class Skipped extends Error {}
 
-class NotWrittenYet extends LeftOut {}
+class NotWrittenYet extends Skipped {}
 
 /** Marks a place in a generated test file that the developer still has to fill in; a test that reaches it is skipped. */
 export function notWrittenYet(): never {
@@ -159,7 +169,7 @@ async function replay(step: Step, before: PlainState, table: FunctionTable, read
 
   enforce(!differs(step.expected, read), stateMismatch({ call: last, step: step.path.length, of: step.path.length, told: step.told, rule, where }, step.expected, read));
   if (changed.length > 0 && !changed.some((fact) => Object.hasOwn(read, fact))) {
-    throw new LeftOut(stepNotCompared(nameOf(readState, THE_READER), changed));
+    throw new Skipped(stepNotCompared(nameOf(readState, THE_READER), changed));
   }
 }
 
@@ -176,7 +186,7 @@ async function refuse(state: StateReached, call: RuleCall, table: FunctionTable,
   try {
     await called(forbidden, call.rule, args, String);
   } catch (error) {
-    if (error instanceof LeftOut) {
+    if (error instanceof Skipped) {
       throw error;
     }
   }
@@ -218,7 +228,9 @@ const orSkipped = (run: () => Promise<void>) => async (context: TestContext): Pr
   try {
     await run();
   } catch (error) {
-    if (!(error instanceof LeftOut)) {
+    const required = error instanceof NotWrittenYet && process.env.SPEC_PROOF_REQUIRED === "1";
+
+    if (!(error instanceof Skipped) || required) {
       throw error;
     }
     context.skip(error.message);
@@ -230,15 +242,26 @@ const failing = (message: string) => (): never => {
 };
 
 function register(model: ModelSteps, located: Required<ModelUnderTest> & { checkFile: string }, table: FunctionTable, readState: ReadState | undefined): void {
-  const problems = tableProblems(model, table, readState !== undefined);
+  const rulesTested = testsRules(model, table, readState !== undefined);
+  const mutated = isMutantRun(process.env);
+  const leftOut: LeftOut = rulesTested ? located.leftOut : {};
+  const leftOutMistakes = leftOutProblems(model, table, leftOut);
+  const mistaken = new Set(leftOutMistakes.map(({ key }) => key));
+  const reasonsFor = (kind: keyof LeftOut): Map<string, string> => new Map(Object.entries(leftOut[kind] ?? {}).filter(([name]) => !mistaken.has(leftOutKey(kind, name))));
+  const problems = [...tableProblems(model, table, readState !== undefined), ...(mutated ? [] : leftOutMistakes)];
   const broken = new Set(problems.map(({ key }) => key));
   const usable = (key: string): boolean => Object.hasOwn(table, key) && !broken.has(key);
   const ready = usable(START) && readState !== undefined && !broken.has(THE_READER);
-  const rulesTested = testsRules(model, table, readState !== undefined);
 
   problems.forEach(({ key, message }) => it(key, failing(message)));
   located.requests.filter((request) => !model.facts.includes(request)).forEach((request) => it(`request ${request}`, failing(requestUnknown(request, model.facts))));
-  model.rules.filter(({ label }) => rulesTested && !Object.hasOwn(table, label)).forEach(({ label }) => it.todo(`${label}: no function is given for this rule`));
+  const misspelt = misspeltRules(model, table);
+
+  model.rules
+    .filter(({ label }) => rulesTested && !misspelt.has(label) && !Object.hasOwn(table, label) && !Object.hasOwn(leftOut.rules ?? {}, label))
+    .forEach(({ label }) => (mutated ? it.todo(`${label}: no function is given for this rule`) : it(label, failing(ruleWithoutFunction(label, model.module)))));
+  reasonsFor("facts").forEach((why, fact) => it.skip(factLeftOut(fact, why), () => undefined));
+  reasonsFor("rules").forEach((why, rule) => it.skip(ruleLeftOut(rule, why), () => undefined));
 
   const reader: ReadState = readState ?? (() => ({}));
   const functions = [...new Set(Object.values(table))];
@@ -278,22 +301,37 @@ function register(model: ModelSteps, located: Required<ModelUnderTest> & { check
     it(
       "facts the code does not read",
       orSkipped(async () => {
-        await started(model.starts[0]?.state ?? {}, table, model);
-        const read = await factsRead(reader, model);
-        const unread = model.facts.filter((fact) => !Object.hasOwn(read, fact));
+        const unreadAtStarts: string[][] = [];
 
-        enforce(model.facts.length === 0 || unread.length < model.facts.length, nothingRead(nameOf(reader, THE_READER), model.facts));
-        if (unread.length > 0) {
-          throw new LeftOut(factsNotRead(nameOf(reader, THE_READER), model.facts, unread));
+        for (const { state } of model.starts) {
+          await started(state, table, model);
+          const read = await factsRead(reader, model);
+
+          unreadAtStarts.push(model.facts.filter((fact) => !Object.hasOwn(read, fact)));
         }
+        const name = nameOf(reader, THE_READER);
+        const unread = model.facts.filter((fact) => unreadAtStarts.some((missing) => missing.includes(fact)));
+        const unexplained = unread.filter((fact) => !Object.hasOwn(leftOut.facts ?? {}, fact));
+        const stale = [...reasonsFor("facts").keys()].filter((fact) => !unread.includes(fact));
+
+        enforce(model.facts.length === 0 || unreadAtStarts.some((missing) => missing.length < model.facts.length), nothingRead(name, model.facts));
+        if (mutated && unexplained.length > 0) {
+          throw new Skipped(factsNotRead(name, model.facts, unexplained));
+        }
+        enforce(unexplained.length === 0, factsNotRead(name, model.facts, unexplained));
+        enforce(mutated || stale.length === 0, factNotLeftOut(name, stale[0] ?? ""));
       }),
     );
   }
+
+  const callsReason = reasonsFor("forbiddenCalls");
 
   model.rules
     .filter(({ label }) => usable(label) && ready)
     .forEach(({ label }) =>
       describe(label, () => {
+        const unreplayed = new Map<string, number>();
+
         model.steps
           .filter(({ path }) => path.at(-1)?.rule === label)
           .forEach((step) => {
@@ -301,19 +339,32 @@ function register(model: ModelSteps, located: Required<ModelUnderTest> & { check
 
             if (missing === undefined) {
               it(step.told, orSkipped(() => replay(step, stateBefore(step), table, reader, model)));
-            } else {
+            } else if (Object.hasOwn(table, missing)) {
               it.todo(`${step.told}: the way there needs the rule ${missing}`);
+            } else {
+              unreplayed.set(missing, (unreplayed.get(missing) ?? 0) + 1);
             }
           });
-        const refusals = located.forbiddenSteps ? refusalsOf(label) : [];
-        const unasked = refusals.filter(({ asked }) => !asked).length;
+        unreplayed.forEach((count, missing) => it.skip(stepsNotReplayed(count, missing), () => undefined));
+        const refusals = refusalsOf(label);
+        const asked = refusals.filter((refusal) => refusal.asked);
+        const unasked = refusals.length - asked.length;
+        const why = callsReason.get(label);
 
-        refusals.filter(({ asked }) => asked).forEach(({ state, call }) => it(refusalName(call, state), orSkipped(() => refuse(state, call, table, reader, model))));
+        if (why === undefined) {
+          asked.forEach(({ state, call }) => it(refusalName(call, state), orSkipped(() => refuse(state, call, table, reader, model))));
+        } else if (asked.length > 0) {
+          it.skip(callsLeftOut(label, asked.length, why), () => undefined);
+        }
         if (unasked > 0) {
           it.skip(notAsked(label, unasked, located.requests), () => undefined);
         }
       }),
     );
+
+  [...callsReason.keys()]
+    .filter((rule) => !mutated && ready && !broken.has(rule) && !(usable(rule) && refusalsOf(rule).some(({ asked }) => asked)))
+    .forEach((rule) => it(leftOutKey("forbiddenCalls", rule), failing(noCallsLeftOut(rule))));
 
   model.operators
     .filter(({ name }) => usable(name))
@@ -334,11 +385,14 @@ export function testModel(model: ModelUnderTest, table: FunctionTable, readState
   const located = {
     checkFile: modelCopyOf(model.checkFile instanceof URL ? fileURLToPath(model.checkFile) : model.checkFile, process.env),
     module: model.module,
-    forbiddenSteps: model.forbiddenSteps ?? true,
     requests: model.requests ?? [],
+    leftOut: model.leftOut ?? {},
   };
 
   describe(model.module, () => {
+    if ("forbiddenSteps" in model && model.forbiddenSteps === false) {
+      it("forbiddenSteps", failing(forbiddenStepsGone));
+    }
     if (!maudeAvailable()) {
       enforce(process.env.SPEC_PROOF_REQUIRED !== "1", maudeRequired(maudeBinary()));
       it.skip("skipped, Maude not found (set MAUDE)", () => undefined);

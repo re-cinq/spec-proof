@@ -3,8 +3,13 @@ import {
   callText,
   differs,
   didNotLoad,
+  factNotLeftOut,
   factsNotRead,
   forbiddenStepChanged,
+  forbiddenStepsGone,
+  leftOutUnknown,
+  leftOutWithoutReason,
+  noCallsLeftOut,
   maudeRequired,
   operatorThrew,
   literal,
@@ -26,6 +31,8 @@ import {
   requestUnknown,
   resultMismatch,
   ruleNeverFires,
+  ruleNotLeftOut,
+  ruleWithoutFunction,
   ruleParameterUnknown,
   ruleParametersUnreadable,
   startMismatch,
@@ -402,13 +409,13 @@ describe("operatorThrew", () => {
 describe("factsNotRead", () => {
   it("asks readLibrary to return refused", () => {
     expect(factsNotRead("readLibrary", ["member", "book", "refused"], ["refused"])).toEqual(
-      "readLibrary does not return: refused.\nThe facts of the model are: member, book, refused.\nReturn refused from readLibrary, as a list, so that every step compares it.",
+      "readLibrary does not return: refused.\nThe facts of the model are: member, book, refused.\nReturn refused from readLibrary, as a list, so that every step compares it.\nOr say why the code does not hold it: leftOut: { facts: { refused: \"<why>\" } }.",
     );
   });
 
   it("starts with a capital and asks for book and refused from the function that reads the state", () => {
     expect(factsNotRead("the function that reads the state", ["book", "refused"], ["book", "refused"])).toEqual(
-      "The function that reads the state does not return: book and refused.\nThe facts of the model are: book, refused.\nReturn book and refused from the function that reads the state, as lists, so that every step compares them.",
+      "The function that reads the state does not return: book and refused.\nThe facts of the model are: book, refused.\nReturn book and refused from the function that reads the state, as lists, so that every step compares them.\nOr say why the code does not hold them: leftOut: { facts: { book: \"<why>\", refused: \"<why>\" } }.",
     );
   });
 });
@@ -667,6 +674,68 @@ describe("forbiddenStepChanged", () => {
   it("says in the start state when no step came before", () => {
     expect(forbiddenStepChanged({ call: "pressClose()", step: "door-closes()", after: "" }, { door: ["closed"] }, { door: ["open"] }).split("\n")[0]).toEqual(
       "pressClose() changed the state where the model forbids it, in the start state",
+    );
+  });
+});
+
+describe("ruleWithoutFunction", () => {
+  it("says member-reserves fires and asks for a function or a reason in leftOut.rules", () => {
+    expect(ruleWithoutFunction("member-reserves", "LIBRARY-SETTLED-CHECK")).toEqual(
+      'The rule "member-reserves" fires in the model LIBRARY-SETTLED-CHECK, and the table has no function for it.\nGive a function that does this step, or say why there is none: leftOut: { rules: { "member-reserves": "<why>" } }.',
+    );
+  });
+});
+
+describe("factNotLeftOut", () => {
+  it("says readLibrary returns refused and asks to remove it from leftOut.facts", () => {
+    expect(factNotLeftOut("readLibrary", "refused")).toEqual("readLibrary returns refused, which leftOut.facts says it leaves out.\nRemove refused from leftOut.facts.");
+  });
+});
+
+describe("leftOutUnknown", () => {
+  it("says refusd is no fact and names refused as the nearest", () => {
+    expect(leftOutUnknown("facts", "refusd", ["member", "refused"])).toEqual('"refusd" is left out in leftOut.facts and is no fact of the model.\nThe nearest name is "refused".');
+  });
+
+  it("says member-borows is no rule for leftOut.rules", () => {
+    expect(leftOutUnknown("rules", "member-borows", ["member-borrows"])).toEqual(
+      '"member-borows" is left out in leftOut.rules and is no rule of the model.\nThe nearest name is "member-borrows".',
+    );
+  });
+
+  it("says member-borows is no rule for leftOut.forbiddenCalls", () => {
+    expect(leftOutUnknown("forbiddenCalls", "member-borows", ["member-borrows"])).toEqual(
+      '"member-borows" is left out in leftOut.forbiddenCalls and is no rule of the model.\nThe nearest name is "member-borrows".',
+    );
+  });
+});
+
+describe("leftOutWithoutReason", () => {
+  it("says leftOut.facts.refused gives no reason", () => {
+    expect(leftOutWithoutReason("facts", "refused")).toEqual(
+      "leftOut.facts.refused gives no reason.\nSay why the code cannot be compared here; a model and a code that disagree are no reason: one of them is wrong.",
+    );
+  });
+});
+
+describe("ruleNotLeftOut", () => {
+  it("says member-reserves has a function and is left out", () => {
+    expect(ruleNotLeftOut("member-reserves")).toEqual('The table has a function for "member-reserves", and leftOut.rules says it is left out.\nRemove one of the two.');
+  });
+});
+
+describe("noCallsLeftOut", () => {
+  it("says the model forbids no call of door-opens", () => {
+    expect(noCallsLeftOut("door-opens")).toEqual(
+      'The model forbids no call of "door-opens" that this table could try, so there is nothing to leave out.\nRemove "door-opens" from leftOut.forbiddenCalls.',
+    );
+  });
+});
+
+describe("forbiddenStepsGone", () => {
+  it("says forbiddenSteps: false is no longer read and shows leftOut.forbiddenCalls", () => {
+    expect(forbiddenStepsGone).toEqual(
+      'forbiddenSteps: false is no longer read.\nName each rule whose forbidden calls are not tried, with the reason: leftOut: { forbiddenCalls: { "<rule>": "<why>" } }.',
     );
   });
 });

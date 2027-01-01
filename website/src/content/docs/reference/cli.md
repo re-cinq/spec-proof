@@ -106,7 +106,7 @@ Exits 0.
 spec-proof test-file [--out <file>] <check.maude> <CHECK-MODULE>
 ```
 
-Writes the **boilerplate test file** for a model: a [`testModel`](/spec-proof/reference/test-model/) call with an entry for every rule, a `start` entry, and a reader with a key for every fact. Each place you have to fill in holds `notWrittenYet()`, and a test that reaches one is reported as skipped.
+Writes the **boilerplate test file** for a model: a [`testModel`](/spec-proof/reference/test-model/) call with an entry for every rule, a `start` entry, and a reader with a key for every fact. Each place you have to fill in holds `notWrittenYet()`, and a test that reaches one is reported as skipped. With `SPEC_PROOF_REQUIRED=1` it fails instead.
 
 | Argument | Meaning |
 |---|---|

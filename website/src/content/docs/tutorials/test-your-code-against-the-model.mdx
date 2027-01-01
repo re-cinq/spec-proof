@@ -204,10 +204,12 @@ The forbidden calls come from the model too. In every state the model reaches, e
 
 When one function of yours stands for two rules, such as one button that opens and closes a door, put the same reference in both entries. A call that one rule forbids and the other allows is then a step, and it is not tried as a forbidden call.
 
-To leave these tests out for one model, pass `forbiddenSteps: false`:
+When your code is right to take a call the model forbids, leave that rule's forbidden calls out and say why:
 
 ```ts
-testModel({ checkFile, module: "LIBRARY-SETTLED-CHECK", forbiddenSteps: false }, table, readLibrary);
+const leftOut = { forbiddenCalls: { "member-returns": "the desk takes back any book, also one it never lent" } };
+
+testModel({ checkFile, module: "LIBRARY-SETTLED-CHECK", leftOut }, table, readLibrary);
 ```
 
 ## 7. When the code disagrees
@@ -237,7 +239,9 @@ The reference page lists [every message](/spec-proof/reference/test-model/#messa
 
 ## 8. One rule at a time
 
-A rule of the model that has no entry in the table is reported as a **todo**, and so is every step whose path needs that rule. You can start with `start`, the reader and one rule, and add the others as the code grows. A key that is no name of the model fails and suggests the nearest name, so a rule that was renamed in the model cannot silently lose its tests.
+Start with the generated file: every function that is still `notWrittenYet()` makes its tests skipped, so you can fill in `start`, the reader and one rule, and add the others as the code grows. A key that is no name of the model fails and suggests the nearest name, so a rule that was renamed in the model cannot silently lose its tests.
+
+A rule that fires and is missing from the table **fails**, and so does a fact the reader does not return. When there is a good reason, such as a step another program does, write it in [`leftOut`](/spec-proof/reference/test-model/#what-is-left-out). When the reason would be that the model and the code disagree, one of them is wrong: correct that one.
 
 ## 9. Against a real server
 
@@ -268,7 +272,7 @@ On a machine where Maude does not start, the file reports one skipped test and n
  ↓ LIBRARY-SETTLED-CHECK > skipped, Maude not found (set MAUDE)
 ```
 
-In a pipeline a skipped test would hide a broken setup. Set `SPEC_PROOF_REQUIRED=1` there, and the same situation fails:
+In a pipeline a skipped test would hide a broken setup. Set `SPEC_PROOF_REQUIRED=1` there, and the same situation fails: A function that is still `notWrittenYet()` fails there too.
 
 ```text
 spec-proof is required here and Maude did not start (maude).
