@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The hash of a statement leaves out every group of links that closes it: groups followed by a full stop, several groups in a row, labels that hold brackets, and words between the links. Before, only one plain group at the very end was left out, so a tag broke when a test moved to another line and the link to it was updated.
+- The hash of such a statement changes with this version. `links` reports a tag or a skip that cites the old one as `outdated-hash`, and `links --fix` writes the new one. Run it once after the upgrade. An old hash is replaced only when it covered every word that counts now: the text of a broken link, which was left out before, goes to a person. A tag whose links had changed already is still reported as reworded or removed, and with `--since` the old hash is found in the spec at that commit.
+
 ## 0.4.3
 
 - Every command that asks Maude refuses a run in which Maude stopped with a failure, such as an equation that never stops unfolding and runs out of stack. Before, `check` reported `walked <start>: 0 states`, `ok` for every statement and "nothing to settle" for a model Maude never searched.

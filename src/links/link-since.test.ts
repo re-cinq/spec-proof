@@ -57,6 +57,16 @@ describe("links since a commit: a statement reworded", () => {
     ]);
   });
 
+  it("is statement-reworded from line 4 for the hash eeb2602e, which 0.4.3 took over a closing link that has changed since", () => {
+    const repository = repositoryWith(["# Door", "", OPENING, "- An open door is never locked ([validated by locks](door.test.ts#L9)).", ""], ...OPENS, "  *** @stmt D2 @eeb2602e an open door is never locked", "");
+
+    repository.edit(["# Door", "", OPENING, "- An open door is never locked ([validated by locks](door.test.ts#L12)).", ""]);
+
+    expect(problemsSince(repository).map(({ rule, message }) => [rule, message.replace(/^.*? line 4 of \S+ /, "")])).toEqual([
+      ["statement-reworded", 'read "An open door is never locked." at HEAD and line 4 now reads "An open door is never locked."; read the model under the tag again against them'],
+    ]);
+  });
+
   it("maps two adjacent reworded lines by position, line 3 to D1 and line 4 to D2", () => {
     const repository = repositoryWith(SPEC, ...OPENS, ...LOCKED_EMPTY);
 

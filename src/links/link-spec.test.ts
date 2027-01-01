@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { anchorHash } from "./anchor-hash.js";
+import { anchorHash, statementWords } from "./anchor-hash.js";
 import { linkSpec, linkSpecs, statedByExampleOnly, stampedModel } from "./link-spec.js";
 
 const SPEC = ["# Door", "", "- The door opens when someone pushes it.", "- An open door is never locked.", ""].join("\n");
@@ -27,6 +27,49 @@ describe("anchorHash", () => {
       anchorHash("- The door opens when someone pushes it."),
       anchorHash("The door opens when someone pushes it. ([validated by opens @1e7912b3](door.test.ts#L4))"),
     ]).toEqual(["70eabaa0", "70eabaa0"]);
+  });
+
+  it.each([
+    ["a full stop after the links", "The door opens when someone pushes it ([validated by opens @1e7912b3](door.test.ts#L4))."],
+    ["line 4 moved to line 90", "The door opens when someone pushes it ([validated by opens @1e7912b3](door.test.ts#L90))."],
+    ["two groups", "The door opens when someone pushes it. ([from plan](https://plans.test/1)) ([validated by opens](door.test.ts#L4))"],
+    ["a full stop between two groups", "The door opens when someone pushes it ([from plan](https://plans.test/1)). ([validated by opens](door.test.ts#L4))."],
+    ["brackets and a code span in the label", "The door opens when someone pushes it. ([`door.test.ts@1e7912b3`](door.test.ts#L4), [validated by opens [id] (twice)](a/[id]/door.test.ts#L9))"],
+    ["words between the links", "The door opens when someone pushes it. ([validated by opens](door.test.ts#L4); implemented by [door.ts](door.ts#L1))"],
+    ["a title on the link", 'The door opens when someone pushes it. ([opens](door.test.ts#L4 "smoke test"))'],
+    ["escaped quotes in the title and an escaped bracket in the target", String.raw`The door opens when someone pushes it. ([opens](a\)b.test.ts#L14 "the \"door\" test"))`],
+    ["an opening bracket in a code span of the label", "The door opens when someone pushes it. ([`accepts [ input`](door.test.ts#L14), [a lone ` stays](a.ts))"],
+    ["brackets three deep in the label", "The door opens when someone pushes it. ([validated by `matrix[rows[0]]`](door.test.ts#L4))"],
+    ["brackets in the target", "The door opens when someone pushes it. ([opens](<app/(door)/a b.test.ts>), [opens](app/(door)/b.test.ts#L4))"],
+  ])("gives 70eabaa0 for the door statement with %s", (_, line) => {
+    expect(anchorHash(line)).toEqual("70eabaa0");
+  });
+
+  it.each([
+    ["a link inside the sentence", "The [door](door.md) opens when someone pushes it.", "The [gate](door.md) opens when someone pushes it."],
+    ["a closing remark that holds a link", "The door opens (see [the gate](gate.md)).", "The door opens (see [the lock](gate.md))."],
+    ["a group of links before the last words", "The door opens ([gate](gate.md)) when pushed ([a](a.ts)).", "The door opens ([lock](gate.md)) when pushed ([a](a.ts))."],
+    ["the label of a link whose target is broken", "The door opens ([unless locked](<broken)).", "The door opens ([even if locked](<broken))."],
+    ["the label of a link whose target holds an escaped space", String.raw`The door opens ([unless locked](door\ a.ts)).`, String.raw`The door opens ([even if locked](door\ a.ts)).`],
+    ["the text around a link inside brackets", "The door opens ([unless [locked](lock.md)](a.ts)).", "The door opens ([even if [locked](lock.md)](a.ts))."],
+    ["the label of a link whose closing bracket is escaped", String.raw`The door opens ([unless locked](a\) clause).`, String.raw`The door opens ([even if locked](a\) clause).`],
+  ])("gives two hashes for two statements that differ in %s", (_, one, other) => {
+    expect(anchorHash(one)).not.toEqual(anchorHash(other));
+  });
+
+  it.each([
+    ["20000 groups of links", "([a](b))".repeat(20_000)],
+    ["a label that never closes after 20000 escapes", `([[[${String.raw`\x`.repeat(20_000)}`],
+    ["a target that never closes after 20000 escapes", `([a]((${String.raw`\x`.repeat(20_000)}`],
+  ])("reads a line of %s and a last word as its own words within a second", (_, start) => {
+    const line = `${start} pushed`;
+    const startedAt = performance.now();
+
+    expect({ words: statementWords(line) === line, withinASecond: performance.now() - startedAt < 1000 }).toEqual({ words: true, withinASecond: true });
+  });
+
+  it("keeps the full stop of a statement whose two groups of links are left out of its words", () => {
+    expect(statementWords("- The door opens. ([from plan](https://plans.test/1)). ([validated by opens](door.test.ts#L4))")).toEqual("The door opens.");
   });
 
   it("gives null for the line `- ok`, too short to tell apart", () => {

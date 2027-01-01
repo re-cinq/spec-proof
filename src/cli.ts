@@ -190,7 +190,7 @@ function links(parameters: string[]): number {
     command: `spec-proof links --fix ${typed}`,
     fixCommand: `spec-proof links --fix ${typed}`,
     total: report.problems.length,
-    settledByFix: parameters.includes("--fix") ? 0 : report.problems.filter(({ rule, fixable }) => fixable || rule === "unstamped-tag").length,
+    settledByFix: parameters.includes("--fix") ? 0 : report.problems.filter(({ rule, fixable }) => fixable || rule === "unstamped-tag" || rule === "outdated-hash").length,
     section: "Tags: the link to the spec",
   });
 

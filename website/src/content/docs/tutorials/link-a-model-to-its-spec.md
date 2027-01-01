@@ -40,7 +40,7 @@ spec-proof links --fix examples/tutorials/my-gate/spec.maude
 
 replaces every `@L<line>` with the hash of that line. *Never* write a hash by hand.
 
-The hash is taken from the words in lower case, letters and digits only, without the list marker and without a closing group of links. So **the link follows the statement** when the spec is reordered, when its punctuation changes, and when a link is added at its end.
+The hash is taken from the words in lower case, letters and digits only, without the list marker and without the groups of links that close it. So **the link follows the statement** when the spec is reordered, when its punctuation changes, and when a link at its end is added or changed.
 
 ## 3. Reword a statement
 

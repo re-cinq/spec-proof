@@ -1,4 +1,4 @@
-import { anchorHash, isListItem, statementWords } from "./anchor-hash.js";
+import { anchorHash, isListItem, outdatedAnchorHash, statementWords } from "./anchor-hash.js";
 import type { Hunk } from "./spec-history.js";
 
 export type SpecEdit = { kind: "reworded"; oldLine: number; oldWords: string; newLine: number } | { kind: "removed"; oldLine: number; oldWords: string };
@@ -31,7 +31,7 @@ export interface EditQuestion {
 
 /** What became of the line that carried a hash at the commit: the statement it was reworded into, or removed. Null when the diff does not say. */
 export function editOf({ hash, oldLines, newLines, hunks, citedHashes }: EditQuestion): SpecEdit | null {
-  const oldIndex = oldLines.findIndex((text) => anchorHash(text) === hash);
+  const oldIndex = oldLines.findIndex((text) => anchorHash(text) === hash || outdatedAnchorHash(text) === hash);
   const oldLine = oldIndex + 1;
   const hunk = hunks.find(({ oldStart, oldCount }) => oldLine >= oldStart && oldLine < oldStart + oldCount);
 

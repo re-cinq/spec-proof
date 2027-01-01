@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { rulesOf, operatorsOf } from "../lint/declarations.js";
 import { parseMaude, type MaudeSource, type SourceLine, type Statement } from "../lint/parse-maude.js";
-import { anchorHash, isListItem, statementWords } from "./anchor-hash.js";
+import { anchorHash, isListItem, outdatedAnchorHash, statementWords } from "./anchor-hash.js";
 import { editOf, overlap } from "./spec-edit.js";
 import { specHistory } from "./spec-history.js";
 
@@ -30,7 +30,7 @@ export interface LinkProblem {
   line: number;
   rule: string;
   message: string;
-  /** the statement an untagged-name problem is about, or the hash of the line an unmodelled-statement problem is about */
+  /** the statement an untagged-name or an outdated-hash problem is about, or the hash of the line an unmodelled-statement problem is about */
   about?: string;
   /** links --fix settles this problem without judgement */
   fixable?: true;
@@ -46,7 +46,7 @@ export interface LinkReport {
   claimed?: number[];
   /** per spec, how many statements sit in sections no model given claims */
   unclaimed?: Array<{ file: string; statements: number }>;
-  /** the lines of the spec a tag was reported reworded onto: the one edit is told once, so these are not also unmodelled */
+  /** the lines of the spec a tag was reported reworded onto, or cites by an outdated hash: the one edit is told once, so these are not also unmodelled */
   rewordedLines?: number[];
   /** how many linked statements carry no model stamp */
   withoutModelStamp?: number;
@@ -184,6 +184,25 @@ export const specTagOf = (source: MaudeSource): SpecTag | undefined =>
     return name && path ? [{ line: line.number, name, path, claims, sections: claims.map((claim) => claim.replaceAll("+", " ")) }] : [];
   })[0];
 
+interface OutdatedHash {
+  line: number;
+  hash: string;
+}
+
+/** Per hash that only versions up to 0.4.3 gave a line of this spec, the first such line and its present hash. */
+function outdatedHashes(specLines: string[]): Map<string, OutdatedHash> {
+  const present = specLines.map(anchorHash);
+  const current = new Set(present);
+  const renewed = specLines.flatMap((text, index) => {
+    const outdated = outdatedAnchorHash(text);
+    const hash = present[index];
+
+    return outdated && hash && !current.has(outdated) ? [[outdated, { line: index + 1, hash }] as const] : [];
+  });
+
+  return new Map(renewed.reverse());
+}
+
 export interface LinkOptions {
   /** a git ref: where a tag's hash is on no present line, the spec as it read there says what became of it */
   since?: string;
@@ -213,6 +232,7 @@ export function linkSpec(modelFile: string, { since }: LinkOptions = {}): LinkRe
     }
   });
 
+  const outdated = outdatedHashes(specLines);
   const tags = tagsOf(source);
   const links: Link[] = [];
   const problems: LinkProblem[] = specTag.sections
@@ -234,7 +254,15 @@ export function linkSpec(modelFile: string, { since }: LinkOptions = {}): LinkRe
 
     return problem(modelFile, tag.line, "statement-removed", `${cited}; ${standing.rules.length + standing.operators.length > 0 ? `${standingUnder(standing)} still stand under it` : "what the model states under it still stands"}`);
   };
+  const outdatedHash = (line: number, citing: string, hash: string, { line: specLine }: OutdatedHash, about?: string): LinkProblem => {
+    specLines.forEach((text, index) => outdatedAnchorHash(text) === hash && rewordedLines.add(index + 1));
+
+    return problem(modelFile, line, "outdated-hash", `${citing} cites line ${specLine} of ${specFile} by @${hash}, a hash spec-proof 0.4.3 took over its closing links as well: run links --fix`, about);
+  };
   const unmatchedTag = (tag: Tag, anchor: string): LinkProblem => {
+    const renewed = outdated.get(anchor);
+
+    if (renewed) return outdatedHash(tag.line, `@stmt ${tag.id}`, anchor, renewed, `${specTag.name}:${tag.id}`);
     const edit = history === null ? null : editOf({ hash: anchor, oldLines, newLines: specLines, hunks: history.hunks, citedHashes });
     const was = (oldLine: number, oldWords: string): string => `@stmt ${tag.id}: line ${oldLine} of ${specFile} read "${oldWords}" at ${since}`;
 
@@ -302,6 +330,12 @@ export function linkSpec(modelFile: string, { since }: LinkOptions = {}): LinkRe
     const hash = SKIP_TAG.exec(commentOf(line))?.[1] ?? "";
 
     if (!HASH_ANCHOR.test(hash) || linesByHash.has(hash)) continue;
+    const renewed = outdated.get(hash);
+
+    if (renewed) {
+      problems.push(outdatedHash(line.number, "this @skip", hash, renewed));
+      continue;
+    }
     const edit = history === null ? null : editOf({ hash, oldLines, newLines: specLines, hunks: history.hunks, citedHashes });
     const now = edit?.kind === "reworded" ? `: line ${edit.newLine} now reads "${statementWords(specLines[edit.newLine - 1] ?? "")}", and whether to leave it out is decided again` : "";
 
@@ -356,8 +390,9 @@ export function linkSpecs(modelFiles: string[], options: LinkOptions = {}): Link
           problem(model.file, model.line, "duplicate-tag", `the statement ${statement} is tagged in ${first.model.file} as well`),
         ),
   );
+  const taggedByOutdatedHash = new Set(reports.flatMap(({ problems }) => problems.filter(({ rule }) => rule === "outdated-hash").flatMap(({ about }) => about ?? [])));
   const elsewhere = (each: LinkProblem, report: LinkReport): boolean => {
-    if (each.rule === "untagged-name") return stated.has(each.about ?? "");
+    if (each.rule === "untagged-name") return stated.has(each.about ?? "") || taggedByOutdatedHash.has(each.about ?? "");
     if (each.rule !== "unmodelled-statement") return false;
 
     return partsOf(report.specFile ?? "").some(
@@ -381,14 +416,16 @@ export function linkSpecs(modelFiles: string[], options: LinkOptions = {}): Link
   return { links, skipped: [...new Set(reports.flatMap((each) => each.skipped))], unclaimed, withoutModelStamp, problems: [...once, ...twice] };
 }
 
-/** The model with every @L<line> anchor replaced by the hash of that line of its spec. */
+/** The model with every @L<line> anchor, and every hash of a version up to 0.4.3, replaced by the hash of that line of its spec. */
 export function stampedModel(modelFile: string): string {
   const text = readFileSync(modelFile, "utf8");
   const specPath = text.split("\n").flatMap((line) => SPEC_TAG.exec(line.trim())?.[2] ?? [])[0];
   const specLines = specPath && existsSync(resolve(dirname(modelFile), specPath)) ? proseOf(readFileSync(resolve(dirname(modelFile), specPath), "utf8").split("\n")) : [];
 
-  return text.replace(/^(\s*\*\*\* @(?:stmt \S+|skip) @)L(\d+)\b/gm, (whole, head: string, line: string) => {
-    const hash = anchorHash(specLines[Number(line) - 1] ?? "");
+  const outdated = outdatedHashes(specLines);
+
+  return text.replace(/^(\s*\*\*\* @(?:stmt \S+|skip) @)(?:L(\d+)\b|([0-9a-f]{8})(?!\S))/gm, (whole, head: string, line: string | undefined, cited: string | undefined) => {
+    const hash = cited ? outdated.get(cited)?.hash : anchorHash(specLines[Number(line) - 1] ?? "");
 
     return hash ? `${head}${hash}` : whole;
   });

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { fixModels } from "./fix-links.js";
-import { linkSpec } from "./link-spec.js";
+import { linkSpec, linkSpecs } from "./link-spec.js";
 
 const OPENS = ["  *** @stmt D1 @70eabaa0 the door opens", "  rl [door-opens] : { door(false) } => { door(true) } .", ""];
 const folderWith = (spec: string[]): string => {
@@ -110,5 +110,57 @@ describe("fixModels, a renamed heading", () => {
     fixModels([file]);
 
     expect(rulesOf(file)).toContain("section-missing");
+  });
+});
+
+describe("fixModels, a hash spec-proof 0.4.3 took over the closing links as well", () => {
+  const DOOR = ["# Door", "", "- The door opens when someone pushes it ([validated by opens](door.test.ts#L4)).", "- An open door is never locked ([validated by locks](door.test.ts#L9)).", ""];
+  const OUTDATED = ["  *** @stmt D1 @15880325 the door opens", "  rl [door-opens] : { door(false) } => { door(true) } .", "", "  *** @skip @eeb2602e checked by hand", ""];
+
+  it("is outdated-hash for the tag and the skip, and for nothing else", () => {
+    expect(linkSpec(partIn(folderWith(DOOR), "opening", "", ...OUTDATED)).problems.map(({ rule, line }) => ({ rule, line }))).toEqual([
+      { rule: "outdated-hash", line: 4 },
+      { rule: "outdated-hash", line: 7 },
+    ]);
+  });
+
+  it("is the one problem of D1 when locking.maude names door:D1, which opening.maude tags", () => {
+    const folder = folderWith(DOOR);
+    const parts = [partIn(folder, "opening", "", ...OUTDATED), partIn(folder, "locking", "", '  eq holds("door:D1", SOUP) = true .', "")];
+
+    expect(linkSpecs(parts).problems.map(({ rule, about }) => ({ rule, about }))).toEqual([{ rule: "outdated-hash", about: "door:D1" }, { rule: "outdated-hash", about: undefined }]);
+  });
+
+  it("is replaced by 70eabaa0 and d55f648e, with the tag, the skip and the rule kept", () => {
+    const file = partIn(folderWith(DOOR), "opening", "", ...OUTDATED);
+
+    fixModels([file]);
+
+    expect({ text: readFileSync(file, "utf8"), problems: rulesOf(file) }).toEqual({
+      text: ["*** A part of a door.", "*** @spec door spec.md", "mod OPENING is", ...OUTDATED, "endm", ""].join("\n").replace("@15880325", "@70eabaa0").replace("@eeb2602e", "@d55f648e"),
+      problems: [],
+    });
+  });
+
+  it("keeps the one skip of two equal lines and gives it their hash d55f648e", () => {
+    const file = partIn(folderWith(["# Door", "", ...DOOR.slice(2, 4), DOOR[3] ?? "", ""]), "opening", "", ...OUTDATED);
+
+    fixModels([file]);
+
+    expect({ skipped: readFileSync(file, "utf8").includes("*** @skip @d55f648e checked by hand"), problems: rulesOf(file) }).toEqual({ skipped: true, problems: [] });
+  });
+
+  it("is not 70eabaa0 for the door statement with a broken link added, whose words `unless locked` 0.4.3 left out", () => {
+    const file = partIn(folderWith(["# Door", "", "- The door opens when someone pushes it ([unless [locked](lock.md))", ""]), "opening", "", ...OPENS);
+
+    fixModels([file]);
+
+    expect({ kept: readFileSync(file, "utf8").includes("@stmt D1 @70eabaa0"), problems: rulesOf(file) }).toEqual({ kept: true, problems: ["statement-removed", "unmodelled-statement"] });
+  });
+
+  it("is skip-stale for the skip of `No logs`, whose words without the link are too short for a hash", () => {
+    const file = partIn(folderWith(["# Door", "", "- No logs ([test](a.ts)).", ""]), "opening", "", "  *** @skip @0759606c checked by hand", "");
+
+    expect(rulesOf(file)).toEqual(["skip-stale"]);
   });
 });

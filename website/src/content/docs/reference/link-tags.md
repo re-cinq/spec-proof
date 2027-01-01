@@ -40,11 +40,13 @@ A `@stmt` tag covers the [Maude](https://maude.cs.illinois.edu/) statements unde
 The hash is the first 8 hex digits of SHA-256 over the statement's words, after these steps:
 
 1. the list marker (`-`, `*`, `+` or `1.`) is removed,
-2. a closing group of Markdown links in brackets, such as ` ([test](a.ts), [other](b.ts))`, is removed,
+2. the closing groups of Markdown links in brackets, such as ` ([test](a.ts), [other](b.ts)). ([plan](c.md))`, are removed, with or without punctuation around them,
 3. everything is put in lower case,
 4. everything but `a` to `z` and `0` to `9` is removed.
 
 So a link survives when the spec is reordered, repunctuated or given links at the end of a line, and it **breaks when a word changes**. A line with fewer than 8 letters and digits has no hash.
+
+A group is left out only when it opens with a link and closes the statement. A link inside the sentence, and a closing remark such as `(see [the gate](gate.md))`, are words of the statement.
 
 ## What counts as a statement
 
@@ -71,6 +73,7 @@ Every **list item** of the spec, outside fenced code blocks. One with no `@stmt`
 | `spec-missing` | the file the `@spec` tag names does not exist |
 | `unlinked-tag` | a `@stmt` tag has no anchor |
 | `unstamped-tag` | a `@stmt` tag still cites `@L<line>`; run `links --fix` |
+| `outdated-hash` | a `@stmt` or a `@skip` cites a line of the spec by the hash that versions up to 0.4.3 gave it, which took most closing links for words; `links --fix` writes the present hash |
 | `statement-reworded` | no line of the spec carries the hash a tag cites, but a statement no other tag links shares at least 60% of the words written in the tag (Jaccard over lower-case letters and digits). The message names the line and its present words. *Never* fixed by a tool: write `@L<line>` again only after you have read the model against the new words. With `--since <git-ref>` the answer is exact: the line that carried the hash at that commit is followed through `git diff` to the statement that replaced it, and the message quotes the old and the new words; a hunk with the same number of statements on both sides maps them by position, any other by word overlap with the old line (at least 50%) |
 | `statement-removed` | no line of the spec carries the hash a tag cites, and no such statement is near. A tag under which the model states nothing, and whose statement nothing names, is deleted by `links --fix`; any other stays an error. With `--since <git-ref>` a statement that is gone from the diff is reported removed with the words it read at that commit |
 | `skip-stale` | no line of the spec carries the hash a `@skip` cites. `links --fix` deletes the skip, except when `--since` shows the statement was reworded: then the message quotes its present words and a person decides again |
