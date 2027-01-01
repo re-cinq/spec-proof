@@ -47,7 +47,7 @@ jobs:
           unzip -q maude.zip -d "$RUNNER_TEMP/maude"
           echo "MAUDE=$RUNNER_TEMP/maude/maude" >> "$GITHUB_ENV"
       - name: Install spec-proof
-        run: npm install -g @re-cinq/spec-proof@0.5.0
+        run: npm install -g @re-cinq/spec-proof@0.5.1
       - name: Lint
         run: spec-proof lint --load specs/gate/check.maude specs/gate/*.maude
       - name: Link

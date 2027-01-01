@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.1
+
 - A reason in `leftOut.forbiddenCalls` fails when the code refuses every one of those calls, since the model and the code then agree. To find out, `testModel` now makes the calls it only counted before, until one of them changes the state. The entry is still one skipped test while the code lets a call through.
 - `testModel` takes another path to a step when the shortest one needs a rule without a function. Before, such a step was skipped although the functions in the table could reach it, so a wrong function could pass.
 - `replayed` counts the constructors of a sort declared below `Fact` as facts, and a reader may return one that the model never reaches. Before, such a fact was missing from the report without a word.
