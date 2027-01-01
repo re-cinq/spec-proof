@@ -144,8 +144,8 @@ function distance(left: string, right: string): number {
   return lastRow.at(-1) ?? 0;
 }
 
-export const nearest = (name: string, known: string[]): string | undefined =>
-  known.map((one) => ({ one, far: distance(name, one) })).sort((left, right) => left.far - right.far)[0]?.one;
+export const nearest = (name: string, known: string[], within = Infinity): string | undefined =>
+  known.map((one) => ({ one, far: distance(name, one) })).filter(({ far }) => far <= within).sort((left, right) => left.far - right.far)[0]?.one;
 
 export const unknownKey = (key: string, module: string, known: string[]): string => {
   const close = nearest(key, known);
@@ -226,7 +226,60 @@ export const factsNotRead = (reader: string, facts: string[], unread: string[]):
     `${opening(reader)} does not return: ${joined(unread)}.`,
     `The facts of the model are: ${facts.join(", ")}.`,
     `Return ${joined(unread)} from ${reader}, ${unread.length === 1 ? "as a list, so that every step compares it" : "as lists, so that every step compares them"}.`,
+    `Or say why the code does not hold ${unread.length === 1 ? "it" : "them"}: ${leftOutExample("facts", unread)}.`,
   );
+
+export const factSometimesRead = (reader: string, fact: string): string =>
+  lines(
+    `${opening(reader)} returns ${fact} after some starts and not after others.`,
+    "Return it after every start, as an empty list when there is none, or after no start and name it in leftOut.facts.",
+  );
+
+const leftOutExample = (kind: string, names: string[]): string => `leftOut: ${literal({ [kind]: Object.fromEntries(names.map((name) => [name, "<why>"])) })}`;
+
+export const ruleWithoutFunction = (rule: string, module: string): string =>
+  lines(
+    `The rule "${rule}" fires in the model ${module}, and the table has no function for it.`,
+    `Give a function that does this step, or say why there is none: ${leftOutExample("rules", [rule])}.`,
+  );
+
+export const factNotLeftOut = (reader: string, fact: string): string =>
+  lines(`${opening(reader)} returns ${fact}, which leftOut.facts says it leaves out.`, `Remove ${fact} from leftOut.facts.`);
+
+export const leftOutUnknown = (kind: string, name: string, known: string[]): string => {
+  const noun = kind === "facts" ? "fact" : "rule";
+  const close = nearest(name, known);
+
+  return lines(
+    `"${name}" is left out in leftOut.${kind} and is no ${noun} of the model.`,
+    close === undefined ? `The model has no ${noun}s.` : `The nearest name is "${close}".`,
+  );
+};
+
+export const leftOutWithoutReason = (kind: string, name: string): string =>
+  lines(`leftOut.${kind}.${name} gives no reason.`, "Say why the code cannot be compared here; a model and a code that disagree are no reason: one of them is wrong.");
+
+export const leftOutUnused = (kind: string, name: string): string => lines(`leftOut.${kind}.${name} leaves nothing out, since this table tests no rule.`, "Remove it.");
+
+export const ruleNotLeftOut = (rule: string): string => lines(`The table has a function for "${rule}", and leftOut.rules says it is left out.`, "Remove one of the two.");
+
+export const noCallsLeftOut = (rule: string): string =>
+  lines(`The model forbids no call of "${rule}" that this table could try, so there is nothing to leave out.`, `Remove "${rule}" from leftOut.forbiddenCalls.`);
+
+export const forbiddenStepsGone = lines(
+  "forbiddenSteps: false is no longer read.",
+  'Name each rule whose forbidden calls are not tried, with the reason: leftOut: { forbiddenCalls: { "<rule>": "<why>" } }.',
+);
+
+export const factLeftOut = (fact: string, why: string): string => `the fact ${fact} is left out: ${why}`;
+
+export const ruleLeftOut = (rule: string, why: string): string => `the rule ${rule} is left out: ${why}`;
+
+export const callsLeftOut = (rule: string, calls: number, why: string): string =>
+  `${calls} forbidden ${calls === 1 ? "call" : "calls"} of ${rule} ${calls === 1 ? "is" : "are"} left out: ${why}`;
+
+export const stepsNotReplayed = (steps: number, rule: string): string =>
+  `${steps} ${steps === 1 ? "step is" : "steps are"} not replayed: the way there needs the rule ${rule}`;
 
 /** A step that passes while the reader returns none of the facts it changes has compared nothing. */
 export const stepNotCompared = (reader: string, changed: string[]): string =>

@@ -63,6 +63,8 @@ The same skill repairs a model that exists. When `lint` or `links` reports findi
 - `check` ends, no rule is `DEAD`, nothing `FAILS`, nothing is `UNNEEDED`.
 - Every remaining `CONFLICT`, `BREAKS` and `HOLE` is one the agent read and judged real.
 
+None of this looks at the code. When the project [tests its code against the model](/spec-proof/tutorials/test-your-code-against-the-model/) and a test passes only after the test itself was bent, the skill treats that as a finding: the model or the code is wrong, and that one is corrected.
+
 It ends by listing the remaining findings, one line each, with the reason each is real.
 
 ## How the skill is measured

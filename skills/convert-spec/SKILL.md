@@ -218,6 +218,10 @@ For each `CONFLICT`, `BREAKS` and `HOLE`, read the story and compare each step w
 
 Never silence a finding by weakening an invariant, declaring an amendment the spec does not make, or skipping the statement.
 
+A `@skip` says that the model does not cover a statement. When the model covers it and says something else, such as counting from 1 where the spec counts from 0, the model is wrong: fix it. `links` prints every skip with its reason; read that list before you finish.
+
+`check` compares models with each other and never with the code, so a clean report does not say that the model describes the program. When the project tests its code against the model with `testModel` and a test passes only after the test itself is bent (a fact the reader drops, a rule without a function, a clock or a number the test rewrites, a start that avoids the case), that is a finding too. Decide whether the model or the code is wrong and correct that one. `leftOut` is only for what the code does not hold or another program does.
+
 ## Done
 
 You are done when all of these hold:

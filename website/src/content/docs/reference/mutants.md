@@ -64,3 +64,5 @@ The progress of the run is written to standard error. The command exits 0 when n
 ## How the tests read the changed model
 
 The command sets two variables while your tests run. `SPEC_PROOF_MODEL_FROM` is the folder of the model, and `SPEC_PROOF_MODEL_TO` is the folder of the changed copy. [`testModel`](/spec-proof/reference/test-model/) reads a check file inside the first folder from the same place in the second. A test that reads the model in another way has to do the same, or every change survives it.
+
+While both are set, `testModel` does not fail on [what is left out](/spec-proof/reference/test-model/#what-is-left-out) without a reason. A change counts as `killed` only when a test of your code noticed it.

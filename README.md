@@ -39,13 +39,13 @@ One verdict for every example, rule, statement, amendment and promise. A change 
 The shortest way from a starting state to a broken statement, in the phrases the spec itself gives.
 
 **`links`** *Is every sentence of the spec in the model?*
-Each statement is tied to the part of the model that states it by a hash of its words. A statement left out is reported, and so is one reworded or removed since, a renamed heading, and a model edited under a statement that did not change (`links --agree` stamps the model). `links --fix` repairs only what needs no judgement: hashes, tags of removed statements that model nothing, a renamed heading. Fenced code blocks of a spec are not spec text. `links --since <git-ref>` reads the spec as it was at that commit, so a statement whose hash is gone is reported as reworded into the line that took its place, or as removed, rather than guessed from word overlap.
+Each statement is tied to the part of the model that states it by a hash of its words. A statement left out is reported, and so is one reworded or removed since, a renamed heading, and a model edited under a statement that did not change (`links --agree` stamps the model). Every statement skipped on purpose is listed with its reason. `links --fix` repairs only what needs no judgement: hashes, tags of removed statements that model nothing, a `@skip` of a statement that is gone, a renamed heading. Fenced code blocks of a spec are not spec text. `links --since <git-ref>` reads the spec as it was at that commit, so a statement whose hash is gone is reported as reworded into the line that took its place, or as removed, rather than guessed from word overlap.
 
 **`lint`** *Can a person read this model?*
 Format, names, duplicates, a phrase for every fact and rule, and every warning [Maude](https://maude.cs.illinois.edu/) prints while loading.
 
 **`testModel`** *Does my code do what the model says?*
-In your own Vitest run, you give a table from the model's names to your functions. Every step the model allows is replayed on the code, and the state the code is in is compared with the state the model expects. Every call the model forbids is made too, and the code must leave the state as it was.
+In your own Vitest run, you give a table from the model's names to your functions. Every step the model allows is replayed on the code, and the state the code is in is compared with the state the model expects. Every call the model forbids is made too, and the code must leave the state as it was. A fact the test does not read, and a rule that fires and has no function, fail the run until the test says why (`leftOut`).
 
 ```ts
 import { testModel } from "@re-cinq/spec-proof/vitest";
@@ -65,7 +65,14 @@ The model is changed one small place at a time, your test command runs on each c
 spec-proof mutants specs/library/check.maude LIBRARY-CHECK -- npx vitest run specs/library
 ```
 
-`spec-proof test-file` writes that file for a model, and `spec-proof steps` lists what it will run. More in [test your code against the model](https://re-cinq.github.io/spec-proof/tutorials/test-your-code-against-the-model/).
+**`replayed`** *Which rules does no test put to my code?*
+Your tests run once. Every rule none of them replays and every fact none compares is listed when no test says why, next to the reasons that were given.
+
+```sh
+spec-proof replayed specs/*/spec.maude -- npx vitest run specs
+```
+
+`spec-proof test-file` writes the file for `testModel`, and `spec-proof steps` lists what it will run. More in [test your code against the model](https://re-cinq.github.io/spec-proof/tutorials/test-your-code-against-the-model/).
 
 ## Quick start
 
@@ -201,7 +208,7 @@ Under each line that needs you, the report gives the steps that lead there and t
 | **Start** | [What spec-proof is](https://re-cinq.github.io/spec-proof/start/what-is-spec-proof/) · [Install](https://re-cinq.github.io/spec-proof/start/install/) · [Quick start](https://re-cinq.github.io/spec-proof/start/quick-start/) |
 | **Tutorials** | [Read your first story](https://re-cinq.github.io/spec-proof/tutorials/read-your-first-story/) · [Write your first model](https://re-cinq.github.io/spec-proof/tutorials/write-your-first-model/) · [Build on an older spec](https://re-cinq.github.io/spec-proof/tutorials/build-on-an-older-spec/) · [Settle the findings](https://re-cinq.github.io/spec-proof/tutorials/settle-the-findings/) · [Model a screen and a service](https://re-cinq.github.io/spec-proof/tutorials/model-a-screen-and-a-service/) · [Promise what happens in the end](https://re-cinq.github.io/spec-proof/tutorials/promise-what-happens-in-the-end/) · [Link a model to its spec](https://re-cinq.github.io/spec-proof/tutorials/link-a-model-to-its-spec/) · [Run it on every pull request](https://re-cinq.github.io/spec-proof/tutorials/run-it-on-every-pull-request/) · [Test your code against the model](https://re-cinq.github.io/spec-proof/tutorials/test-your-code-against-the-model/) |
 | **Concepts** | [Soup and facts](https://re-cinq.github.io/spec-proof/concepts/soup-and-facts/) · [Rules](https://re-cinq.github.io/spec-proof/concepts/rules/) · [Statements](https://re-cinq.github.io/spec-proof/concepts/statements/) · [Amendments](https://re-cinq.github.io/spec-proof/concepts/amendments/) · [Promises](https://re-cinq.github.io/spec-proof/concepts/promises/) · [Sayings and agreement](https://re-cinq.github.io/spec-proof/concepts/sayings-and-agreement/) · [Phrases and stories](https://re-cinq.github.io/spec-proof/concepts/phrases-and-stories/) · [The check file](https://re-cinq.github.io/spec-proof/concepts/the-check-file/) · [The shared vocabulary](https://re-cinq.github.io/spec-proof/concepts/shared-vocabulary/) · [Drift](https://re-cinq.github.io/spec-proof/concepts/drift/) |
-| **Reference** | [The command](https://re-cinq.github.io/spec-proof/reference/cli/) · [Verdicts](https://re-cinq.github.io/spec-proof/reference/verdicts/) · [The check as JSON](https://re-cinq.github.io/spec-proof/reference/check-json/) · [Link tags](https://re-cinq.github.io/spec-proof/reference/link-tags/) · [Lint rules](https://re-cinq.github.io/spec-proof/reference/lint-rules/) · [Kernel modules](https://re-cinq.github.io/spec-proof/reference/kernel-modules/) · [The image](https://re-cinq.github.io/spec-proof/reference/image/) · [testModel](https://re-cinq.github.io/spec-proof/reference/test-model/) · [mutants](https://re-cinq.github.io/spec-proof/reference/mutants/) |
+| **Reference** | [The command](https://re-cinq.github.io/spec-proof/reference/cli/) · [Verdicts](https://re-cinq.github.io/spec-proof/reference/verdicts/) · [The check as JSON](https://re-cinq.github.io/spec-proof/reference/check-json/) · [Link tags](https://re-cinq.github.io/spec-proof/reference/link-tags/) · [Lint rules](https://re-cinq.github.io/spec-proof/reference/lint-rules/) · [Kernel modules](https://re-cinq.github.io/spec-proof/reference/kernel-modules/) · [The image](https://re-cinq.github.io/spec-proof/reference/image/) · [testModel](https://re-cinq.github.io/spec-proof/reference/test-model/) · [mutants](https://re-cinq.github.io/spec-proof/reference/mutants/) · [replayed](https://re-cinq.github.io/spec-proof/reference/replayed/) |
 
 The pages are in [`website/src/content/docs/`](website/src/content/docs/) and read as plain Markdown too.
 
@@ -210,7 +217,7 @@ The pages are in [`website/src/content/docs/`](website/src/content/docs/) and re
 | Piece | What it is |
 |---|---|
 | [`kernel/`](kernel/) | Nine [Maude](https://maude.cs.illinois.edu/) modules: state, phrases, clock, agreement, screen, service, reach, story, promise |
-| `spec-proof` | The command: `check`, `story`, `links`, `lint` (`--fix` rewrites a stale generated index), `index`, `vocabulary`, `steps` and `test-file` for tests, and `workspace` and `prompt` for running the skill under any agent tool |
+| `spec-proof` | The command: `check`, `story`, `links`, `lint` (`--fix` rewrites a stale generated index), `index`, `vocabulary`, `steps`, `test-file`, `mutants` and `replayed` for tests, and `workspace` and `prompt` for running the skill under any agent tool |
 | `@re-cinq/spec-proof/vitest` | `testModel`, which tests real JavaScript functions against a model inside a Vitest run |
 | [`examples/library/`](examples/library/) | Two specs of a lending library with planted findings |
 | [`examples/tutorials/`](examples/tutorials/) | The models the tutorials build, checked in CI |

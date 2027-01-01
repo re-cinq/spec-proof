@@ -21,6 +21,8 @@ import type { Finding } from "./lint/parse-maude.js";
 import { mutantsJson, mutantsText } from "./mutants/mutants-text.js";
 import { runMutants } from "./mutants/run-mutants.js";
 import { KERNEL_FOLDER } from "./maude/run-maude.js";
+import { replayedJson, replayedText } from "./replayed/replayed-text.js";
+import { runReplayed } from "./replayed/run-replayed.js";
 import { tellStory } from "./story/tell-story.js";
 import { commonWords } from "./vocabulary/common-words.js";
 
@@ -33,6 +35,7 @@ const USAGE = `usage:
   spec-proof steps <check.maude> <CHECK-MODULE> [--json]
   spec-proof test-file <check.maude> <CHECK-MODULE> [--out <file>]
   spec-proof mutants [--json] [--only <file.maude>] [--limit <n>] <check.maude> <CHECK-MODULE> -- <test command...>
+  spec-proof replayed [--json] <model.maude>... -- <test command...>
   spec-proof vocabulary [--min <n>] <model.maude>...
   spec-proof index [--check] <folder>
   spec-proof workspace <folder>
@@ -142,9 +145,15 @@ function testFile(parameters: string[]): number {
   return 0;
 }
 
-function mutants(parameters: string[]): number {
+/** Our own parameters, and the test command that follows -- */
+function aroundSeparator(parameters: string[]): [string[], string[]] {
   const separator = parameters.indexOf("--");
-  const [ours, command = []] = separator < 0 ? [parameters, []] : [parameters.slice(0, separator), parameters.slice(separator + 1)];
+
+  return separator < 0 ? [parameters, []] : [parameters.slice(0, separator), parameters.slice(separator + 1)];
+}
+
+function mutants(parameters: string[]): number {
+  const [ours, command] = aroundSeparator(parameters);
   const [only, limit] = [optionValue(ours, "--only"), optionValue(ours, "--limit")];
   const [checkFile, module] = withoutOptions(ours, ["--only", "--limit"]).filter((parameter) => parameter !== "--json");
 
@@ -161,6 +170,18 @@ function mutants(parameters: string[]): number {
   console.log(ours.includes("--json") ? mutantsJson(report, process.cwd()) : mutantsText(report, process.cwd()).join("\n"));
 
   return report.counts.survived === 0 ? 0 : 1;
+}
+
+function replayed(parameters: string[]): number {
+  const [ours, command] = aroundSeparator(parameters);
+  const files = ours.filter((parameter) => parameter !== "--json");
+
+  enforce(files.length > 0 && command.length > 0, USAGE);
+  const report = runReplayed({ files, command });
+
+  console.log(ours.includes("--json") ? replayedJson(report, process.cwd()) : replayedText(report, process.cwd()).join("\n"));
+
+  return report.unexplained.length + report.unexplainedFacts.length === 0 ? 0 : 1;
 }
 
 function links(parameters: string[]): number {
@@ -270,7 +291,7 @@ function version(): number {
   return 0;
 }
 
-const COMMANDS: Record<string, (parameters: string[]) => number> = { init, lint, vocabulary, story, steps, "test-file": testFile, mutants, check, links, index, workspace, prompt, kernel, version };
+const COMMANDS: Record<string, (parameters: string[]) => number> = { init, lint, vocabulary, story, steps, "test-file": testFile, mutants, replayed, check, links, index, workspace, prompt, kernel, version };
 const [command = "", ...parameters] = process.argv.slice(2);
 
 try {

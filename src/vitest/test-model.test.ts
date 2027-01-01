@@ -1,7 +1,14 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  factNotLeftOut,
   factsNotRead,
+  factSometimesRead,
   forbiddenStepChanged,
+  forbiddenStepsGone,
+  leftOutUnknown,
+  leftOutUnused,
+  leftOutWithoutReason,
+  noCallsLeftOut,
   maudeRequired,
   noReader,
   noStart,
@@ -9,11 +16,14 @@ import {
   nothingRead,
   placeholder,
   requestUnknown,
+  ruleNotLeftOut,
+  ruleWithoutFunction,
   startMismatch,
   stepNotCompared,
 } from "../behavior/messages.js";
 import { stepsOf } from "../behavior/steps-of.js";
 import { countsOf, LIBRARY, runCases, type CaseReport } from "./fixtures/run-cases.js";
+import { SHELVES } from "./fixtures/shelves-model.js";
 
 let reports: Map<string, CaseReport>;
 
@@ -32,6 +42,18 @@ const failuresOf = (caseName: string): Array<{ name: string; message: string | u
   withStatus(caseName, "failed").map(({ name, errors }) => ({ name, message: errors[0]?.message }));
 
 const under = (name: string): string => `LIBRARY-SETTLED-CHECK > ${name}`;
+
+const byName = <Named extends { name: string }>(tests: Named[]): Named[] => [...tests].sort((left, right) => left.name.localeCompare(right.name));
+
+const leftOutFailuresOf = (caseName: string): Array<{ name: string; message: string | undefined }> =>
+  byName(failuresOf(caseName).filter(({ name }) => name.includes(" > leftOut.")));
+
+const LIBRARY_FACTS = ["member", "book", "reserved", "refused"];
+
+const FACTS_TEST = "facts the code does not read";
+
+const factsFailuresOf = (caseName: string, module = LIBRARY.module): Array<{ name: string; message: string | undefined }> =>
+  failuresOf(caseName).filter(({ name }) => name === `${module} > ${FACTS_TEST}`);
 
 const oneStepAfter = (rule: string, told: string): string => under(`${rule} > ${told}`);
 
@@ -111,14 +133,8 @@ describe("testModel with a mutant of the library", () => {
 });
 
 describe("testModel with a table that does not fit the model", () => {
-  it("lists the todo of member-reserves and of the steps that need it, with 0 failed, when the table leaves it out", () => {
-    const todos = withStatus("rule-left-out", "todo").map(({ name }) => name);
-
-    expect({ counts: countsOf(testsOf("rule-left-out")), ruleTodo: todos[0], stepTodo: todos.find((name) => name.includes("member-returns(anna), member-asks")) }).toEqual({
-      counts: { passed: 5, failed: 0, skipped: 0, todo: 49 },
-      ruleTodo: under("member-reserves: no function is given for this rule"),
-      stepTodo: expect.stringMatching(/: the way there needs the rule member-reserves$/),
-    });
+  it("fails one test named member-reserves with ruleWithoutFunction when the table leaves the rule out without a reason", () => {
+    expect(failuresOf("rule-left-out")).toEqual([{ name: under("member-reserves"), message: ruleWithoutFunction("member-reserves", LIBRARY.module) }]);
   });
 
   it("fails one test named member-borows with the nearest name member-borrows", () => {
@@ -129,6 +145,10 @@ describe("testModel with a table that does not fit the model", () => {
           '"member-borows" is not a rule or an operator of the model LIBRARY-SETTLED-CHECK.\nThe nearest name is "member-borrows". Run "spec-proof steps" to list all of them.',
       },
     ]);
+  });
+
+  it('fails member-borrows under its own name beside the unrelated key "helper"', () => {
+    expect(failuresOf("unrelated-key").map(({ name }) => name)).toEqual([under("helper"), under("member-borrows")]);
   });
 
   it('fails one test named member-reserves and runs no step of that rule for the parameter "who"', () => {
@@ -205,22 +225,21 @@ describe("testModel with what is still missing", () => {
     });
   });
 
-  it('skips "facts the code does not read" naming refused when the reader leaves it out', () => {
-    expect(withStatus("reader-without-refused", "skipped").map(({ name, note }) => ({ name, note }))[0]).toEqual({
-      name: under("facts the code does not read"),
-      note: factsNotRead("readWithoutRefused", ["member", "book", "reserved", "refused"], ["refused"]),
-    });
+  it('fails "facts the code does not read" naming refused when the reader leaves it out without a reason', () => {
+    expect(failuresOf("reader-without-refused")).toEqual([
+      { name: under("facts the code does not read"), message: factsNotRead("readWithoutRefused", LIBRARY_FACTS, ["refused"]) },
+    ]);
   });
 
   it("skips the 4 steps that change only refused, and passes the other 56, when the reader leaves refused out", () => {
-    const uncompared = withStatus("reader-without-refused", "skipped").slice(1);
+    const uncompared = withStatus("reader-without-refused", "skipped");
 
     expect({
       counts: countsOf(testsOf("reader-without-refused")),
       rules: [...new Set(uncompared.map(({ name }) => name.split(" > ")[1]))],
       notes: [...new Set(uncompared.map(({ note }) => note))],
     }).toEqual({
-      counts: { passed: 56, failed: 0, skipped: 5, todo: 0 },
+      counts: { passed: 56, failed: 1, skipped: 4, todo: 0 },
       rules: ["member-asks-for-held-book"],
       notes: [stepNotCompared("readWithoutRefused", ["refused"])],
     });
@@ -312,10 +331,10 @@ describe("testModel with operators that return the two members of a pair in the 
 });
 
 describe("testModel with a table of start and a reader only", () => {
-  it("lists one todo for each rule of the library, with 1 passed facts test and 0 failed", () => {
-    expect({ counts: countsOf(testsOf("start-only")), todos: withStatus("start-only", "todo").map(({ name }) => name) }).toEqual({
-      counts: { passed: 1, failed: 0, skipped: 0, todo: stepsOf(LIBRARY).rules.length },
-      todos: stepsOf(LIBRARY).rules.map(({ label }) => under(`${label}: no function is given for this rule`)),
+  it("fails one test for each rule of the library with ruleWithoutFunction, and passes the facts test", () => {
+    expect({ counts: countsOf(testsOf("start-only")), failures: byName(failuresOf("start-only")) }).toEqual({
+      counts: { passed: 1, failed: stepsOf(LIBRARY).rules.length, skipped: 0, todo: 0 },
+      failures: byName(stepsOf(LIBRARY).rules.map(({ label }) => ({ name: under(label), message: ruleWithoutFunction(label, LIBRARY.module) }))),
     });
   });
 });
@@ -415,11 +434,17 @@ describe("testModel with calls the model forbids", () => {
     ]);
   });
 
-  it("runs no forbidden call for the same buttons with forbiddenSteps: false", () => {
-    expect({ steps: countsOf(testsOf("two-buttons-unchecked")), refusals: refusalsOf("two-buttons-unchecked") }).toEqual({
-      steps: { passed: 3, failed: 0, skipped: 0, todo: 0 },
-      refusals: [],
-    });
+  it('fails one test "forbiddenSteps" with forbiddenStepsGone for a model with forbiddenSteps: false', () => {
+    expect(failuresOf("two-buttons-unchecked").filter(({ name }) => name === "DOOR-CHECK > forbiddenSteps")).toEqual([
+      { name: "DOOR-CHECK > forbiddenSteps", message: forbiddenStepsGone },
+    ]);
+  });
+
+  it("tries both forbidden calls of the buttons for a model with forbiddenSteps: false", () => {
+    expect(statusesOf(refusalsOf("two-buttons-unchecked"))).toEqual([
+      { name: "DOOR-CHECK > door-opens > refuses door-opens() after door-opens()", status: "failed" },
+      { name: "DOOR-CHECK > door-closes > refuses door-closes() in the start state", status: "passed" },
+    ]);
   });
 
   it("passes both forbidden calls when the buttons refuse by throwing", () => {
@@ -478,5 +503,314 @@ describe("testModel with calls the model forbids", () => {
 
   it("fails door-opens() after door-opens() when the reader returns a door whose own toJSON reads its position", () => {
     expect(statusesOf(refusalsOf("own-to-json")).slice(0, 1)).toEqual([{ name: "DOOR-CHECK > door-opens > refuses door-opens() after door-opens()", status: "failed" }]);
+  });
+});
+
+describe("testModel with a rule left out with a reason", () => {
+  const REASON = "the front desk takes reservations on paper";
+
+  it("skips one test naming member-reserves and its reason", () => {
+    expect(testsOf("rule-left-out-declared").filter(({ name }) => name.includes("the rule member-reserves is left out")).map(({ name, status }) => ({ name, status }))).toEqual([
+      { name: under(`the rule member-reserves is left out: ${REASON}`), status: "skipped" },
+    ]);
+  });
+
+  it("skips one test for each rule whose ways need member-reserves, counting its steps", () => {
+    const { rules, steps } = stepsOf(LIBRARY);
+    const pairs = rules
+      .filter(({ label }) => label !== "member-reserves")
+      .map(({ label }) => ({ label, count: steps.filter(({ path }) => path.at(-1)?.rule === label && path.some(({ rule }) => rule === "member-reserves")).length }))
+      .filter(({ count }) => count > 0)
+      .map(({ label, count }) => ({
+        name: under(`${label} > ${count} ${count === 1 ? "step is" : "steps are"} not replayed: the way there needs the rule member-reserves`),
+        status: "skipped",
+      }));
+
+    expect(byName(statusesOf(testsOf("rule-left-out-declared").filter(({ name }) => name.includes("not replayed"))))).toEqual(byName(pairs));
+  });
+
+  it("passes 5 tests with 0 failed and 0 todo when member-reserves is left out with a reason", () => {
+    expect(countsOf(testsOf("rule-left-out-declared"))).toMatchObject({ passed: 5, failed: 0, todo: 0 });
+  });
+
+  it('skips "1 step is not replayed" for door-closes when door-opens is left out', () => {
+    expect(statusesOf(testsOf("door-without-opens").filter(({ name }) => name.includes("not replayed")))).toEqual([
+      { name: "DOOR-CHECK > door-closes > 1 step is not replayed: the way there needs the rule door-opens", status: "skipped" },
+    ]);
+  });
+
+  it("counts the steps behind member-reserves, which has no function and no reason, in one skipped test per rule and 0 todo", () => {
+    const { rules, steps } = stepsOf(LIBRARY);
+    const pairs = rules
+      .filter(({ label }) => label !== "member-reserves")
+      .map(({ label }) => ({ label, count: steps.filter(({ path }) => path.at(-1)?.rule === label && path.some(({ rule }) => rule === "member-reserves")).length }))
+      .filter(({ count }) => count > 0)
+      .map(({ label, count }) => ({
+        name: under(`${label} > ${count} ${count === 1 ? "step is" : "steps are"} not replayed: the way there needs the rule member-reserves`),
+        status: "skipped",
+      }));
+
+    expect({
+      todo: countsOf(testsOf("rule-left-out")).todo,
+      skipped: byName(statusesOf(testsOf("rule-left-out").filter(({ name }) => name.includes("not replayed")))),
+    }).toEqual({ todo: 0, skipped: byName(pairs) });
+  });
+
+  it("skips one test naming lamp-is-mended, a rule that never fires", () => {
+    expect(statusesOf(testsOf("dormant-left-out").filter(({ name }) => name.includes("lamp-is-mended")))).toEqual([
+      { name: "DORMANT-CHECK > the rule lamp-is-mended is left out: a broken lamp is replaced", status: "skipped" },
+    ]);
+  });
+});
+
+describe("testModel with a fact left out with a reason", () => {
+  it("skips one test naming refused and its reason", () => {
+    expect(statusesOf(testsOf("reader-without-refused-declared").filter(({ name }) => name.includes("the fact refused")))).toEqual([
+      { name: under("the fact refused is left out: nobody records who was turned away"), status: "skipped" },
+    ]);
+  });
+
+  it("passes the facts test and 56 steps with 0 failed", () => {
+    expect(countsOf(testsOf("reader-without-refused-declared"))).toEqual({ passed: 57, failed: 0, skipped: 5, todo: 0 });
+  });
+
+  it("fails the facts test naming only reserved when the reader leaves reserved and refused out and only refused has a reason", () => {
+    expect(factsFailuresOf("reader-without-reserved-and-refused")).toEqual([
+      { name: under(FACTS_TEST), message: factsNotRead("readWithoutBoth", LIBRARY_FACTS, ["reserved"]) },
+    ]);
+  });
+
+  it("fails the facts test with factNotLeftOut when readLibrary returns refused", () => {
+    expect(failuresOf("left-out-read-fact")).toEqual([{ name: under("facts the code does not read"), message: factNotLeftOut("readLibrary", "refused") }]);
+  });
+});
+
+describe("testModel with a reader that returns reserved after only one of two starts", () => {
+  const sometimesReserved = (): Array<{ name: string; message: string }> => [
+    { name: "SHELVES-CHECK > facts the code does not read", message: factSometimesRead("read", "reserved") },
+  ];
+
+  it('fails the facts test with factSometimesRead when reserved is missing after the start "unreserved"', () => {
+    expect(factsFailuresOf("reader-drops-empty-reserved", SHELVES.module)).toEqual(sometimesReserved());
+  });
+
+  it('fails the facts test with factSometimesRead when reserved is missing after the start "reserved"', () => {
+    expect(factsFailuresOf("reader-drops-held-reserved", SHELVES.module)).toEqual(sometimesReserved());
+  });
+
+  it("fails the facts test with factSometimesRead when reserved has a reason", () => {
+    expect(factsFailuresOf("reader-drops-empty-reserved-declared", SHELVES.module)).toEqual(sometimesReserved());
+  });
+});
+
+describe("testModel with forbidden calls left out with a reason", () => {
+  it('skips "1 forbidden call of door-opens is left out" and tries only door-closes', () => {
+    const leftOut = testsOf("two-buttons-calls-left-out").filter(({ name }) => name.includes("left out"));
+
+    expect(byName(statusesOf([...refusalsOf("two-buttons-calls-left-out"), ...leftOut]))).toEqual(
+      byName([
+        { name: "DOOR-CHECK > door-closes > refuses door-closes() in the start state", status: "passed" },
+        { name: "DOOR-CHECK > door-opens > 1 forbidden call of door-opens is left out: the panel disables the open button", status: "skipped" },
+      ]),
+    );
+  });
+
+  it('skips "3 forbidden calls of dish-served are left out" and tries none of them', () => {
+    expect({
+      refusals: refusalsOf("serves-unasked-left-out"),
+      leftOut: statusesOf(testsOf("serves-unasked-left-out").filter(({ name }) => name.includes("left out"))),
+    }).toEqual({
+      refusals: [],
+      leftOut: [{ name: "ORDERS-CHECK > dish-served > 3 forbidden calls of dish-served are left out: the waiter checks the order", status: "skipped" }],
+    });
+  });
+
+  it("keeps the 3 unasked calls in the notAsked test and fails leftOut.forbiddenCalls.dish-served, which has none left", () => {
+    expect(byName(statusesOf(testsOf("orders-are-requests-left-out")))).toEqual(
+      byName([
+        { name: "ORDERS-CHECK > facts the code does not read", status: "passed" },
+        { name: "ORDERS-CHECK > dish-served > dish-served(a)", status: "passed" },
+        { name: `ORDERS-CHECK > dish-served > ${notAsked("dish-served", 3, ["ordered"])}`, status: "skipped" },
+        { name: "ORDERS-CHECK > leftOut.forbiddenCalls.dish-served", status: "failed" },
+      ]),
+    );
+  });
+});
+
+describe("testModel with a mistake in leftOut", () => {
+  it("fails one test for the fact refusd and one for the rule member-borows in rules and in forbiddenCalls", () => {
+    const rules = stepsOf(LIBRARY).rules.map(({ label }) => label);
+
+    expect(leftOutFailuresOf("left-out-unknown")).toEqual(
+      byName([
+        { name: under("leftOut.facts.refusd"), message: leftOutUnknown("facts", "refusd", LIBRARY_FACTS) },
+        { name: under("leftOut.rules.member-borows"), message: leftOutUnknown("rules", "member-borows", rules) },
+        { name: under("leftOut.forbiddenCalls.member-borows"), message: leftOutUnknown("forbiddenCalls", "member-borows", rules) },
+      ]),
+    );
+  });
+
+  it("fails one test for each empty or blank reason", () => {
+    expect(leftOutFailuresOf("left-out-without-reason")).toEqual(
+      byName([
+        { name: under("leftOut.facts.refused"), message: leftOutWithoutReason("facts", "refused") },
+        { name: under("leftOut.rules.member-reserves"), message: leftOutWithoutReason("rules", "member-reserves") },
+        { name: under("leftOut.forbiddenCalls.member-borrows"), message: leftOutWithoutReason("forbiddenCalls", "member-borrows") },
+      ]),
+    );
+  });
+
+  it("fails leftOut.rules.member-reserves with ruleNotLeftOut when the table has its function", () => {
+    expect(failuresOf("left-out-function")).toEqual([{ name: under("leftOut.rules.member-reserves"), message: ruleNotLeftOut("member-reserves") }]);
+  });
+
+  it("fails leftOut.forbiddenCalls.door-opens with noCallsLeftOut when one button allows every press", () => {
+    expect(failuresOf("one-function-calls-left-out")).toEqual([{ name: "DOOR-CHECK > leftOut.forbiddenCalls.door-opens", message: noCallsLeftOut("door-opens") }]);
+  });
+
+  it("passes the 8 lend tests and fails leftOut.facts.refusd and leftOut.rules.member-borows for a table of operators only", () => {
+    expect({ counts: countsOf(testsOf("operators-only-left-out")), failed: leftOutFailuresOf("operators-only-left-out").map(({ name }) => name) }).toEqual({
+      counts: { passed: 8, failed: 2, skipped: 0, todo: 0 },
+      failed: [under("leftOut.facts.refusd"), under("leftOut.rules.member-borows")],
+    });
+  });
+});
+
+describe("testModel with a fact left out that the reader returns only after some step", () => {
+  it("fails the steps that expect refused entries with factNotLeftOut", () => {
+    const refusing = stepsOf(LIBRARY)
+      .steps.filter(({ expected }) => expected.refused !== undefined)
+      .map(({ path, told }) => ({ name: oneStepAfter(path.at(-1)?.rule ?? "", told), message: factNotLeftOut("readRefusedOnceAsked", "refused") }));
+
+    expect(byName(failuresOf("left-out-read-after-step"))).toEqual(byName(refusing));
+  });
+});
+
+describe("testModel with a valid leftOut entry for a table of operators only", () => {
+  it("fails one test with leftOutUnused for the fact refused, the rule member-borrows and the calls of member-returns", () => {
+    expect(leftOutFailuresOf("operators-only-unused-left-out")).toEqual(
+      byName([
+        { name: under("leftOut.facts.refused"), message: leftOutUnused("facts", "refused") },
+        { name: under("leftOut.rules.member-borrows"), message: leftOutUnused("rules", "member-borrows") },
+        { name: under("leftOut.forbiddenCalls.member-returns"), message: leftOutUnused("forbiddenCalls", "member-returns") },
+      ]),
+    );
+  });
+});
+
+describe("testModel with a refused function whose rule is in leftOut.forbiddenCalls", () => {
+  it('fails only the test member-reserves for the parameter "who"', () => {
+    expect(failuresOf("parameter-who-calls-left-out").map(({ name }) => name)).toEqual([under("member-reserves")]);
+  });
+});
+
+describe("testModel with SPEC_PROOF_REQUIRED=1", () => {
+  let required: Map<string, CaseReport>;
+
+  const testsWith = (caseName: string, refusal: boolean): CaseReport["tests"] => (required.get(caseName)?.tests ?? []).filter((test) => isRefusal(test) === refusal);
+
+  beforeAll(() => {
+    required = runCases({ SPEC_PROOF_REQUIRED: "1" }, ["not-written.case", "operator-not-written.case", "reader-without-refused-declared.case"]);
+  }, 60_000);
+
+  it("fails the 56 steps that reach notWrittenYet() with the placeholder message", () => {
+    const tests = testsWith("not-written", false);
+
+    expect({
+      counts: countsOf(tests),
+      messages: [...new Set(tests.filter(({ status }) => status === "failed").map(({ errors }) => errors[0]?.message))],
+    }).toEqual({ counts: { passed: 5, failed: 56, skipped: 0, todo: 0 }, messages: [placeholder("member-reserves")] });
+  });
+
+  it("fails the 8 lend tests with the placeholder message of lend while lend is notWrittenYet()", () => {
+    expect(testsWith("operator-not-written", false).map(({ status, errors }) => ({ status, message: errors[0]?.message }))).toEqual(
+      Array.from({ length: 8 }, () => ({ status: "failed", message: placeholder("lend") })),
+    );
+  });
+
+  it("fails the forbidden calls of member-reserves while its function is notWrittenYet()", () => {
+    const reserves = testsWith("not-written", true).filter(({ name }) => name.includes(" > member-reserves > "));
+
+    expect([...new Set(reserves.map(({ status }) => status))]).toEqual(["failed"]);
+  });
+
+  it("passes 57 and skips 5 when refused is left out with a reason, as without SPEC_PROOF_REQUIRED", () => {
+    expect(countsOf(testsWith("reader-without-refused-declared", false))).toEqual({ passed: 57, failed: 0, skipped: 5, todo: 0 });
+  });
+});
+
+describe("testModel under spec-proof mutants", () => {
+  let mutated: Map<string, CaseReport>;
+
+  const testsIn = (caseName: string): CaseReport["tests"] => mutated.get(caseName)?.tests ?? [];
+
+  beforeAll(() => {
+    const here = process.cwd();
+    const cases = ["start-only.case", "reader-without-refused.case", "left-out-unknown.case", "left-out-function.case", "left-out-read-fact.case", "left-out-read-after-step.case", "operators-only-unused-left-out.case", "reader-drops-empty-reserved.case"];
+
+    mutated = runCases({ SPEC_PROOF_MODEL_FROM: here, SPEC_PROOF_MODEL_TO: here }, cases);
+  }, 60_000);
+
+  it("lists one todo for each rule of the library for a table of start and a reader only", () => {
+    expect(statusesOf(testsIn("start-only").filter(({ status }) => status !== "passed"))).toEqual(
+      stepsOf(LIBRARY).rules.map(({ label }) => ({ name: under(`${label}: no function is given for this rule`), status: "todo" })),
+    );
+  });
+
+  it('skips "facts the code does not read" when the reader leaves refused out', () => {
+    expect(statusesOf(testsIn("reader-without-refused").filter(({ name }) => name === under("facts the code does not read")))).toEqual([
+      { name: under("facts the code does not read"), status: "skipped" },
+    ]);
+  });
+
+  it("counts 0 failed for left-out-unknown, left-out-function and left-out-read-fact", () => {
+    const failed = ["left-out-unknown", "left-out-function", "left-out-read-fact"].map((caseName) => countsOf(testsIn(caseName)).failed);
+
+    expect(failed).toEqual([0, 0, 0]);
+  });
+
+  it("counts 0 failed when refused is left out and returned only after some step", () => {
+    expect(countsOf(testsIn("left-out-read-after-step")).failed).toEqual(0);
+  });
+
+  it('skips "facts the code does not read" when reserved is returned after one of two starts only', () => {
+    const factsTest = testsIn("reader-drops-empty-reserved").filter(({ name }) => name.endsWith("facts the code does not read"));
+
+    expect(factsTest.map(({ status }) => status)).toEqual(["skipped"]);
+  });
+
+  it("counts 0 failed for a valid leftOut entry of a table of operators only", () => {
+    expect(countsOf(testsIn("operators-only-unused-left-out")).failed).toEqual(0);
+  });
+});
+
+describe("testModel with passedOver, a fact a file declares and no state of the model holds", () => {
+  it("passes the 60 steps and the facts test when the reader returns passedOver: []", () => {
+    expect(countsOf(testsOf("reader-passed-over-empty"))).toEqual({ passed: 61, failed: 0, skipped: 0, todo: 0 });
+  });
+
+  it("fails the steps that expect refused entries with passedOver expected [] when the reader returns them as passedOver too", () => {
+    const refusing = stepsOf(LIBRARY)
+      .steps.filter(({ expected }) => expected.refused !== undefined)
+      .map(({ path, told }) => oneStepAfter(path.at(-1)?.rule ?? "", told));
+
+    expect({
+      failed: failuresOf("reader-passes-over").map(({ name }) => name).sort(),
+      expectsNone: failuresOf("reader-passes-over").every(({ message }) => /\n {2}passedOver\n {4}the model expects {3}\[\]\n {4}the code has {8}\["/.test(message ?? "")),
+    }).toEqual({ failed: refusing.sort(), expectsNone: true });
+  });
+
+  it("skips one test naming passedOver and its reason, with 0 failed, when leftOut.facts names it", () => {
+    expect({
+      failures: failuresOf("passed-over-left-out"),
+      leftOut: statusesOf(testsOf("passed-over-left-out").filter(({ name }) => name.includes("passedOver"))),
+    }).toEqual({
+      failures: [],
+      leftOut: [{ name: under("the fact passedOver is left out: the desk never passes a member over"), status: "skipped" }],
+    });
+  });
+
+  it("fails only the facts test with factNotLeftOut when passedOver is left out and the reader returns it", () => {
+    expect(failuresOf("passed-over-left-out-read")).toEqual([{ name: under(FACTS_TEST), message: factNotLeftOut("readWithPassedOver", "passedOver") }]);
   });
 });

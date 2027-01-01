@@ -15,6 +15,7 @@ usage:
   spec-proof steps [--json] <check.maude> <CHECK-MODULE>
   spec-proof test-file [--out <file>] <check.maude> <CHECK-MODULE>
   spec-proof mutants [--json] [--only <file.maude>] [--limit <n>] <check.maude> <CHECK-MODULE> -- <test command...>
+  spec-proof replayed [--json] <model.maude>... -- <test command...>
   spec-proof vocabulary [--min <n>] <model.maude>...
   spec-proof index [--check] <folder>
   spec-proof workspace <folder>
@@ -23,7 +24,7 @@ usage:
   spec-proof version
 ```
 
-`check`, `story`, `steps`, `test-file`, `mutants` and `lint --load` run [Maude](https://maude.cs.illinois.edu/). The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a [Maude](https://maude.cs.illinois.edu/) run after that many milliseconds.
+`check`, `story`, `steps`, `test-file`, `mutants`, `replayed` and `lint --load` run [Maude](https://maude.cs.illinois.edu/). The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a [Maude](https://maude.cs.illinois.edu/) run after that many milliseconds.
 
 `kernel` prints the folder of the kernel the command was installed with, and `version` prints the version of the command. [Maude](https://maude.cs.illinois.edu/) is told about that folder on every run, so a check file anywhere can start with `load spec-proof.maude`.
 
@@ -106,7 +107,7 @@ Exits 0.
 spec-proof test-file [--out <file>] <check.maude> <CHECK-MODULE>
 ```
 
-Writes the **boilerplate test file** for a model: a [`testModel`](/spec-proof/reference/test-model/) call with an entry for every rule, a `start` entry, and a reader with a key for every fact. Each place you have to fill in holds `notWrittenYet()`, and a test that reaches one is reported as skipped.
+Writes the **boilerplate test file** for a model: a [`testModel`](/spec-proof/reference/test-model/) call with an entry for every rule, a `start` entry, and a reader with a key for every fact. Each place you have to fill in holds `notWrittenYet()`, and a test that reaches one is reported as skipped. With `SPEC_PROOF_REQUIRED=1` it fails instead.
 
 | Argument | Meaning |
 |---|---|
@@ -143,6 +144,14 @@ spec-proof story examples/library/check.maude LIBRARY-CHECK library reservations
 
 Prints the story, or `Kept: <statement> holds in every state the model reaches.` Exits 0 in both cases. It stops with an error for a name that has no `holds`, such as a rule's or a promise's statement.
 
+## replayed
+
+```sh
+spec-proof replayed [--json] <model.maude>... -- <test command...>
+```
+
+Runs your tests once and lists the rules that **no test replays** and the facts that no test compares, when no test says why, and everything the tests leave out with the reason given. Exits 0 when every rule and fact is covered or explained, 1 when one is not, 2 when the command could not run. See [replayed](/spec-proof/reference/replayed/).
+
 ## links
 
 ```sh
@@ -159,7 +168,7 @@ Links every statement of each spec to the part of its model that states it. This
 | `--since <git-ref>` | read each spec as it was at that commit, so a broken link is told exactly as reworded or removed, with the old and the present words. Without it, or where git has no answer, the kind is guessed from the words in the tag. An unknown commit is an error |
 | `--json` | print links and problems as JSON |
 
-Prints one line per link: the statement, its place in the spec, its place in the model, and the rule labels and operators under the tag. Then one line per problem. Exits 0 with `<n> statements linked`, 1 with `<n> to fix`, 2 when the command could not run. After `<n> to fix` it prints [how to fix this](#how-to-fix-this), except with `--json`. See [link tags](/spec-proof/reference/link-tags/) and [drift](/spec-proof/concepts/drift/).
+Prints one line per link: the statement, its place in the spec, its place in the model, and the rule labels and operators under the tag. Then one line per problem, and every statement a `@skip` leaves out, with its reason. Exits 0 with `<n> statements linked`, or `<n> statements linked, <m> left out`, 1 with `<n> to fix`, 2 when the command could not run. After `<n> to fix` it prints [how to fix this](#how-to-fix-this), except with `--json`. See [link tags](/spec-proof/reference/link-tags/) and [drift](/spec-proof/concepts/drift/).
 
 Lines inside a fenced code block of a spec are neither headings nor statements.
 

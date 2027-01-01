@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tableProblems } from "./check-table.js";
+import { misspeltRules, tableProblems } from "./check-table.js";
 import { noReader, noStart, parameterAmbiguous } from "./messages.js";
 import type { ModelSteps } from "./steps-of.js";
 
@@ -184,5 +184,21 @@ describe("tableProblems for a parameter that fits two names", () => {
     expect(tableProblems({ ...library, rules }, { start: openLibrary, "member-reserves": reserveFor }, true)).toEqual([
       { key: "member-reserves", message: parameterAmbiguous("reserveFor", "memberid", ["memberID", "memberId"]) },
     ]);
+  });
+});
+
+describe("misspeltRules", () => {
+  it.each([
+    ["member-borows", 1],
+    ["member-borow", 2],
+  ])('names member-borrows for the unknown key "%s", %i edits away', (key) => {
+    expect(misspeltRules(library, { [key]: borrowBook })).toEqual(new Set(["member-borrows"]));
+  });
+
+  it.each([
+    ["member-borr", 3],
+    ["helper", 8],
+  ])('names no rule for the unknown key "%s", %i or more edits from each', (key) => {
+    expect(misspeltRules(library, { [key]: borrowBook })).toEqual(new Set());
   });
 });

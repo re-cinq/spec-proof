@@ -1,9 +1,12 @@
-import { THE_READER, noReader, noStart, nameOf, notAFunction, parameterAmbiguous, ruleNeverFires, ruleParameterUnknown, ruleParametersUnreadable, startParameterUnknown, startParametersUnreadable, unknownKey, wrongArity } from "./messages.js";
+import { THE_READER, noReader, noStart, nameOf, notAFunction, parameterAmbiguous, ruleNeverFires, ruleParameterUnknown, ruleParametersUnreadable, startParameterUnknown, startParametersUnreadable, nearest, unknownKey, wrongArity } from "./messages.js";
 import { candidatesFor, matchByName, parametersOf, type AnyFunction } from "./parameter-names.js";
 import { entriesOf, type PlainState, type PlainValue } from "./plain-value.js";
 import type { ModelSteps } from "./steps-of.js";
 
 export const START = "start";
+
+/** An unknown key further than this from every rule is taken for no misspelling of one. */
+const TYPO_EDITS = 2;
 
 export interface Problem {
   key: string;
@@ -43,6 +46,14 @@ export const offeredToStart = (model: ModelSteps, given: PlainState): PlainState
 /** A table that names a rule or "start", or that comes with a reader, is out to test the rules. */
 export const testsRules = (model: ModelSteps, table: Record<string, unknown>, hasReader: boolean): boolean =>
   hasReader || [START, ...model.rules.map(({ label }) => label)].some((key) => Object.hasOwn(table, key));
+
+/** The rules an unknown key of the table was most likely meant for: that mistake is reported under the key, and not again under the rule. */
+export function misspeltRules(model: ModelSteps, table: Record<string, unknown>): Set<string> {
+  const labels = model.rules.map(({ label }) => label);
+  const known = [START, ...labels, ...model.neverFired, ...model.operators.map(({ name }) => name)];
+
+  return new Set(Object.keys(table).filter((key) => !known.includes(key)).flatMap((key) => nearest(key, labels, TYPO_EDITS) ?? []));
+}
 
 /** Every mistake in a table that can be seen before one step runs, each under the key it is about. */
 export function tableProblems(model: ModelSteps, table: Record<string, unknown>, hasReader: boolean): Problem[] {

@@ -1,13 +1,19 @@
 import { fileURLToPath } from "node:url";
-import { describe, it, type TestContext } from "vitest";
-import { offeredToStart, START, tableProblems, testsRules } from "../behavior/check-table.js";
+import { afterAll, describe, it, type TestContext } from "vitest";
+import { misspeltRules, offeredToStart, START, tableProblems, testsRules, type Problem } from "../behavior/check-table.js";
 import {
+  callsLeftOut,
   callText,
   differs,
+  factLeftOut,
+  factNotLeftOut,
+  factSometimesRead,
   factsNotRead,
   forbiddenStepChanged,
+  forbiddenStepsGone,
   maudeRequired,
   nameOf,
+  noCallsLeftOut,
   noInputs,
   notAsked,
   nothingRead,
@@ -18,10 +24,13 @@ import {
   readerUnknownName,
   requestUnknown,
   resultMismatch,
+  ruleLeftOut,
+  ruleWithoutFunction,
   startMismatch,
   startThrew,
   stateMismatch,
   stepNotCompared,
+  stepsNotReplayed,
   stepThrew,
   THE_READER,
 } from "../behavior/messages.js";
@@ -31,6 +40,7 @@ import { callArguments, offeredFor, parametersOf, type AnyFunction } from "../be
 import { bagOf, entriesOf, frozen, sameBag, SOUP_SORTS, spelled, type PlainState, type PlainValue } from "../behavior/plain-value.js";
 import {
   applicationsOf,
+  declaredFactsOf,
   stepsOf,
   toldCall,
   type Application,
@@ -40,18 +50,22 @@ import {
   type StateReached,
   type Step,
 } from "../behavior/steps-of.js";
-import { modelCopyOf } from "../behavior/model-copy.js";
+import { leftOutKey, leftOutProblems, type LeftOut } from "../behavior/left-out.js";
+import { isMutantRun, modelCopyOf } from "../behavior/model-copy.js";
 import { enforce } from "../enforce.js";
+import { loadedSources } from "../maude/loaded-sources.js";
 import { maudeAvailable, maudeBinary } from "../maude/run-maude.js";
+import { writeReplayRecord } from "../replayed/replay-record.js";
+
+export type { LeftOut };
 
 export interface ModelUnderTest {
   /** the check file of the model, as a path from the working directory or as a URL beside the test file */
   checkFile: string | URL;
   module: string;
-  /** false leaves out the tests that call a function where the model forbids its rule; they run when this is left out */
-  forbiddenSteps?: boolean;
   /** the facts that stand for something asked from outside, which the test puts there and the code never does: a call the model forbids only because nothing asked for it is not tried */
   requests?: string[];
+  leftOut?: LeftOut;
 }
 
 /** From a name of the model (a rule label, an operator, or "start") to the function of the project that stands for it. */
@@ -61,9 +75,9 @@ export type FunctionTable = Record<string, AnyFunction>;
 export type ReadState = () => unknown;
 
 /** Why a test is skipped: the project has not written what it would need. */
-class LeftOut extends Error {}
+class Skipped extends Error {}
 
-class NotWrittenYet extends LeftOut {}
+class NotWrittenYet extends Skipped {}
 
 /** Marks a place in a generated test file that the developer still has to fill in; a test that reaches it is skipped. */
 export function notWrittenYet(): never {
@@ -89,17 +103,23 @@ async function called(given: AnyFunction, key: string, args: Array<PlainValue | 
   }
 }
 
-async function factsRead(readState: ReadState, model: ModelSteps): Promise<Record<string, unknown[]>> {
+async function factsRead(readState: ReadState, { model, readable }: Readable): Promise<Record<string, unknown[]>> {
   const reader = nameOf(readState, THE_READER);
   const read = await readState();
 
   enforce(read !== null && typeof read === "object" && !Array.isArray(read), readerNotAnObject(reader, read));
   Object.entries(read).forEach(([key, value]) => {
-    enforce(model.facts.includes(key), readerUnknownName(reader, key, model.facts));
+    enforce(readable.includes(key), readerUnknownName(reader, key, model.facts));
     enforce(Array.isArray(value), readerNotAList(reader, key, value));
   });
 
   return { ...(read as Record<string, unknown[]>) };
+}
+
+/** The model and every fact a reader of it may return. */
+interface Readable {
+  model: ModelSteps;
+  readable: string[];
 }
 
 /** A fact the reader returned right after the start stays observed: left out of a later read, it holds nothing. */
@@ -129,9 +149,9 @@ interface Arrival {
   last: string;
 }
 
-async function walk({ given, path, told }: Walk, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<Arrival> {
-  const startCall = await started(given, table, model);
-  const atStart = await factsRead(readState, model);
+async function walk({ given, path, told }: Walk, table: FunctionTable, readState: ReadState, facts: Readable): Promise<Arrival> {
+  const startCall = await started(given, table, facts.model);
+  const atStart = await factsRead(readState, facts);
 
   enforce(!differs(given, atStart), startMismatch(startCall, given, atStart));
   let last = "";
@@ -150,37 +170,50 @@ async function walk({ given, path, told }: Walk, table: FunctionTable, readState
 const changedBy = (before: PlainState, after: PlainState): string[] =>
   [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((fact) => !sameBag(entriesOf(before, fact), entriesOf(after, fact)));
 
-async function replay(step: Step, before: PlainState, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<void> {
-  const { atStart, last } = await walk(step, table, readState, model);
-  const read = observedIn(atStart, await factsRead(readState, model));
+/** From a step to the state the model is in right before its last call. */
+function statesBefore(model: ModelSteps): (step: Step) => PlainState {
+  const stateAt = new Map(model.states.map(({ start, told, state }) => [`${start} ${told}`, state]));
+
+  return ({ start, path }) => stateAt.get(`${start} ${path.slice(0, -1).map(toldCall).join(", ")}`) ?? {};
+}
+
+/** Gives back the facts the step was compared on. */
+async function replay(step: Step, before: PlainState, table: FunctionTable, readState: ReadState, facts: Registration): Promise<string[]> {
+  const { model, reasons, mutated } = facts;
+  const { atStart, last } = await walk(step, table, readState, facts);
+  const read = observedIn(atStart, await factsRead(readState, facts));
+  const stale = Object.keys(read).find((fact) => reasons.facts.has(fact) && !Object.hasOwn(atStart, fact));
   const rule = step.path.at(-1)?.rule ?? "";
   const where = model.rules.find(({ label }) => label === rule)?.where ?? "";
   const changed = changedBy(before, step.expected);
 
+  enforce(mutated || stale === undefined, factNotLeftOut(nameOf(readState, THE_READER), stale ?? ""));
   enforce(!differs(step.expected, read), stateMismatch({ call: last, step: step.path.length, of: step.path.length, told: step.told, rule, where }, step.expected, read));
   if (changed.length > 0 && !changed.some((fact) => Object.hasOwn(read, fact))) {
-    throw new LeftOut(stepNotCompared(nameOf(readState, THE_READER), changed));
+    throw new Skipped(stepNotCompared(nameOf(readState, THE_READER), changed));
   }
+
+  return Object.keys(read);
 }
 
 const frozenRead = (read: Record<string, unknown[]>): Record<string, unknown[]> =>
   Object.fromEntries(Object.entries(read).map(([fact, entries]) => [fact, entries.map(frozen)]));
 
 /** A refusal may be a thrown error or a plain return: what counts is that the state stays as it was. */
-async function refuse(state: StateReached, call: RuleCall, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<void> {
-  const { atStart } = await walk(state, table, readState, model);
-  const seenBefore = frozenRead(observedIn(atStart, await factsRead(readState, model)));
+async function refuse(state: StateReached, call: RuleCall, table: FunctionTable, readState: ReadState, facts: Readable): Promise<void> {
+  const { atStart } = await walk(state, table, readState, facts);
+  const seenBefore = frozenRead(observedIn(atStart, await factsRead(readState, facts)));
   const forbidden = table[call.rule] as AnyFunction;
   const args = argumentsFor(forbidden, call.rule, call.values);
 
   try {
     await called(forbidden, call.rule, args, String);
   } catch (error) {
-    if (error instanceof LeftOut) {
+    if (error instanceof Skipped) {
       throw error;
     }
   }
-  const seenAfter = observedIn(atStart, await factsRead(readState, model));
+  const seenAfter = observedIn(atStart, await factsRead(readState, facts));
   const before = observedIn(seenAfter, seenBefore);
   const after = observedIn(seenBefore, seenAfter);
 
@@ -218,7 +251,9 @@ const orSkipped = (run: () => Promise<void>) => async (context: TestContext): Pr
   try {
     await run();
   } catch (error) {
-    if (!(error instanceof LeftOut)) {
+    const required = error instanceof NotWrittenYet && process.env.SPEC_PROOF_REQUIRED === "1";
+
+    if (!(error instanceof Skipped) || required) {
       throw error;
     }
     context.skip(error.message);
@@ -229,18 +264,147 @@ const failing = (message: string) => (): never => {
   throw new Error(message);
 };
 
-function register(model: ModelSteps, located: Required<ModelUnderTest> & { checkFile: string }, table: FunctionTable, readState: ReadState | undefined): void {
-  const problems = tableProblems(model, table, readState !== undefined);
-  const broken = new Set(problems.map(({ key }) => key));
-  const usable = (key: string): boolean => Object.hasOwn(table, key) && !broken.has(key);
-  const ready = usable(START) && readState !== undefined && !broken.has(THE_READER);
-  const rulesTested = testsRules(model, table, readState !== undefined);
+type Located = Required<ModelUnderTest> & { checkFile: string };
 
+/** What every group of tests of one testModel call is registered from. */
+interface Registration {
+  model: ModelSteps;
+  /** the facts of the states and the facts the files declare: what a reader may return and leftOut may name */
+  readable: string[];
+  located: Located;
+  table: FunctionTable;
+  reader: ReadState;
+  stateBefore: (step: Step) => PlainState;
+  /** what leftOut says, which is nothing for a table that tests no rule: its mistakes are told all the same */
+  leftOut: LeftOut;
+  /** the reasons of leftOut without its mistaken entries */
+  reasons: Record<keyof LeftOut, Map<string, string>>;
+  /** the mistakes in the table and in leftOut, each the failure of a test of its own */
+  problems: Problem[];
+  rulesTested: boolean;
+  mutated: boolean;
+  /** a start and a reader are there to replay from */
+  ready: boolean;
+  /** the rules and facts that the steps run so far have compared with the code */
+  compared: { rules: Set<string>; facts: Set<string> };
+  broken(key: string): boolean;
+  /** the table has an entry under the key, and nothing is wrong with it */
+  usable(key: string): boolean;
+}
+
+function registrationOf(model: ModelSteps, located: Located, table: FunctionTable, readState: ReadState | undefined): Registration {
+  const rulesTested = testsRules(model, table, readState !== undefined);
+  const mutated = isMutantRun(process.env);
+  const leftOut: LeftOut = rulesTested ? located.leftOut : {};
+  const readable = [...new Set([...model.facts, ...declaredFactsOf(located)])];
+  const leftOutMistakes = leftOutProblems(model, table, located.leftOut, readable, rulesTested);
+  const mistaken = new Set(leftOutMistakes.map(({ key }) => key));
+  const reasonsFor = (kind: keyof LeftOut): Map<string, string> => new Map(Object.entries(leftOut[kind] ?? {}).filter(([name]) => !mistaken.has(leftOutKey(kind, name))));
+  const problems = [...tableProblems(model, table, readState !== undefined), ...(mutated ? [] : leftOutMistakes)];
+  const brokenKeys = new Set(problems.map(({ key }) => key));
+  const broken = (key: string): boolean => brokenKeys.has(key);
+  const usable = (key: string): boolean => Object.hasOwn(table, key) && !broken(key);
+
+  return {
+    model,
+    readable,
+    located,
+    table,
+    reader: readState ?? (() => ({})),
+    stateBefore: statesBefore(model),
+    leftOut,
+    reasons: { facts: reasonsFor("facts"), rules: reasonsFor("rules"), forbiddenCalls: reasonsFor("forbiddenCalls") },
+    problems,
+    rulesTested,
+    mutated,
+    ready: usable(START) && readState !== undefined && !broken(THE_READER),
+    compared: { rules: new Set(), facts: new Set() },
+    broken,
+    usable,
+  };
+}
+
+function registerMistakes({ model, located, problems }: Registration): void {
   problems.forEach(({ key, message }) => it(key, failing(message)));
   located.requests.filter((request) => !model.facts.includes(request)).forEach((request) => it(`request ${request}`, failing(requestUnknown(request, model.facts))));
-  model.rules.filter(({ label }) => rulesTested && !Object.hasOwn(table, label)).forEach(({ label }) => it.todo(`${label}: no function is given for this rule`));
+}
 
-  const reader: ReadState = readState ?? (() => ({}));
+function registerRulesWithoutFunction({ model, table, leftOut, rulesTested, mutated }: Registration): void {
+  const misspelt = misspeltRules(model, table);
+
+  model.rules
+    .filter(({ label }) => rulesTested && !misspelt.has(label) && !Object.hasOwn(table, label) && !Object.hasOwn(leftOut.rules ?? {}, label))
+    .forEach(({ label }) => (mutated ? it.todo(`${label}: no function is given for this rule`) : it(label, failing(ruleWithoutFunction(label, model.module)))));
+}
+
+function registerLeftOut({ reasons }: Registration): void {
+  reasons.facts.forEach((why, fact) => it.skip(factLeftOut(fact, why), () => undefined));
+  reasons.rules.forEach((why, rule) => it.skip(ruleLeftOut(rule, why), () => undefined));
+}
+
+function recordReplayed({ model, located, reasons, rulesTested, compared }: Registration): void {
+  if (!rulesTested) {
+    return;
+  }
+  const leftOut = {
+    facts: Object.fromEntries(reasons.facts),
+    rules: Object.fromEntries(reasons.rules),
+    forbiddenCalls: Object.fromEntries(reasons.forbiddenCalls),
+  };
+
+  const files = loadedSources(located.checkFile).map(({ file }) => file);
+
+  afterAll(() => writeReplayRecord({ module: model.module, files, replayed: [...compared.rules], facts: [...compared.facts], leftOut }, process.env));
+}
+
+/** The facts the reader returns right after a start, one list for each start of the model. */
+async function readAfterStarts(registration: Registration): Promise<string[][]> {
+  const { model, table, reader } = registration;
+  const readAtStarts: string[][] = [];
+
+  for (const { state } of model.starts) {
+    await started(state, table, model);
+    readAtStarts.push(Object.keys(await factsRead(reader, registration)));
+  }
+
+  return readAtStarts;
+}
+
+/** Holds what the reader does not return against what leftOut says of the facts. */
+async function compareFactsRead(registration: Registration): Promise<void> {
+  const { model, reader, leftOut, reasons, mutated } = registration;
+  const readAtStarts = await readAfterStarts(registration);
+  const name = nameOf(reader, THE_READER);
+  const everRead = (fact: string): boolean => readAtStarts.some((read) => read.includes(fact));
+  const unread = model.facts.filter((fact) => readAtStarts.some((read) => !read.includes(fact)));
+  const sometimesRead = unread.find(everRead);
+  const unexplained = unread.filter((fact) => !Object.hasOwn(leftOut.facts ?? {}, fact));
+  const stale = [...reasons.facts.keys()].filter(everRead);
+
+  enforce(model.facts.length === 0 || model.facts.some(everRead), nothingRead(name, model.facts));
+  enforce(mutated || sometimesRead === undefined, factSometimesRead(name, sometimesRead ?? ""));
+  if (mutated && unexplained.length > 0) {
+    throw new Skipped(factsNotRead(name, model.facts, unexplained));
+  }
+  enforce(unexplained.length === 0, factsNotRead(name, model.facts, unexplained));
+  enforce(mutated || stale.length === 0, factNotLeftOut(name, stale[0] ?? ""));
+}
+
+function registerFactsTest(registration: Registration): void {
+  if (registration.ready) {
+    it("facts the code does not read", orSkipped(() => compareFactsRead(registration)));
+  }
+}
+
+interface Refusal {
+  state: StateReached;
+  call: RuleCall;
+  /** the model does not forbid the call only because nothing asked for it */
+  asked: boolean;
+}
+
+/** The calls the model forbids of one rule, from every state the table can walk to. */
+function forbiddenCallsIn({ model, located, table, usable }: Registration): (label: string) => Refusal[] {
   const functions = [...new Set(Object.values(table))];
   /** What the code sees of a call: two rules may stand for one function. */
   const codeCall = ({ rule, values }: RuleCall): string => {
@@ -263,58 +427,80 @@ function register(model: ModelSteps, located: Required<ModelUnderTest> & { check
     return forbiddenCalls(steps, made, declared).filter((call) => !allowed.has(codeCall(call)));
   };
   const leftOf = (label: string): string => model.rules.find((rule) => rule.label === label)?.left ?? "";
-  const refusalsOf = (label: string): Array<{ state: StateReached; call: RuleCall; asked: boolean }> => {
+
+  return (label) => {
     const made = model.states.flatMap(({ allowed }) => allowed.filter(({ rule }) => rule === label)).map(asTheCodeTakesIt);
 
     return model.states
       .filter(({ path }) => path.every(({ rule }) => usable(rule)))
       .flatMap((state) => refusalsIn(state, made).map((call) => ({ state, call, asked: isAsked(leftOf(label), located.requests, call.values, state.state) })));
   };
+}
 
-  const stateAt = new Map(model.states.map(({ start, told, state }) => [`${start} ${told}`, state]));
-  const stateBefore = ({ start, path }: Step): PlainState => stateAt.get(`${start} ${path.slice(0, -1).map(toldCall).join(", ")}`) ?? {};
+/** One test for each step whose last call is the rule; the steps the table cannot walk to are told apart. */
+function registerSteps(registration: Registration, label: string): void {
+  const { model, table, reader, stateBefore, usable, compared } = registration;
+  const unreplayed = new Map<string, number>();
+  const compare = async (step: Step): Promise<void> => {
+    const facts = await replay(step, stateBefore(step), table, reader, registration);
 
-  if (ready) {
-    it(
-      "facts the code does not read",
-      orSkipped(async () => {
-        await started(model.starts[0]?.state ?? {}, table, model);
-        const read = await factsRead(reader, model);
-        const unread = model.facts.filter((fact) => !Object.hasOwn(read, fact));
+    compared.rules.add(label);
+    facts.forEach((fact) => compared.facts.add(fact));
+  };
 
-        enforce(model.facts.length === 0 || unread.length < model.facts.length, nothingRead(nameOf(reader, THE_READER), model.facts));
-        if (unread.length > 0) {
-          throw new LeftOut(factsNotRead(nameOf(reader, THE_READER), model.facts, unread));
-        }
-      }),
-    );
+  model.steps
+    .filter(({ path }) => path.at(-1)?.rule === label)
+    .forEach((step) => {
+      const missing = step.path.find(({ rule }) => !usable(rule))?.rule;
+
+      if (missing === undefined) {
+        it(step.told, orSkipped(() => compare(step)));
+      } else if (Object.hasOwn(table, missing)) {
+        it.todo(`${step.told}: the way there needs the rule ${missing}`);
+      } else {
+        unreplayed.set(missing, (unreplayed.get(missing) ?? 0) + 1);
+      }
+    });
+  unreplayed.forEach((count, missing) => it.skip(stepsNotReplayed(count, missing), () => undefined));
+}
+
+function registerRefusals(registration: Registration, label: string, refusals: Refusal[]): void {
+  const { located, table, reader, reasons } = registration;
+  const asked = refusals.filter((refusal) => refusal.asked);
+  const unasked = refusals.length - asked.length;
+  const why = reasons.forbiddenCalls.get(label);
+
+  if (why === undefined) {
+    asked.forEach(({ state, call }) => it(refusalName(call, state), orSkipped(() => refuse(state, call, table, reader, registration))));
+  } else if (asked.length > 0) {
+    it.skip(callsLeftOut(label, asked.length, why), () => undefined);
   }
+  if (unasked > 0) {
+    it.skip(notAsked(label, unasked, located.requests), () => undefined);
+  }
+}
+
+function registerRules(registration: Registration, refusalsOf: (label: string) => Refusal[]): void {
+  const { model, ready, usable } = registration;
 
   model.rules
     .filter(({ label }) => usable(label) && ready)
     .forEach(({ label }) =>
       describe(label, () => {
-        model.steps
-          .filter(({ path }) => path.at(-1)?.rule === label)
-          .forEach((step) => {
-            const missing = step.path.find(({ rule }) => !usable(rule))?.rule;
-
-            if (missing === undefined) {
-              it(step.told, orSkipped(() => replay(step, stateBefore(step), table, reader, model)));
-            } else {
-              it.todo(`${step.told}: the way there needs the rule ${missing}`);
-            }
-          });
-        const refusals = located.forbiddenSteps ? refusalsOf(label) : [];
-        const unasked = refusals.filter(({ asked }) => !asked).length;
-
-        refusals.filter(({ asked }) => asked).forEach(({ state, call }) => it(refusalName(call, state), orSkipped(() => refuse(state, call, table, reader, model))));
-        if (unasked > 0) {
-          it.skip(notAsked(label, unasked, located.requests), () => undefined);
-        }
+        registerSteps(registration, label);
+        registerRefusals(registration, label, refusalsOf(label));
       }),
     );
+}
 
+/** A reason in leftOut.forbiddenCalls that leaves nothing out is a mistake, seen only once the calls are known. */
+function registerIdleReasons({ reasons, mutated, ready, broken, usable }: Registration, refusalsOf: (label: string) => Refusal[]): void {
+  [...reasons.forbiddenCalls.keys()]
+    .filter((rule) => !mutated && ready && !broken(rule) && !(usable(rule) && refusalsOf(rule).some(({ asked }) => asked)))
+    .forEach((rule) => it(leftOutKey("forbiddenCalls", rule), failing(noCallsLeftOut(rule))));
+}
+
+function registerOperators({ model, located, table, usable }: Registration): void {
   model.operators
     .filter(({ name }) => usable(name))
     .forEach((operator) =>
@@ -329,16 +515,33 @@ function register(model: ModelSteps, located: Required<ModelUnderTest> & { check
     );
 }
 
+/** The order here is the order the tests are reported in. */
+function register(registration: Registration): void {
+  const refusalsOf = forbiddenCallsIn(registration);
+
+  registerMistakes(registration);
+  registerRulesWithoutFunction(registration);
+  registerLeftOut(registration);
+  recordReplayed(registration);
+  registerFactsTest(registration);
+  registerRules(registration, refusalsOf);
+  registerIdleReasons(registration, refusalsOf);
+  registerOperators(registration);
+}
+
 /** Tests the functions of a table against the model: every step the model allows is replayed on the code, and the state the code is in is compared with the state the model expects. */
 export function testModel(model: ModelUnderTest, table: FunctionTable, readState?: ReadState): void {
   const located = {
     checkFile: modelCopyOf(model.checkFile instanceof URL ? fileURLToPath(model.checkFile) : model.checkFile, process.env),
     module: model.module,
-    forbiddenSteps: model.forbiddenSteps ?? true,
     requests: model.requests ?? [],
+    leftOut: model.leftOut ?? {},
   };
 
   describe(model.module, () => {
+    if ("forbiddenSteps" in model && model.forbiddenSteps === false) {
+      it("forbiddenSteps", failing(forbiddenStepsGone));
+    }
     if (!maudeAvailable()) {
       enforce(process.env.SPEC_PROOF_REQUIRED !== "1", maudeRequired(maudeBinary()));
       it.skip("skipped, Maude not found (set MAUDE)", () => undefined);
@@ -354,6 +557,6 @@ export function testModel(model: ModelUnderTest, table: FunctionTable, readState
 
       return;
     }
-    register(steps, located, table, readState);
+    register(registrationOf(steps, located, table, readState));
   });
 }

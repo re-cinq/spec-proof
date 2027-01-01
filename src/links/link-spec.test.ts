@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { anchorHash, statementWords } from "./anchor-hash.js";
 import { linkSpec, linkSpecs, statedByExampleOnly, stampedModel } from "./link-spec.js";
@@ -116,6 +116,26 @@ describe("linkSpec", () => {
     expect(rulesOf(doorModel(...OPENS, "  *** @skip @d55f648e locks are another spec's"))).toEqual([]);
   });
 
+  it("lists line 4, its words and the reason in leftOut for the @skip at model line 7", () => {
+    const file = doorModel(...OPENS, "  *** @skip @d55f648e locks are another spec's");
+
+    expect(linkSpec(file).leftOut).toEqual([
+      { file, line: 7, spec: { file: expect.stringMatching(/spec\.md$/), line: 4 }, words: "An open door is never locked.", reason: "locks are another spec's" },
+    ]);
+  });
+
+  it("lists lines 4 and 5 in leftOut when one @skip cites the hash of two statements with the same words", () => {
+    const file = doorModel(...OPENS, "  *** @skip @d55f648e locks are another spec's");
+
+    writeFileSync(join(dirname(file), "spec.md"), SPEC.replace("- An open door is never locked.", "- An open door is never locked.\n- An open door is never locked."));
+
+    expect(linkSpec(file).leftOut.map(({ spec }) => spec.line)).toEqual([4, 5]);
+  });
+
+  it("lists nothing in leftOut for a stale @skip of @00000000", () => {
+    expect(linkSpec(doorModel(...OPENS, "  *** @skip @00000000 says nothing a run does")).leftOut).toEqual([]);
+  });
+
   it("reports spec-tag for a model that names no spec", () => {
     expect(rulesOf("src/check/fixtures/door-spec.maude")).toEqual(["spec-tag"]);
   });
@@ -175,6 +195,15 @@ describe("linkSpecs", () => {
     const report = linkSpecs(doorParts({ opening: OPENS, hinges: ["  *** @skip @d55f648e locks are outside the model"] }));
 
     expect({ skipped: report.skipped, problems: report.problems }).toEqual({ skipped: ["d55f648e"], problems: [] });
+  });
+
+  it("gives two leftOut entries when hinges.maude and locks.maude both skip @d55f648e", () => {
+    const files = doorParts({ opening: OPENS, hinges: ["  *** @skip @d55f648e hinges never lock"], locks: ["  *** @skip @d55f648e locks are outside the model"] });
+
+    expect(linkSpecs(files).leftOut).toMatchObject([
+      { file: files[1], line: 4, reason: "hinges never lock" },
+      { file: files[2], line: 4, reason: "locks are outside the model" },
+    ]);
   });
 });
 

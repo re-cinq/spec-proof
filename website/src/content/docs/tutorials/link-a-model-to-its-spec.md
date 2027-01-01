@@ -73,7 +73,15 @@ A radio call cannot be a fact, a rule or a saying, so skip it, with the hash the
   *** @skip @b16ceaf4 a radio call is outside what the model walks
 ```
 
-Skip *only* what truly cannot be modelled. A skipped statement is **never checked**.
+Skip *only* what truly cannot be modelled. A skipped statement is **never checked**, so `links` lists every one with its reason:
+
+```
+1 statement is left out of the model, for the reason given:
+  gate/spec.md:14  "A guard is told by radio when the gate opens."  gate/spec.maude:27  a radio call is outside what the model walks
+7 statements linked, 1 left out
+```
+
+When the model covers the statement and says something *different*, a skip hides a mistake. Correct the model or the spec.
 
 ## 5. What a link carries
 
