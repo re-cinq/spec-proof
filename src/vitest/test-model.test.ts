@@ -727,3 +727,34 @@ describe("testModel under spec-proof mutants", () => {
     expect(failed).toEqual([0, 0, 0]);
   });
 });
+
+describe("testModel with passedOver, a fact a file declares and no state of the model holds", () => {
+  it("passes the 60 steps and the facts test when the reader returns passedOver: []", () => {
+    expect(countsOf(testsOf("reader-passed-over-empty"))).toEqual({ passed: 61, failed: 0, skipped: 0, todo: 0 });
+  });
+
+  it("fails the steps that expect refused entries with passedOver expected [] when the reader returns them as passedOver too", () => {
+    const refusing = stepsOf(LIBRARY)
+      .steps.filter(({ expected }) => expected.refused !== undefined)
+      .map(({ path, told }) => oneStepAfter(path.at(-1)?.rule ?? "", told));
+
+    expect({
+      failed: failuresOf("reader-passes-over").map(({ name }) => name).sort(),
+      expectsNone: failuresOf("reader-passes-over").every(({ message }) => /\n {2}passedOver\n {4}the model expects {3}\[\]\n {4}the code has {8}\["/.test(message ?? "")),
+    }).toEqual({ failed: refusing.sort(), expectsNone: true });
+  });
+
+  it("skips one test naming passedOver and its reason, with 0 failed, when leftOut.facts names it", () => {
+    expect({
+      failures: failuresOf("passed-over-left-out"),
+      leftOut: statusesOf(testsOf("passed-over-left-out").filter(({ name }) => name.includes("passedOver"))),
+    }).toEqual({
+      failures: [],
+      leftOut: [{ name: under("the fact passedOver is left out: the desk never passes a member over"), status: "skipped" }],
+    });
+  });
+
+  it("fails only the facts test with factNotLeftOut when passedOver is left out and the reader returns it", () => {
+    expect(failuresOf("passed-over-left-out-read")).toEqual([{ name: under(FACTS_TEST), message: factNotLeftOut("readWithPassedOver", "passedOver") }]);
+  });
+});

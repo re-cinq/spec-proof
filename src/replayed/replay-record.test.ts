@@ -97,3 +97,9 @@ describe("the records of a testModel call filtered by Vitest", () => {
     expect(recordsWritten(["correct.case", "-t", filter]).flatMap(({ replayed, facts }) => [...replayed, ...facts])).toEqual([]);
   }, 60_000);
 });
+
+describe("the record of a testModel call whose reader returns passedOver, which no state of the model holds", () => {
+  it("records passedOver: [] as compared, beside book, member, refused and reserved", () => {
+    expect(recordsWritten(["reader-passed-over-empty.case"]).flatMap(({ facts }) => facts)).toEqual(["book", "member", "passedOver", "refused", "reserved"]);
+  }, 60_000);
+});

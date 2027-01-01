@@ -27,7 +27,7 @@ One test rarely fires every rule: a check file that loads several models holds m
 
 A rule is replayed when at least one of its steps ran, passed and was compared: the reader returned a fact the step changes, or the step changes none. A fact is compared when the reader returned it in such a step. A test that is filtered out or skipped counts for nothing.
 
-The facts of a model are the operators its files declare with the range `Fact`.
+The facts of a model are the operators its files declare with the range `Fact`. One that the model never reaches stands for what must never happen: return it from a [reader](/spec-proof/reference/test-model/#how-values-of-the-model-look-in-javascript), and a test fails when the code gets there.
 
 A rule or a fact that no test covers has to be named with its reason in the [`leftOut`](/spec-proof/reference/test-model/#what-is-left-out) of some test. A rule that never fires in that test may be named too.
 

@@ -12,11 +12,12 @@ export interface LeftOut {
 export const leftOutKey = (kind: keyof LeftOut, name: string): string => `leftOut.${kind}.${name}`;
 
 /** Every mistake in leftOut that can be seen before one step runs, each under the key it is about. */
-export function leftOutProblems(model: ModelSteps, table: Record<string, unknown>, leftOut: LeftOut): Problem[] {
+export function leftOutProblems(model: ModelSteps, table: Record<string, unknown>, leftOut: LeftOut, readable: string[]): Problem[] {
   const rules = [...model.rules.map(({ label }) => label), ...model.neverFired];
   const known: Record<keyof LeftOut, string[]> = { facts: model.facts, rules, forbiddenCalls: rules };
+  const accepted = { ...known, facts: readable };
   const mistakeIn = (kind: keyof LeftOut, name: string, why: unknown): string | undefined => {
-    if (!known[kind].includes(name)) {
+    if (!accepted[kind].includes(name)) {
       return leftOutUnknown(kind, name, known[kind]);
     }
     if (typeof why !== "string" || why.trim() === "") {

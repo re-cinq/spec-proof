@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { namesIn } from "../check/check-spec.js";
 import { enforce } from "../enforce.js";
-import { equationsOf, isWord, operatorsOf, rulesOf, statementsOf, type Operator } from "../lint/declarations.js";
+import { equationsOf, factsDeclared, isWord, operatorsOf, rulesOf, statementsOf, type Operator } from "../lint/declarations.js";
 import { enforceImportsCurrent, fetchedCommits } from "../imports/fetch-imports.js";
 import { loadedSources } from "../maude/loaded-sources.js";
 import { KERNEL_FOLDER, resultOf, runMaude, streamMaudeLines } from "../maude/run-maude.js";
@@ -278,7 +278,7 @@ function constantsOf(model: Model, operators: Operator[], sorts: string[]): Map<
 }
 
 /** One reading per model: a reading made before the imports were fetched again is replaced, not kept beside the new one. */
-const cache = new Map<string, { fetched: string; steps: ModelSteps; operators: Operator[]; stateTexts: string[] }>();
+const cache = new Map<string, { fetched: string; declaredFacts: string[]; steps: ModelSteps; operators: Operator[]; stateTexts: string[] }>();
 
 function read(model: Model) {
   enforceImportsCurrent(dirname(resolve(model.checkFile)));
@@ -306,8 +306,10 @@ function read(model: Model) {
   );
   const sortOf = (label: string): Record<string, string> => Object.assign({}, ...walked.map(({ sorts }) => sorts.get(label) ?? {})) as Record<string, string>;
   const constants = constantsOf(model, operatorsOf(statements), labels.flatMap((label) => Object.values(sortOf(label))));
+  const declaredFacts = factsDeclared(statements.filter(({ file }) => !inKernel(file))).map(({ name }) => name);
   const fresh = {
     fetched,
+    declaredFacts,
     operators: operatorsOf(statements),
     stateTexts: [...new Set(walked.flatMap(({ states }) => [...states.values()]))],
     steps: {
@@ -339,6 +341,9 @@ function read(model: Model) {
 
 /** Every step the model allows, each with the shortest way to it from a start, in plain values: what a test replays against the code. */
 export const stepsOf = (model: Model): ModelSteps => read(model).steps;
+
+/** The facts the files of the model declare, the kernel's left out, whether or not a state ever holds them. */
+export const declaredFactsOf = (model: Model): string[] => read(model).declaredFacts;
 
 const soupIn = (state: string): string => state.replace(/^\{\s*/, "").replace(/\s*\}$/, "");
 

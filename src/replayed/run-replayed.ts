@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { enforce } from "../enforce.js";
 import { linkSpecs } from "../links/link-spec.js";
-import { operatorsOf, rulesOf } from "../lint/declarations.js";
+import { factsDeclared, rulesOf } from "../lint/declarations.js";
 import { parseMaude } from "../lint/parse-maude.js";
 import { runTestCommand } from "../test-command.js";
 import type { ReplayRecord } from "./replay-record.js";
@@ -31,15 +31,10 @@ function givenRules(files: string[]): GivenRule[] {
   );
 }
 
-/** The operators of range Fact, each name once, where it is declared first. */
 function givenFacts(files: string[]): GivenFact[] {
-  const declared = files.flatMap((file) =>
-    operatorsOf(parseMaude(file, readFileSync(file, "utf8")).statements)
-      .filter(({ range }) => range === "Fact")
-      .map(({ name, statement }) => ({ name, file, line: statement.line })),
-  );
+  const statements = files.flatMap((file) => parseMaude(file, readFileSync(file, "utf8")).statements);
 
-  return declared.filter(({ name }, index) => declared.findIndex((fact) => fact.name === name) === index);
+  return factsDeclared(statements).map(({ name, statement }) => ({ name, file: statement.file, line: statement.line }));
 }
 
 /** A file given twice, by whatever path, counts once. */

@@ -45,6 +45,13 @@ export function operatorsOf(statements: Statement[]): Operator[] {
   });
 }
 
+/** The operators of range Fact, each name once, where it is declared first. */
+export function factsDeclared(statements: Statement[]): Operator[] {
+  const declared = operatorsOf(statements).filter(({ range }) => range === "Fact");
+
+  return declared.filter(({ name }, index) => declared.findIndex((fact) => fact.name === name) === index);
+}
+
 export function variablesOf(statements: Statement[]): Variable[] {
   return statements.flatMap((statement) =>
     (VARIABLES.exec(statement.text)?.[1] ?? "")

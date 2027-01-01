@@ -52,6 +52,8 @@ A state is an object keyed by fact name, and every fact holds a list, because a 
 
 The facts the reader returns right after `start` are the facts a test compares. A fact that the reader returned at the start and leaves out later is compared as an empty list. A fact the reader never returns is not compared, and the run fails until [`leftOut`](#what-is-left-out) says why.
 
+A model may declare a fact that no state it reaches holds, because it stands for what must never happen, such as `passedOver` for a member who reserved the book and did not get it. The reader may return such a fact too. The model then expects an empty list after every step, so a test fails when the code gets there.
+
 ## Which tests exist
 
 - **For rules,** each step in Maude's search graph of the model is one test. The test reaches the step by the shortest path from the start, and it is named after the calls on that path.

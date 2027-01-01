@@ -40,6 +40,7 @@ import { callArguments, offeredFor, parametersOf, type AnyFunction } from "../be
 import { bagOf, entriesOf, frozen, sameBag, SOUP_SORTS, spelled, type PlainState, type PlainValue } from "../behavior/plain-value.js";
 import {
   applicationsOf,
+  declaredFactsOf,
   stepsOf,
   toldCall,
   type Application,
@@ -101,17 +102,23 @@ async function called(given: AnyFunction, key: string, args: Array<PlainValue | 
   }
 }
 
-async function factsRead(readState: ReadState, model: ModelSteps): Promise<Record<string, unknown[]>> {
+async function factsRead(readState: ReadState, { model, readable }: Readable): Promise<Record<string, unknown[]>> {
   const reader = nameOf(readState, THE_READER);
   const read = await readState();
 
   enforce(read !== null && typeof read === "object" && !Array.isArray(read), readerNotAnObject(reader, read));
   Object.entries(read).forEach(([key, value]) => {
-    enforce(model.facts.includes(key), readerUnknownName(reader, key, model.facts));
+    enforce(readable.includes(key), readerUnknownName(reader, key, model.facts));
     enforce(Array.isArray(value), readerNotAList(reader, key, value));
   });
 
   return { ...(read as Record<string, unknown[]>) };
+}
+
+/** The model and every fact a reader of it may return. */
+interface Readable {
+  model: ModelSteps;
+  readable: string[];
 }
 
 /** A fact the reader returned right after the start stays observed: left out of a later read, it holds nothing. */
@@ -141,9 +148,9 @@ interface Arrival {
   last: string;
 }
 
-async function walk({ given, path, told }: Walk, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<Arrival> {
-  const startCall = await started(given, table, model);
-  const atStart = await factsRead(readState, model);
+async function walk({ given, path, told }: Walk, table: FunctionTable, readState: ReadState, facts: Readable): Promise<Arrival> {
+  const startCall = await started(given, table, facts.model);
+  const atStart = await factsRead(readState, facts);
 
   enforce(!differs(given, atStart), startMismatch(startCall, given, atStart));
   let last = "";
@@ -170,9 +177,10 @@ function statesBefore(model: ModelSteps): (step: Step) => PlainState {
 }
 
 /** Gives back the facts the step was compared on. */
-async function replay(step: Step, before: PlainState, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<string[]> {
-  const { atStart, last } = await walk(step, table, readState, model);
-  const read = observedIn(atStart, await factsRead(readState, model));
+async function replay(step: Step, before: PlainState, table: FunctionTable, readState: ReadState, facts: Readable): Promise<string[]> {
+  const { model } = facts;
+  const { atStart, last } = await walk(step, table, readState, facts);
+  const read = observedIn(atStart, await factsRead(readState, facts));
   const rule = step.path.at(-1)?.rule ?? "";
   const where = model.rules.find(({ label }) => label === rule)?.where ?? "";
   const changed = changedBy(before, step.expected);
@@ -189,9 +197,9 @@ const frozenRead = (read: Record<string, unknown[]>): Record<string, unknown[]> 
   Object.fromEntries(Object.entries(read).map(([fact, entries]) => [fact, entries.map(frozen)]));
 
 /** A refusal may be a thrown error or a plain return: what counts is that the state stays as it was. */
-async function refuse(state: StateReached, call: RuleCall, table: FunctionTable, readState: ReadState, model: ModelSteps): Promise<void> {
-  const { atStart } = await walk(state, table, readState, model);
-  const seenBefore = frozenRead(observedIn(atStart, await factsRead(readState, model)));
+async function refuse(state: StateReached, call: RuleCall, table: FunctionTable, readState: ReadState, facts: Readable): Promise<void> {
+  const { atStart } = await walk(state, table, readState, facts);
+  const seenBefore = frozenRead(observedIn(atStart, await factsRead(readState, facts)));
   const forbidden = table[call.rule] as AnyFunction;
   const args = argumentsFor(forbidden, call.rule, call.values);
 
@@ -202,7 +210,7 @@ async function refuse(state: StateReached, call: RuleCall, table: FunctionTable,
       throw error;
     }
   }
-  const seenAfter = observedIn(atStart, await factsRead(readState, model));
+  const seenAfter = observedIn(atStart, await factsRead(readState, facts));
   const before = observedIn(seenAfter, seenBefore);
   const after = observedIn(seenBefore, seenAfter);
 
@@ -258,6 +266,8 @@ type Located = Required<ModelUnderTest> & { checkFile: string };
 /** What every group of tests of one testModel call is registered from. */
 interface Registration {
   model: ModelSteps;
+  /** the facts of the states and the facts the files declare: what a reader may return and leftOut may name */
+  readable: string[];
   located: Located;
   table: FunctionTable;
   reader: ReadState;
@@ -282,7 +292,8 @@ function registrationOf(model: ModelSteps, located: Located, table: FunctionTabl
   const rulesTested = testsRules(model, table, readState !== undefined);
   const mutated = isMutantRun(process.env);
   const leftOut: LeftOut = rulesTested ? located.leftOut : {};
-  const leftOutMistakes = leftOutProblems(model, table, leftOut);
+  const readable = [...new Set([...model.facts, ...declaredFactsOf(located)])];
+  const leftOutMistakes = leftOutProblems(model, table, leftOut, readable);
   const mistaken = new Set(leftOutMistakes.map(({ key }) => key));
   const reasonsFor = (kind: keyof LeftOut): Map<string, string> => new Map(Object.entries(leftOut[kind] ?? {}).filter(([name]) => !mistaken.has(leftOutKey(kind, name))));
   const problems = [...tableProblems(model, table, readState !== undefined), ...(mutated ? [] : leftOutMistakes)];
@@ -292,6 +303,7 @@ function registrationOf(model: ModelSteps, located: Located, table: FunctionTabl
 
   return {
     model,
+    readable,
     located,
     table,
     reader: readState ?? (() => ({})),
@@ -338,31 +350,31 @@ function recordReplayed({ model, reasons, rulesTested, compared }: Registration)
   afterAll(() => writeReplayRecord({ module: model.module, replayed: [...compared.rules], facts: [...compared.facts], leftOut }, process.env));
 }
 
-/** The facts the reader does not return right after a start, one list for each start of the model. */
-async function unreadAfterStarts({ model, table, reader }: Registration): Promise<string[][]> {
-  const unreadAtStarts: string[][] = [];
+/** The facts the reader returns right after a start, one list for each start of the model. */
+async function readAfterStarts(registration: Registration): Promise<string[][]> {
+  const { model, table, reader } = registration;
+  const readAtStarts: string[][] = [];
 
   for (const { state } of model.starts) {
     await started(state, table, model);
-    const read = await factsRead(reader, model);
-
-    unreadAtStarts.push(model.facts.filter((fact) => !Object.hasOwn(read, fact)));
+    readAtStarts.push(Object.keys(await factsRead(reader, registration)));
   }
 
-  return unreadAtStarts;
+  return readAtStarts;
 }
 
 /** Holds what the reader does not return against what leftOut says of the facts. */
 async function compareFactsRead(registration: Registration): Promise<void> {
   const { model, reader, leftOut, reasons, mutated } = registration;
-  const unreadAtStarts = await unreadAfterStarts(registration);
+  const readAtStarts = await readAfterStarts(registration);
   const name = nameOf(reader, THE_READER);
-  const unread = model.facts.filter((fact) => unreadAtStarts.some((missing) => missing.includes(fact)));
-  const sometimesRead = unread.find((fact) => unreadAtStarts.some((missing) => !missing.includes(fact)));
+  const everRead = (fact: string): boolean => readAtStarts.some((read) => read.includes(fact));
+  const unread = model.facts.filter((fact) => readAtStarts.some((read) => !read.includes(fact)));
+  const sometimesRead = unread.find(everRead);
   const unexplained = unread.filter((fact) => !Object.hasOwn(leftOut.facts ?? {}, fact));
-  const stale = [...reasons.facts.keys()].filter((fact) => !unread.includes(fact));
+  const stale = [...reasons.facts.keys()].filter(everRead);
 
-  enforce(model.facts.length === 0 || unreadAtStarts.some((missing) => missing.length < model.facts.length), nothingRead(name, model.facts));
+  enforce(model.facts.length === 0 || model.facts.some(everRead), nothingRead(name, model.facts));
   enforce(mutated || sometimesRead === undefined, factSometimesRead(name, sometimesRead ?? ""));
   if (mutated && unexplained.length > 0) {
     throw new Skipped(factsNotRead(name, model.facts, unexplained));
@@ -419,11 +431,12 @@ function forbiddenCallsIn({ model, located, table, usable }: Registration): (lab
 }
 
 /** One test for each step whose last call is the rule; the steps the table cannot walk to are told apart. */
-function registerSteps({ model, table, reader, usable, compared }: Registration, label: string): void {
+function registerSteps(registration: Registration, label: string): void {
+  const { model, table, reader, usable, compared } = registration;
   const stateBefore = statesBefore(model);
   const unreplayed = new Map<string, number>();
   const compare = async (step: Step): Promise<void> => {
-    const facts = await replay(step, stateBefore(step), table, reader, model);
+    const facts = await replay(step, stateBefore(step), table, reader, registration);
 
     compared.rules.add(label);
     facts.forEach((fact) => compared.facts.add(fact));
@@ -445,13 +458,14 @@ function registerSteps({ model, table, reader, usable, compared }: Registration,
   unreplayed.forEach((count, missing) => it.skip(stepsNotReplayed(count, missing), () => undefined));
 }
 
-function registerRefusals({ model, located, table, reader, reasons }: Registration, label: string, refusals: Refusal[]): void {
+function registerRefusals(registration: Registration, label: string, refusals: Refusal[]): void {
+  const { located, table, reader, reasons } = registration;
   const asked = refusals.filter((refusal) => refusal.asked);
   const unasked = refusals.length - asked.length;
   const why = reasons.forbiddenCalls.get(label);
 
   if (why === undefined) {
-    asked.forEach(({ state, call }) => it(refusalName(call, state), orSkipped(() => refuse(state, call, table, reader, model))));
+    asked.forEach(({ state, call }) => it(refusalName(call, state), orSkipped(() => refuse(state, call, table, reader, registration))));
   } else if (asked.length > 0) {
     it.skip(callsLeftOut(label, asked.length, why), () => undefined);
   }
