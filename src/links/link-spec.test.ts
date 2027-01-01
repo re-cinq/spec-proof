@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { anchorHash, statementWords } from "./anchor-hash.js";
 import { linkSpec, linkSpecs, statedByExampleOnly, stampedModel } from "./link-spec.js";
@@ -122,6 +122,14 @@ describe("linkSpec", () => {
     expect(linkSpec(file).leftOut).toEqual([
       { file, line: 7, spec: { file: expect.stringMatching(/spec\.md$/), line: 4 }, words: "An open door is never locked.", reason: "locks are another spec's" },
     ]);
+  });
+
+  it("lists lines 4 and 5 in leftOut when one @skip cites the hash of two statements with the same words", () => {
+    const file = doorModel(...OPENS, "  *** @skip @d55f648e locks are another spec's");
+
+    writeFileSync(join(dirname(file), "spec.md"), SPEC.replace("- An open door is never locked.", "- An open door is never locked.\n- An open door is never locked."));
+
+    expect(linkSpec(file).leftOut.map(({ spec }) => spec.line)).toEqual([4, 5]);
   });
 
   it("lists nothing in leftOut for a stale @skip of @00000000", () => {

@@ -342,11 +342,9 @@ export function linkSpec(modelFile: string, { since }: LinkOptions = {}): LinkRe
     return hash ? [{ line: line.number, hash, reason }] : [];
   });
   const skipped = new Set(skips.map(({ hash }) => hash));
-  const leftOut = skips.flatMap(({ line, hash, reason }): LeftOutStatement[] => {
-    const [specLine] = linesByHash.get(hash) ?? [];
-
-    return specLine === undefined ? [] : [{ file: modelFile, line, spec: { file: specFile, line: specLine }, words: statementWords(specLines[specLine - 1] ?? ""), reason }];
-  });
+  const leftOut = skips.flatMap(({ line, hash, reason }): LeftOutStatement[] =>
+    (linesByHash.get(hash) ?? []).map((specLine) => ({ file: modelFile, line, spec: { file: specFile, line: specLine }, words: statementWords(specLines[specLine - 1] ?? ""), reason })),
+  );
 
   for (const { line, hash } of skips) {
     if (!HASH_ANCHOR.test(hash) || linesByHash.has(hash)) continue;

@@ -64,6 +64,20 @@ describe("runReplayed", () => {
     expect(() => runReplayed({ files: [PORCH], command: FAILING })).toThrow(new Error(TESTS_FAIL));
   });
 
+  it("removes the folder of SPEC_PROOF_REPLAYED_TO when the test command exits 1", () => {
+    const seen = join(freshFolder(), "seen.txt");
+    const noting = `require("node:fs").writeFileSync(${JSON.stringify(seen)}, process.env.SPEC_PROOF_REPLAYED_TO);process.exit(1)`;
+    const failure = (() => {
+      try {
+        return runReplayed({ files: [PORCH], command: ["node", "-e", noting] });
+      } catch (error) {
+        return error;
+      }
+    })();
+
+    expect({ failed: failure instanceof Error, folderLeft: existsSync(readFileSync(seen, "utf8")) }).toEqual({ failed: true, folderLeft: false });
+  });
+
   it("throws that no testModel ran when a passing command writes no record", () => {
     expect(() => runReplayed({ files: [PORCH], command: PASSING })).toThrow(new Error("The test command ran no testModel that tests rules."));
   });

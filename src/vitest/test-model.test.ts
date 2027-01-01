@@ -746,7 +746,7 @@ describe("testModel under spec-proof mutants", () => {
 
   beforeAll(() => {
     const here = process.cwd();
-    const cases = ["start-only.case", "reader-without-refused.case", "left-out-unknown.case", "left-out-function.case", "left-out-read-fact.case", "left-out-read-after-step.case", "operators-only-unused-left-out.case"];
+    const cases = ["start-only.case", "reader-without-refused.case", "left-out-unknown.case", "left-out-function.case", "left-out-read-fact.case", "left-out-read-after-step.case", "operators-only-unused-left-out.case", "reader-drops-empty-reserved.case"];
 
     mutated = runCases({ SPEC_PROOF_MODEL_FROM: here, SPEC_PROOF_MODEL_TO: here }, cases);
   }, 60_000);
@@ -771,6 +771,12 @@ describe("testModel under spec-proof mutants", () => {
 
   it("counts 0 failed when refused is left out and returned only after some step", () => {
     expect(countsOf(testsIn("left-out-read-after-step")).failed).toEqual(0);
+  });
+
+  it('skips "facts the code does not read" when reserved is returned after one of two starts only', () => {
+    const factsTest = testsIn("reader-drops-empty-reserved").filter(({ name }) => name.endsWith("facts the code does not read"));
+
+    expect(factsTest.map(({ status }) => status)).toEqual(["skipped"]);
   });
 
   it("counts 0 failed for a valid leftOut entry of a table of operators only", () => {
