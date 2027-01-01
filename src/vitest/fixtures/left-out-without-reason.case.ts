@@ -1,14 +1,6 @@
 import { testModel } from "@re-cinq/spec-proof/vitest";
-import { readLibrary } from "../../../examples/tutorials/library-settled/library.js";
-import { LIBRARY, TABLE } from "./library-model.js";
-
-const readWithoutRefused = () => {
-  const { refused: _unread, ...others } = readLibrary();
-
-  return others;
-};
-const { "member-reserves": _leftOut, ...withoutReserving } = TABLE;
+import { LIBRARY, readWithoutRefused, TABLE_WITHOUT_RESERVING } from "./library-model.js";
 
 const leftOut = { facts: { refused: "" }, rules: { "member-reserves": "   " }, forbiddenCalls: { "member-borrows": "" } };
 
-testModel({ ...LIBRARY, leftOut }, withoutReserving, readWithoutRefused);
+testModel({ ...LIBRARY, leftOut }, TABLE_WITHOUT_RESERVING, readWithoutRefused);

@@ -1,0 +1,26 @@
+*** A porch lamp: one rule the code has, one a timer has, and one that never fires.
+*** @spec porch porch.md
+load spec-proof.maude
+
+mod PORCH-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Light .
+  ops dark lit broken : -> Light [ctor] .
+  op lamp : Light -> Fact [ctor] .
+
+  var SOUP : Soup .
+
+  eq start("porch") = lamp(dark) .
+
+  *** @stmt P1 @cfc8e41f
+  rl [porch-lights] : { lamp(dark) SOUP } => { lamp(lit) SOUP } .
+
+  *** @stmt P2 @df20c761
+  rl [porch-darkens] : { lamp(lit) SOUP } => { lamp(dark) SOUP } .
+
+  *** @stmt P3 @27ef240b
+  *** @stmt P4 @833b96ea
+  rl [porch-is-mended] : { lamp(broken) SOUP } => { lamp(dark) SOUP } .
+endm

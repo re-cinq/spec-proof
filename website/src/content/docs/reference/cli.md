@@ -15,6 +15,7 @@ usage:
   spec-proof steps [--json] <check.maude> <CHECK-MODULE>
   spec-proof test-file [--out <file>] <check.maude> <CHECK-MODULE>
   spec-proof mutants [--json] [--only <file.maude>] [--limit <n>] <check.maude> <CHECK-MODULE> -- <test command...>
+  spec-proof replayed [--json] <model.maude>... -- <test command...>
   spec-proof vocabulary [--min <n>] <model.maude>...
   spec-proof index [--check] <folder>
   spec-proof workspace <folder>
@@ -23,7 +24,7 @@ usage:
   spec-proof version
 ```
 
-`check`, `story`, `steps`, `test-file`, `mutants` and `lint --load` run [Maude](https://maude.cs.illinois.edu/). The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a [Maude](https://maude.cs.illinois.edu/) run after that many milliseconds.
+`check`, `story`, `steps`, `test-file`, `mutants`, `replayed` and `lint --load` run [Maude](https://maude.cs.illinois.edu/). The binary is the one `MAUDE` points at, or `maude` on the path. `SPEC_PROOF_MAUDE_TIMEOUT_MS` stops a [Maude](https://maude.cs.illinois.edu/) run after that many milliseconds.
 
 `kernel` prints the folder of the kernel the command was installed with, and `version` prints the version of the command. [Maude](https://maude.cs.illinois.edu/) is told about that folder on every run, so a check file anywhere can start with `load spec-proof.maude`.
 
@@ -142,6 +143,14 @@ spec-proof story examples/library/check.maude LIBRARY-CHECK library reservations
 | `<statement>` | a statement with a `holds` equation, such as `reservations:R6` or `agreement` |
 
 Prints the story, or `Kept: <statement> holds in every state the model reaches.` Exits 0 in both cases. It stops with an error for a name that has no `holds`, such as a rule's or a promise's statement.
+
+## replayed
+
+```sh
+spec-proof replayed [--json] <model.maude>... -- <test command...>
+```
+
+Runs your tests once and lists the rules of the models that **no test replays**, with the statements they stand for, and everything the tests leave out with the reason given. Exits 0 when every rule is replayed or explained, 1 when one is not, 2 when the command could not run. See [replayed](/spec-proof/reference/replayed/).
 
 ## links
 

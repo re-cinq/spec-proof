@@ -36,7 +36,7 @@ export interface LinkProblem {
   fixable?: true;
 }
 
-export interface LeftOut {
+export interface LeftOutStatement {
   /** the model file of the @skip */
   file: string;
   line: number;
@@ -49,7 +49,7 @@ export interface LinkReport {
   links: Link[];
   /** the hashes of the statements the model leaves out on purpose */
   skipped: string[];
-  leftOut: LeftOut[];
+  leftOut: LeftOutStatement[];
   /** the spec the model states, when it names one that exists */
   specFile?: string;
   /** the statements of that spec this model answers for: its list items, or those of the sections it claims */
@@ -218,18 +218,20 @@ export interface LinkOptions {
   since?: string;
 }
 
+const nothingLinked = (found: LinkProblem): LinkReport => ({ links: [], skipped: [], leftOut: [], problems: [found] });
+
 /** Links every tagged statement of one spec model to the line of its spec that says it, and reports what does not line up. */
 export function linkSpec(modelFile: string, { since }: LinkOptions = {}): LinkReport {
   const source = parseMaude(modelFile, readFileSync(modelFile, "utf8"));
   const specTag = specTagOf(source);
 
   if (!specTag) {
-    return { links: [], skipped: [], leftOut: [], problems: [problem(modelFile, 1, "spec-tag", "name the spec this model states: *** @spec <name> <path to the spec>")] };
+    return nothingLinked(problem(modelFile, 1, "spec-tag", "name the spec this model states: *** @spec <name> <path to the spec>"));
   }
   const specFile = relative(process.cwd(), resolve(dirname(modelFile), specTag.path));
 
   if (!existsSync(specFile)) {
-    return { links: [], skipped: [], leftOut: [], problems: [problem(modelFile, 1, "spec-missing", `the spec ${specFile} does not exist`)] };
+    return nothingLinked(problem(modelFile, 1, "spec-missing", `the spec ${specFile} does not exist`));
   }
   const specLines = proseOf(readFileSync(specFile, "utf8").split("\n"));
   const linesByHash = new Map<string, number[]>();
@@ -340,7 +342,7 @@ export function linkSpec(modelFile: string, { since }: LinkOptions = {}): LinkRe
     return hash ? [{ line: line.number, hash, reason }] : [];
   });
   const skipped = new Set(skips.map(({ hash }) => hash));
-  const leftOut = skips.flatMap(({ line, hash, reason }): LeftOut[] => {
+  const leftOut = skips.flatMap(({ line, hash, reason }): LeftOutStatement[] => {
     const [specLine] = linesByHash.get(hash) ?? [];
 
     return specLine === undefined ? [] : [{ file: modelFile, line, spec: { file: specFile, line: specLine }, words: statementWords(specLines[specLine - 1] ?? ""), reason }];

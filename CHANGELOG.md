@@ -7,6 +7,7 @@
 - Breaking: with `SPEC_PROOF_REQUIRED=1` a test that reaches `notWrittenYet()` fails in place of being skipped.
 - The steps whose path needs a rule without a function are one skipped test per rule that says how many there are, in place of one todo each.
 - `spec-proof mutants` switches the checks of `leftOut` off, so that a mutant counts as killed only when a test of the code noticed it.
+- New command `spec-proof replayed [--json] <model.maude>... -- <test command...>` runs the tests once and lists the rules no `testModel` call replays, with the statements they stand for, and every reason given in `leftOut`. It exits 1 when a rule is neither replayed nor explained.
 - `links` lists every `@skip` with its statement and its reason, and its last line counts them. `--json` has them in `leftOut`.
 - The convert-spec skill says that a skip is for what the model does not cover, and that a test which passes only after it was bent is a finding.
 

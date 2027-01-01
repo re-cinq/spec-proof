@@ -1,0 +1,21 @@
+*** A lamp that hums while it is on, and a bell beside it that no code can hear.
+load spec-proof.maude
+
+mod BELL-CHECK is
+  including SOUP .
+  including STORY .
+
+  sorts Switch Sound .
+  ops on off : -> Switch [ctor] .
+  ops quiet rung : -> Sound [ctor] .
+  op lamp : Switch -> Fact [ctor] .
+  op bell : Sound -> Fact [ctor] .
+
+  var SOUP : Soup .
+
+  eq start("bell") = lamp(off) bell(quiet) .
+
+  rl [switch-on] : { lamp(off) SOUP } => { lamp(on) SOUP } .
+  rl [lamp-hums] : { lamp(on) SOUP } => { lamp(on) SOUP } .
+  rl [bell-rings] : { bell(quiet) SOUP } => { bell(rung) SOUP } .
+endm

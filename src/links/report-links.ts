@@ -1,6 +1,6 @@
-import { statedByExampleOnly, type LeftOut, type LinkReport } from "./link-spec.js";
+import { statedByExampleOnly, type LeftOutStatement, type LinkReport } from "./link-spec.js";
 
-function leftOutText(leftOut: LeftOut[]): string[] {
+function leftOutText(leftOut: LeftOutStatement[]): string[] {
   if (leftOut.length === 0) return [];
   const heading = leftOut.length === 1 ? "1 statement is left out of the model, for the reason given:" : `${leftOut.length} statements are left out of the model, each for the reason given:`;
 

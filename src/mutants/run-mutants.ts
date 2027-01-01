@@ -1,10 +1,10 @@
-import { spawnSync } from "node:child_process";
 import { isAbsolute, relative, resolve } from "node:path";
 import { stepsOf, type Model } from "../behavior/steps-of.js";
 import { enforce } from "../enforce.js";
 import { statementsOf } from "../lint/declarations.js";
 import { loadedFile } from "../maude/load-line.js";
 import { loadedSources } from "../maude/loaded-sources.js";
+import { runTestCommand } from "../test-command.js";
 import { copyWithMutant, modelFiles } from "./copy-model.js";
 import { mutantsOf, type Mutant } from "./mutations.js";
 
@@ -41,18 +41,8 @@ export interface MutantsRun extends Model {
   progress?: (line: string) => void;
 }
 
-const TEST_COMMAND_MS = 10 * 60 * 1000;
 const MUTANT_FLOOR_MS = 10_000;
 const MUTANT_FACTOR = 10;
-
-function runTestCommand(command: string[], environment: NodeJS.ProcessEnv): { passed: boolean; output: string } {
-  const [program = "", ...parameters] = command;
-  const run = spawnSync(program, parameters, { env: environment, encoding: "utf8", timeout: TEST_COMMAND_MS, maxBuffer: 1 << 28 });
-
-  enforce((run.error as NodeJS.ErrnoException | undefined)?.code !== "ENOENT", `The test command did not start: ${run.error?.message}`);
-
-  return { passed: run.status === 0, output: `${run.stdout}\n${run.stderr}`.trim() };
-}
 
 const withoutModelCopy = (): NodeJS.ProcessEnv => {
   const { SPEC_PROOF_MODEL_FROM, SPEC_PROOF_MODEL_TO, ...environment } = process.env;
