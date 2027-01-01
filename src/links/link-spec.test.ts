@@ -116,6 +116,18 @@ describe("linkSpec", () => {
     expect(rulesOf(doorModel(...OPENS, "  *** @skip @d55f648e locks are another spec's"))).toEqual([]);
   });
 
+  it("lists line 4, its words and the reason in leftOut for the @skip at model line 7", () => {
+    const file = doorModel(...OPENS, "  *** @skip @d55f648e locks are another spec's");
+
+    expect(linkSpec(file).leftOut).toEqual([
+      { file, line: 7, spec: { file: expect.stringMatching(/spec\.md$/), line: 4 }, words: "An open door is never locked.", reason: "locks are another spec's" },
+    ]);
+  });
+
+  it("lists nothing in leftOut for a stale @skip of @00000000", () => {
+    expect(linkSpec(doorModel(...OPENS, "  *** @skip @00000000 says nothing a run does")).leftOut).toEqual([]);
+  });
+
   it("reports spec-tag for a model that names no spec", () => {
     expect(rulesOf("src/check/fixtures/door-spec.maude")).toEqual(["spec-tag"]);
   });
@@ -175,6 +187,15 @@ describe("linkSpecs", () => {
     const report = linkSpecs(doorParts({ opening: OPENS, hinges: ["  *** @skip @d55f648e locks are outside the model"] }));
 
     expect({ skipped: report.skipped, problems: report.problems }).toEqual({ skipped: ["d55f648e"], problems: [] });
+  });
+
+  it("gives two leftOut entries when hinges.maude and locks.maude both skip @d55f648e", () => {
+    const files = doorParts({ opening: OPENS, hinges: ["  *** @skip @d55f648e hinges never lock"], locks: ["  *** @skip @d55f648e locks are outside the model"] });
+
+    expect(linkSpecs(files).leftOut).toMatchObject([
+      { file: files[1], line: 4, reason: "hinges never lock" },
+      { file: files[2], line: 4, reason: "locks are outside the model" },
+    ]);
   });
 });
 

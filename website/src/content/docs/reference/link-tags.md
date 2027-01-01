@@ -13,7 +13,7 @@ A **tag** is a [Maude](https://maude.cs.illinois.edu/) comment on a line of its 
 |---|---|---|
 | `*** @spec <name> <path>` | once per model file, above the module | names the spec, and where its text is relative to the model |
 | `*** @stmt <id> @<anchor> <words>` | directly above what states the statement | the statement `<name>:<id>` is stated here |
-| `*** @skip @<anchor> <why>` | anywhere in the model | the statement with that anchor is left out on purpose |
+| `*** @skip @<anchor> <why>` | anywhere in the model | the statement with that anchor is left out on purpose, because the model does not cover it. `links` prints every one with its reason. A statement the model says *differently* is no case for a skip: the spec or the model is wrong |
 
 ```maude
 *** @spec reservations spec.md

@@ -36,10 +36,20 @@ export interface LinkProblem {
   fixable?: true;
 }
 
+export interface LeftOut {
+  /** the model file of the @skip */
+  file: string;
+  line: number;
+  spec: { file: string; line: number };
+  words: string;
+  reason: string;
+}
+
 export interface LinkReport {
   links: Link[];
   /** the hashes of the statements the model leaves out on purpose */
   skipped: string[];
+  leftOut: LeftOut[];
   /** the spec the model states, when it names one that exists */
   specFile?: string;
   /** the statements of that spec this model answers for: its list items, or those of the sections it claims */
@@ -214,12 +224,12 @@ export function linkSpec(modelFile: string, { since }: LinkOptions = {}): LinkRe
   const specTag = specTagOf(source);
 
   if (!specTag) {
-    return { links: [], skipped: [], problems: [problem(modelFile, 1, "spec-tag", "name the spec this model states: *** @spec <name> <path to the spec>")] };
+    return { links: [], skipped: [], leftOut: [], problems: [problem(modelFile, 1, "spec-tag", "name the spec this model states: *** @spec <name> <path to the spec>")] };
   }
   const specFile = relative(process.cwd(), resolve(dirname(modelFile), specTag.path));
 
   if (!existsSync(specFile)) {
-    return { links: [], skipped: [], problems: [problem(modelFile, 1, "spec-missing", `the spec ${specFile} does not exist`)] };
+    return { links: [], skipped: [], leftOut: [], problems: [problem(modelFile, 1, "spec-missing", `the spec ${specFile} does not exist`)] };
   }
   const specLines = proseOf(readFileSync(specFile, "utf8").split("\n"));
   const linesByHash = new Map<string, number[]>();
@@ -324,22 +334,30 @@ export function linkSpec(modelFile: string, { since }: LinkOptions = {}): LinkRe
     problems.push(problem(modelFile, link.model.line, "empty-tag", `nothing in the model states ${link.statement}: put the tag directly above what does`));
   }
 
-  const skipped = new Set(source.lines.flatMap((line) => SKIP_TAG.exec(commentOf(line))?.[1] ?? []));
+  const skips = source.lines.flatMap((line) => {
+    const [, hash, reason = ""] = SKIP_TAG.exec(commentOf(line)) ?? [];
 
-  for (const line of source.lines) {
-    const hash = SKIP_TAG.exec(commentOf(line))?.[1] ?? "";
+    return hash ? [{ line: line.number, hash, reason }] : [];
+  });
+  const skipped = new Set(skips.map(({ hash }) => hash));
+  const leftOut = skips.flatMap(({ line, hash, reason }): LeftOut[] => {
+    const [specLine] = linesByHash.get(hash) ?? [];
 
+    return specLine === undefined ? [] : [{ file: modelFile, line, spec: { file: specFile, line: specLine }, words: statementWords(specLines[specLine - 1] ?? ""), reason }];
+  });
+
+  for (const { line, hash } of skips) {
     if (!HASH_ANCHOR.test(hash) || linesByHash.has(hash)) continue;
     const renewed = outdated.get(hash);
 
     if (renewed) {
-      problems.push(outdatedHash(line.number, "this @skip", hash, renewed));
+      problems.push(outdatedHash(line, "this @skip", hash, renewed));
       continue;
     }
     const edit = history === null ? null : editOf({ hash, oldLines, newLines: specLines, hunks: history.hunks, citedHashes });
     const now = edit?.kind === "reworded" ? `: line ${edit.newLine} now reads "${statementWords(specLines[edit.newLine - 1] ?? "")}", and whether to leave it out is decided again` : "";
 
-    const stale = problem(modelFile, line.number, "skip-stale", `no line of ${specFile} carries @${hash}, which this @skip leaves out${now}`);
+    const stale = problem(modelFile, line, "skip-stale", `no line of ${specFile} carries @${hash}, which this @skip leaves out${now}`);
 
     problems.push(edit?.kind === "reworded" ? stale : { ...stale, fixable: true });
   }
@@ -358,6 +376,7 @@ export function linkSpec(modelFile: string, { since }: LinkOptions = {}): LinkRe
   return {
     links,
     skipped: [...skipped],
+    leftOut,
     specFile,
     rewordedLines: [...rewordedLines],
     withoutModelStamp: tags.filter((tag) => links.some(({ model }) => model.line === tag.line) && tag.modelHash === null).length,
@@ -413,7 +432,7 @@ export function linkSpecs(modelFiles: string[], options: LinkOptions = {}): Link
 
   const withoutModelStamp = reports.reduce((sum, each) => sum + (each.withoutModelStamp ?? 0), 0);
 
-  return { links, skipped: [...new Set(reports.flatMap((each) => each.skipped))], unclaimed, withoutModelStamp, problems: [...once, ...twice] };
+  return { links, skipped: [...new Set(reports.flatMap((each) => each.skipped))], leftOut: reports.flatMap((each) => each.leftOut), unclaimed, withoutModelStamp, problems: [...once, ...twice] };
 }
 
 /** The model with every @L<line> anchor, and every hash of a version up to 0.4.3, replaced by the hash of that line of its spec. */

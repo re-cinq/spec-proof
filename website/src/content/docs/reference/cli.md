@@ -159,7 +159,7 @@ Links every statement of each spec to the part of its model that states it. This
 | `--since <git-ref>` | read each spec as it was at that commit, so a broken link is told exactly as reworded or removed, with the old and the present words. Without it, or where git has no answer, the kind is guessed from the words in the tag. An unknown commit is an error |
 | `--json` | print links and problems as JSON |
 
-Prints one line per link: the statement, its place in the spec, its place in the model, and the rule labels and operators under the tag. Then one line per problem. Exits 0 with `<n> statements linked`, 1 with `<n> to fix`, 2 when the command could not run. After `<n> to fix` it prints [how to fix this](#how-to-fix-this), except with `--json`. See [link tags](/spec-proof/reference/link-tags/) and [drift](/spec-proof/concepts/drift/).
+Prints one line per link: the statement, its place in the spec, its place in the model, and the rule labels and operators under the tag. Then one line per problem, and every statement a `@skip` leaves out, with its reason. Exits 0 with `<n> statements linked`, or `<n> statements linked, <m> left out`, 1 with `<n> to fix`, 2 when the command could not run. After `<n> to fix` it prints [how to fix this](#how-to-fix-this), except with `--json`. See [link tags](/spec-proof/reference/link-tags/) and [drift](/spec-proof/concepts/drift/).
 
 Lines inside a fenced code block of a spec are neither headings nor statements.
 
