@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   factNotLeftOut,
   factsNotRead,
+  everyCallRefused,
   factSometimesRead,
   forbiddenStepChanged,
   forbiddenStepsGone,
@@ -447,6 +448,13 @@ describe("testModel with calls the model forbids", () => {
     ]);
   });
 
+  it("replays parcel-is-sent by the two steps of a person when the rule carrier-readies on the shorter way is left out, and fails the send that does nothing", () => {
+    expect({ failed: failuresOf("person-way").map(({ name }) => name), skipped: withStatus("person-way", "skipped").map(({ name }) => name) }).toEqual({
+      failed: ["TWO-WAYS-CHECK > parcel-is-sent > person-packs(), person-readies(), parcel-is-sent()"],
+      skipped: ["TWO-WAYS-CHECK > the rule carrier-readies is left out: the carrier is another program"],
+    });
+  });
+
   it("passes both forbidden calls when the buttons refuse by throwing", () => {
     expect(statusesOf(refusalsOf("refusal-throws"))).toEqual([
       { name: "DOOR-CHECK > door-opens > refuses door-opens() after door-opens()", status: "passed" },
@@ -615,7 +623,13 @@ describe("testModel with forbidden calls left out with a reason", () => {
     );
   });
 
-  it('skips "3 forbidden calls of dish-served are left out" and tries none of them', () => {
+  it("fails the left-out forbidden call of door-opens when the button refuses it", () => {
+    expect(failuresOf("calls-left-out-refused")).toEqual([
+      { name: "DOOR-CHECK > door-opens > 1 forbidden call of door-opens is left out: the button once toggled", message: everyCallRefused("door-opens") },
+    ]);
+  });
+
+  it('skips "3 forbidden calls of dish-served are left out" when the kitchen serves a table that never ordered', () => {
     expect({
       refusals: refusalsOf("serves-unasked-left-out"),
       leftOut: statusesOf(testsOf("serves-unasked-left-out").filter(({ name }) => name.includes("left out"))),

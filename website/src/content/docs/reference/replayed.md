@@ -27,7 +27,9 @@ One test rarely fires every rule: a check file that loads several models holds m
 
 A rule is replayed when at least one of its steps ran, passed and was compared: the reader returned a fact the step changes, or the step changes none. A fact is compared when the reader returned it in such a step. A test that is filtered out or skipped counts for nothing, and a test says nothing of a rule or a fact whose file its check file does not load.
 
-The facts of a model are the operators its files declare with the range `Fact`. One that the model never reaches stands for what must never happen: return it from a [reader](/spec-proof/reference/test-model/#how-values-of-the-model-look-in-javascript), and a test fails when the code gets there.
+The facts of a model are the operators its files declare with the range `Fact`, and the constructors of a sort declared below `Fact`. One that the model never reaches stands for what must never happen: return it from a [reader](/spec-proof/reference/test-model/#how-values-of-the-model-look-in-javascript), and a test fails when the code gets there.
+
+The command reads a model line by line. It stops, with the file and the line, where it would miss a rule or a fact: at two statements on one line, and at a membership (`mb` or `cmb`) that makes a term a `Fact`.
 
 A rule or a fact that no test covers has to be named with its reason in the [`leftOut`](/spec-proof/reference/test-model/#what-is-left-out) of some test. A rule that never fires in that test may be named too.
 
@@ -42,7 +44,7 @@ Left out by every test that meets it:
   fact refused  LIBRARY-CHECK: the library keeps no list of the people it turned away
 Left out by one test and covered by another:
   rule member-returns  LOANS-CHECK: this test is about borrowing
-Forbidden calls that are not tried:
+Forbidden calls that are left out:
   member-returns  LIBRARY-CHECK: the desk takes back any book, also one it never lent
 5 of 6 rules replayed, 0 left out with a reason, 1 unexplained
 3 of 5 facts compared, 1 left out with a reason, 1 unexplained
@@ -54,7 +56,7 @@ Forbidden calls that are not tried:
 | compared by no test | return the fact from the reader of a test whose steps use it, or give the reason |
 | left out by every test | read the reasons. Nothing compares these parts of the model with the code |
 | left out by one test, covered by another | nothing, when the other test covers the same case |
-| forbidden calls not tried | read the reasons. The model says no and the code may say yes |
+| forbidden calls left out | read the reasons. The model says no and the code says yes |
 
 The words after a rule or a fact in the first two blocks are the [statements](/spec-proof/reference/link-tags/) it stands for. The command exits 0 when every rule and every fact is covered or explained, 1 when one is not, and 2 when it could not run.
 

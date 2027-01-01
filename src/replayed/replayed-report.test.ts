@@ -90,7 +90,7 @@ describe("replayedReport", () => {
     });
   });
 
-  it("lists the forbidden calls not tried for lights and mends, sorted by name, each reason once", () => {
+  it("lists the forbidden calls left out for lights and mends, sorted by name, each reason once", () => {
     const front = record("FRONT", { replayed: ["lights", "mends"], leftOut: { forbiddenCalls: { mends: "idempotent", lights: "no harm" } } });
 
     expect(replayedReport(given([LIGHTS, MENDS]), [front, front])).toMatchObject({

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A reason in `leftOut.forbiddenCalls` fails when the code refuses every one of those calls, since the model and the code then agree. To find out, `testModel` now makes the calls it only counted before, until one of them changes the state. The entry is still one skipped test while the code lets a call through.
+- `testModel` takes another path to a step when the shortest one needs a rule without a function. Before, such a step was skipped although the functions in the table could reach it, so a wrong function could pass.
+- `replayed` counts the constructors of a sort declared below `Fact` as facts, and a reader may return one that the model never reaches. Before, such a fact was missing from the report without a word.
+- `replayed` stops, with the file and the line, at two statements on one line and at a membership that makes a term a `Fact`. Before, it missed the second statement and the fact without a word.
+
 ## 0.5.0
 
 - Breaking for existing test files: `testModel` fails on what it does not compare until the test says why. A fact the reader never returns, in any start, and a rule that fires and has no function in the table were a skipped test and a todo before. The new option `leftOut: { facts, rules, forbiddenCalls }` names each with its reason, which the run shows. An entry without a reason, with an unknown name, or that is no longer needed fails, and so does a reader that returns a fact after some starts only.

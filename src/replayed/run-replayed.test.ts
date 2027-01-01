@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { enforce } from "../enforce.js";
 import { runReplayed } from "./run-replayed.js";
@@ -144,6 +144,51 @@ describe("runReplayed", () => {
         { name: "open", file: model, line: 7 },
       ],
     });
+  });
+
+  it("takes noNames and named of the sort NameQueue below Fact as facts, and not the function added", () => {
+    const model = modelOf(
+      "  sorts Name Queue NameQueue .",
+      "  subsorts NameQueue < Queue < Fact .",
+      "  op NameQueue.noNames : -> NameQueue [ctor] .",
+      "  op named : Name -> NameQueue [ctor] .",
+      "  op added : NameQueue Name -> NameQueue .",
+      "  rl [name-goes] : NameQueue.noNames => none .",
+    );
+
+    expect(runReplayed({ files: [model], command: recording(["name-goes"], ["noNames"], model) })).toMatchObject({
+      facts: 2,
+      compared: ["noNames"],
+      unexplainedFacts: [{ name: "named", file: model, line: 6 }],
+    });
+  });
+
+  it("finds the fact came when the subsort Arrival < Fact stands in a file the model loads", () => {
+    const words = modelOf("  sort Arrival .", "  subsort Arrival < Fact .");
+    const model = join(freshFolder(), "events.maude");
+
+    writeFileSync(model, [`load ${words}`, "mod EVENTS is", "  op came : -> Arrival [ctor] .", "  rl [guest-comes] : none => came .", "endm", ""].join("\n"));
+
+    expect(runReplayed({ files: [model], command: recording(["guest-comes"], [], model) }).unexplainedFacts).toMatchObject([{ name: "came", file: model, line: 3 }]);
+  });
+
+  it.each([
+    ["two rules", "  rl [a-moves] : none => none . rl [b-moves] : none => none ."],
+    ["two facts", "  op lamp : -> Fact [ctor] . op bell : -> Fact [ctor] ."],
+  ])("refuses line 4 of a model that holds %s", (_held, crowded) => {
+    const model = modelOf("  rl [c-moves] : none => none .", crowded);
+
+    expect(() => runReplayed({ files: [model], command: PASSING })).toThrow(
+      new Error(`${relative(process.cwd(), model)}:4 holds two statements, and only the first would be read: write one on each line, and end it with " ."`),
+    );
+  });
+
+  it.each(["  mb receipt(COUNT) : Fact .", "  cmb receipt(COUNT): Fact if COUNT = one ."])("refuses line 4 of a model that makes a fact by %s", (membership) => {
+    const model = modelOf("  rl [a-moves] : none => none .", membership);
+
+    expect(() => runReplayed({ files: [model], command: PASSING })).toThrow(
+      new Error(`${relative(process.cwd(), model)}:4 makes a fact by a membership, and the report knows a fact by the range of its operator: give the operator the range Fact`),
+    );
   });
 
   it("gives lamp the statements porch:P1 and porch:P2, whose tags stand above its two declarations, and bell none", () => {

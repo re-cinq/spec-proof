@@ -31,7 +31,7 @@ export function replayedText(report: ReplayedReport, folder: string): string[] {
     ...block("Left out by every test that meets it:", partLines(leftOutEverywhere)),
     ...block("Left out by one test and covered by another:", partLines(coveredElsewhere)),
     ...block(
-      "Forbidden calls that are not tried:",
+      "Forbidden calls that are left out:",
       forbiddenCalls.flatMap((call) => reasonLines(call.name, call)),
     ),
     countLine(replayed, rules, "rules replayed", leftOutEverywhere, "rule", unexplained.length),

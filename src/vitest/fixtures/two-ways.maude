@@ -1,0 +1,18 @@
+*** A parcel that a carrier makes ready in one step, or a person in two.
+load spec-proof.maude
+
+mod TWO-WAYS-CHECK is
+  including SOUP .
+  including STORY .
+
+  sort Stage .
+  ops outside packing ready sent : -> Stage [ctor] .
+  op parcel : Stage -> Fact [ctor] .
+
+  eq start("parcel") = parcel(outside) .
+
+  rl [carrier-readies] : { parcel(outside) } => { parcel(ready) } .
+  rl [person-packs] : { parcel(outside) } => { parcel(packing) } .
+  rl [person-readies] : { parcel(packing) } => { parcel(ready) } .
+  rl [parcel-is-sent] : { parcel(ready) } => { parcel(sent) } .
+endm

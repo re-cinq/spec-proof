@@ -1,10 +1,12 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
+import { inKernel } from "../behavior/steps-of.js";
 import { enforce } from "../enforce.js";
 import { linkSpecs, type Link } from "../links/link-spec.js";
-import { factsDeclared, rulesOf } from "../lint/declarations.js";
+import { factName, factsDeclared, factSorts, holdsTwoStatements, memberSortsOf, rulesOf } from "../lint/declarations.js";
 import { parseMaude, type Statement } from "../lint/parse-maude.js";
+import { loadedSources } from "../maude/loaded-sources.js";
 import { runTestCommand } from "../test-command.js";
 import type { ReplayRecord } from "./replay-record.js";
 import { replayedReport, type GivenFact, type GivenRule, type ReplayedReport } from "./replayed-report.js";
@@ -38,15 +40,34 @@ function givenRules(models: ModelFile[], links: Link[]): GivenRule[] {
   );
 }
 
-function givenFacts(models: ModelFile[], links: Link[]): GivenFact[] {
+function givenFacts(models: ModelFile[], links: Link[], sorts: Set<string>): GivenFact[] {
   return models.flatMap(({ file, statements }) =>
-    factsDeclared(statements).map(({ name, statement: { line } }) => ({
-      name,
+    factsDeclared(statements, sorts).map((fact) => ({
+      name: factName(fact),
       file,
-      line,
-      statements: statementsCovering(links, file, ({ operators }) => operators.includes(name)),
+      line: fact.statement.line,
+      statements: statementsCovering(links, file, ({ operators }) => operators.includes(fact.name)),
     })),
   );
+}
+
+const placeOf = ({ file, line }: Statement): string => `${relative(process.cwd(), file)}:${line}`;
+
+/** Refuses what the report would miss without a word. */
+function enforceReadable(statements: Statement[]): void {
+  const crowded = statements.find(holdsTwoStatements);
+  const sorts = factSorts(statements);
+  const member = statements.find((statement) => memberSortsOf(statement).some((sort) => sorts.has(sort)));
+
+  enforce(crowded === undefined, `${crowded && placeOf(crowded)} holds two statements, and only the first would be read: write one on each line, and end it with " ."`);
+  enforce(member === undefined, `${member && placeOf(member)} makes a fact by a membership, and the report knows a fact by the range of its operator: give the operator the range Fact`);
+}
+
+/** The statements of the files and of every file they load, without those of the kernel. */
+function loadedStatements(files: string[]): Statement[] {
+  const loaded = new Set<string>();
+
+  return files.flatMap((file) => loadedSources(file, loaded)).flatMap(({ file, statements }) => (inKernel(file) ? [] : statements));
 }
 
 /** A file given twice, by whatever path, counts once. */
@@ -86,9 +107,14 @@ export function runReplayed({ files, command }: ReplayedRun): ReplayedReport {
   const shared = sharedLabels(rules);
 
   enforce(shared.length === 0, `Two rules of the models given share a label, and the report could not tell them apart: ${shared.join(", ")}`);
+  enforceReadable(loadedStatements(given));
   const records = recordsOfTests(command);
 
   enforce(records.length > 0, "The test command ran no testModel that tests rules.");
 
-  return replayedReport({ rules, facts: givenFacts(models, links) }, records);
+  const known = loadedStatements([...given, ...records.flatMap((record) => record.files)]);
+
+  enforceReadable(known);
+
+  return replayedReport({ rules, facts: givenFacts(models, links, factSorts(known)) }, records);
 }

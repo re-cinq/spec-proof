@@ -266,9 +266,12 @@ export const ruleNotLeftOut = (rule: string): string => lines(`The table has a f
 export const noCallsLeftOut = (rule: string): string =>
   lines(`The model forbids no call of "${rule}" that this table could try, so there is nothing to leave out.`, `Remove "${rule}" from leftOut.forbiddenCalls.`);
 
+export const everyCallRefused = (rule: string): string =>
+  lines(`The code refuses every call of "${rule}" that the model forbids, so the two agree and there is nothing to leave out.`, `Remove "${rule}" from leftOut.forbiddenCalls.`);
+
 export const forbiddenStepsGone = lines(
   "forbiddenSteps: false is no longer read.",
-  'Name each rule whose forbidden calls are not tried, with the reason: leftOut: { forbiddenCalls: { "<rule>": "<why>" } }.',
+  'Name each rule whose forbidden calls the code lets through, with the reason: leftOut: { forbiddenCalls: { "<rule>": "<why>" } }.',
 );
 
 export const factLeftOut = (fact: string, why: string): string => `the fact ${fact} is left out: ${why}`;

@@ -56,12 +56,12 @@ A model may declare a fact that no state it reaches holds, because it stands for
 
 ## Which tests exist
 
-- **For rules,** each step in Maude's search graph of the model is one test. The test reaches the step by the shortest path from the start, and it is named after the calls on that path.
+- **For rules,** each step in Maude's search graph of the model is one test. The test reaches the step by the shortest path from the start, or by another path when that one needs a rule without a function, and it is named after the calls on that path.
 - **For operators,** there is one test for each input the model can list: every reachable state for an argument that is a state, and every constant for an argument of another sort. The returned value is compared with what Maude reduces the application to. In a state that an operator returns, an empty list equals a fact that is left out. A result that is not a state is compared in order.
 - **A step can be reached with different values.** When a rule fires on one state with several sets of values, each set is one test, even when all of them lead to the same state.
-- **For calls the model forbids,** there is one test for each call that is no step from a reachable state. The candidates are every rule with every combination of the values its variables take anywhere in the model, and of the constants the model declares for the sort of each variable, so a value no step ever uses is tried too. Only the variables your function takes are combined and named, so `reserveBook(member)` is tried as `member-reserves(ben)` although the rule also binds `OTHER`. The test replays the shortest path to the state, reads the state, makes the call, and reads the state again: it passes when the two reads are equal. The first read is copied, so a function that changes a list the reader handed out is caught, and every fact seen before or after the call is compared. The function may throw or return, and an error it throws is not reported. A call is left out when another rule with the same function reference in the table allows the same arguments in that state. A state whose path needs a rule without an entry has no such tests. These tests are named `refuses <call> after <path>`, or `refuses <call> in the start state`.
+- **For calls the model forbids,** there is one test for each call that is no step from a reachable state. The candidates are every rule with every combination of the values its variables take anywhere in the model, and of the constants the model declares for the sort of each variable, so a value no step ever uses is tried too. Only the variables your function takes are combined and named, so `reserveBook(member)` is tried as `member-reserves(ben)` although the rule also binds `OTHER`. The test replays the shortest path to the state, reads the state, makes the call, and reads the state again: it passes when the two reads are equal. The first read is copied, so a function that changes a list the reader handed out is caught, and every fact seen before or after the call is compared. The function may throw or return, and an error it throws is not reported. A call is left out when another rule with the same function reference in the table allows the same arguments in that state. A state that is reached only through a rule without an entry has no such tests. These tests are named `refuses <call> after <path>`, or `refuses <call> in the start state`.
 - **A step the reader cannot see** is skipped. When the reader returns none of the facts a step changes, the comparison would pass whatever the code did, so the test is skipped with a message that names those facts.
-- **A rule that fires and has no entry** fails, unless [`leftOut`](#what-is-left-out) gives the reason. The steps of other rules whose path needs it are counted in one skipped test for each of those rules. This holds as soon as the table has `start`, a rule, or a reader.
+- **A rule that fires and has no entry** fails, unless [`leftOut`](#what-is-left-out) gives the reason. The steps of other rules that no path without it reaches are counted in one skipped test for each of those rules. This holds as soon as the table has `start`, a rule, or a reader.
 - **One more test** checks the reader in every start of the model. It fails when the reader leaves out a fact nobody explained.
 - **A placeholder** from a generated file, `notWrittenYet()`, makes the tests that reach it skipped. With `SPEC_PROOF_REQUIRED=1` they fail.
 
@@ -85,7 +85,7 @@ A request is recognised in the left-hand side of a rule when its arguments are v
 
 ## What is left out
 
-A test that disagrees with the model can be made green by comparing less. So these have to be named, with the reason: a fact the reader does not return, a rule that fires and has no function, and the forbidden calls of a rule that you do not want tried.
+A test that disagrees with the model can be made green by comparing less. So these have to be named, with the reason: a fact the reader does not return, a rule that fires and has no function, and the forbidden calls of a rule that the code lets through.
 
 ```ts
 testModel(
@@ -107,9 +107,9 @@ testModel(
 |---|---|
 | `facts` | a fact of the model that the reader does not return |
 | `rules` | a rule that has no function in the table. A rule that never fires here may be named too, for [`spec-proof replayed`](/spec-proof/reference/replayed/) |
-| `forbiddenCalls` | the calls of one rule that the model forbids |
+| `forbiddenCalls` | the calls of one rule that the model forbids. They are still made, until one of them changes the state |
 
-Each entry is one skipped test that shows its reason. An entry fails when its reason is empty, when it names nothing in the model, or when nothing is left out any more. An operator that is missing from a table needs no reason, and neither does a rule that never fires here. A rule that has a function and is reached only through a left-out rule is not replayed, and only a skipped test says so. [`spec-proof replayed`](/spec-proof/reference/replayed/) finds both over all your tests.
+Each entry is one skipped test that shows its reason. An entry fails when its reason is empty, when it names nothing in the model, or when nothing is left out any more. For `forbiddenCalls` that is also when the code refuses every one of the calls. An operator that is missing from a table needs no reason, and neither does a rule that never fires here. A rule that has a function and is reached only through a left-out rule is not replayed, and only a skipped test says so. [`spec-proof replayed`](/spec-proof/reference/replayed/) finds both over all your tests.
 
 A reader has to return at least one fact of the model, whatever `leftOut` says: a test that compares nothing tests nothing.
 
@@ -269,6 +269,13 @@ The model forbids no call of "door-opens" that this table could try, so there is
 Remove "door-opens" from leftOut.forbiddenCalls.
 ```
 
+The code refuses every forbidden call that `leftOut` says it lets through:
+
+```text
+The code refuses every call of "door-opens" that the model forbids, so the two agree and there is nothing to leave out.
+Remove "door-opens" from leftOut.forbiddenCalls.
+```
+
 The table holds operators only, so there is nothing to leave out:
 
 ```text
@@ -280,7 +287,7 @@ The option of versions up to 0.4 that left out every forbidden call at once is r
 
 ```text
 forbiddenSteps: false is no longer read.
-Name each rule whose forbidden calls are not tried, with the reason: leftOut: { forbiddenCalls: { "<rule>": "<why>" } }.
+Name each rule whose forbidden calls the code lets through, with the reason: leftOut: { forbiddenCalls: { "<rule>": "<why>" } }.
 ```
 
 ### The reader

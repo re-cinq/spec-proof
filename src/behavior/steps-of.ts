@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { namesIn } from "../check/check-spec.js";
 import { enforce } from "../enforce.js";
-import { equationsOf, factsDeclared, isWord, operatorsOf, rulesOf, statementsOf, type Operator } from "../lint/declarations.js";
+import { equationsOf, factName, factsDeclared, factSorts, isWord, operatorsOf, rulesOf, statementsOf, type Operator } from "../lint/declarations.js";
 import { enforceImportsCurrent, fetchedCommits } from "../imports/fetch-imports.js";
 import { loadedSources } from "../maude/loaded-sources.js";
 import { KERNEL_FOLDER, resultOf, runMaude, streamMaudeLines } from "../maude/run-maude.js";
@@ -306,7 +306,7 @@ function read(model: Model) {
   );
   const sortOf = (label: string): Record<string, string> => Object.assign({}, ...walked.map(({ sorts }) => sorts.get(label) ?? {})) as Record<string, string>;
   const constants = constantsOf(model, operatorsOf(statements), labels.flatMap((label) => Object.values(sortOf(label))));
-  const declaredFacts = factsDeclared(statements.filter(({ file }) => !inKernel(file))).map(({ name }) => name);
+  const declaredFacts = factsDeclared(statements.filter(({ file }) => !inKernel(file)), factSorts(statements)).map(factName);
   const fresh = {
     fetched,
     declaredFacts,

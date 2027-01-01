@@ -11,6 +11,7 @@ import {
   leftOutUnknown,
   leftOutUnused,
   leftOutWithoutReason,
+  everyCallRefused,
   noCallsLeftOut,
   maudeRequired,
   operatorThrew,
@@ -752,6 +753,14 @@ describe("noCallsLeftOut", () => {
   });
 });
 
+describe("everyCallRefused", () => {
+  it("says the code refuses every forbidden call of door-opens", () => {
+    expect(everyCallRefused("door-opens")).toEqual(
+      'The code refuses every call of "door-opens" that the model forbids, so the two agree and there is nothing to leave out.\nRemove "door-opens" from leftOut.forbiddenCalls.',
+    );
+  });
+});
+
 describe("leftOutUnused", () => {
   it("says leftOut.rules.member-borrows leaves nothing out, since this table tests no rule", () => {
     expect(leftOutUnused("rules", "member-borrows")).toEqual("leftOut.rules.member-borrows leaves nothing out, since this table tests no rule.\nRemove it.");
@@ -761,7 +770,7 @@ describe("leftOutUnused", () => {
 describe("forbiddenStepsGone", () => {
   it("says forbiddenSteps: false is no longer read and shows leftOut.forbiddenCalls", () => {
     expect(forbiddenStepsGone).toEqual(
-      'forbiddenSteps: false is no longer read.\nName each rule whose forbidden calls are not tried, with the reason: leftOut: { forbiddenCalls: { "<rule>": "<why>" } }.',
+      'forbiddenSteps: false is no longer read.\nName each rule whose forbidden calls the code lets through, with the reason: leftOut: { forbiddenCalls: { "<rule>": "<why>" } }.',
     );
   });
 });

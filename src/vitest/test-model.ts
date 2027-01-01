@@ -5,6 +5,7 @@ import {
   callsLeftOut,
   callText,
   differs,
+  everyCallRefused,
   factLeftOut,
   factNotLeftOut,
   factSometimesRead,
@@ -35,6 +36,7 @@ import {
   THE_READER,
 } from "../behavior/messages.js";
 import { isAsked } from "../behavior/asked.js";
+import { aroundUnusable, statesBefore } from "../behavior/ways-around.js";
 import { forbiddenCalls } from "../behavior/forbidden-calls.js";
 import { callArguments, offeredFor, parametersOf, type AnyFunction } from "../behavior/parameter-names.js";
 import { bagOf, entriesOf, frozen, sameBag, SOUP_SORTS, spelled, type PlainState, type PlainValue } from "../behavior/plain-value.js";
@@ -170,13 +172,6 @@ async function walk({ given, path, told }: Walk, table: FunctionTable, readState
 const changedBy = (before: PlainState, after: PlainState): string[] =>
   [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((fact) => !sameBag(entriesOf(before, fact), entriesOf(after, fact)));
 
-/** From a step to the state the model is in right before its last call. */
-function statesBefore(model: ModelSteps): (step: Step) => PlainState {
-  const stateAt = new Map(model.states.map(({ start, told, state }) => [`${start} ${told}`, state]));
-
-  return ({ start, path }) => stateAt.get(`${start} ${path.slice(0, -1).map(toldCall).join(", ")}`) ?? {};
-}
-
 /** Gives back the facts the step was compared on. */
 async function replay(step: Step, before: PlainState, table: FunctionTable, readState: ReadState, facts: Registration): Promise<string[]> {
   const { model, reasons, mutated } = facts;
@@ -199,8 +194,8 @@ async function replay(step: Step, before: PlainState, table: FunctionTable, read
 const frozenRead = (read: Record<string, unknown[]>): Record<string, unknown[]> =>
   Object.fromEntries(Object.entries(read).map(([fact, entries]) => [fact, entries.map(frozen)]));
 
-/** A refusal may be a thrown error or a plain return: what counts is that the state stays as it was. */
-async function refuse(state: StateReached, call: RuleCall, table: FunctionTable, readState: ReadState, facts: Readable): Promise<void> {
+/** What a forbidden call changed, or nothing. A refusal may be a thrown error or a plain return: what counts is that the state stays as it was. */
+async function changedByForbidden(state: StateReached, call: RuleCall, table: FunctionTable, readState: ReadState, facts: Readable): Promise<string | undefined> {
   const { atStart } = await walk(state, table, readState, facts);
   const seenBefore = frozenRead(observedIn(atStart, await factsRead(readState, facts)));
   const forbidden = table[call.rule] as AnyFunction;
@@ -217,10 +212,15 @@ async function refuse(state: StateReached, call: RuleCall, table: FunctionTable,
   const before = observedIn(seenAfter, seenBefore);
   const after = observedIn(seenBefore, seenAfter);
 
-  enforce(
-    !differs(before as PlainState, after),
-    forbiddenStepChanged({ call: callText(nameOf(forbidden, call.rule), args), step: toldCall(call), after: state.told }, before, after),
-  );
+  return differs(before as PlainState, after)
+    ? forbiddenStepChanged({ call: callText(nameOf(forbidden, call.rule), args), step: toldCall(call), after: state.told }, before, after)
+    : undefined;
+}
+
+async function refuse(...forbidden: Parameters<typeof changedByForbidden>): Promise<void> {
+  const change = await changedByForbidden(...forbidden);
+
+  enforce(change === undefined, change ?? "");
 }
 
 const refusalName = (call: RuleCall, { told }: StateReached): string => `refuses ${toldCall(call)} ${told === "" ? "in the start state" : `after ${told}`}`;
@@ -305,13 +305,15 @@ function registrationOf(model: ModelSteps, located: Located, table: FunctionTabl
   const broken = (key: string): boolean => brokenKeys.has(key);
   const usable = (key: string): boolean => Object.hasOwn(table, key) && !broken(key);
 
+  const walked = aroundUnusable(model, usable);
+
   return {
-    model,
+    model: walked,
     readable,
     located,
     table,
     reader: readState ?? (() => ({})),
-    stateBefore: statesBefore(model),
+    stateBefore: statesBefore(walked),
     leftOut,
     reasons: { facts: reasonsFor("facts"), rules: reasonsFor("rules"), forbiddenCalls: reasonsFor("forbiddenCalls") },
     problems,
@@ -464,8 +466,24 @@ function registerSteps(registration: Registration, label: string): void {
   unreplayed.forEach((count, missing) => it.skip(stepsNotReplayed(count, missing), () => undefined));
 }
 
+const EVERY_CALL_MS = 60_000;
+
+/** Skips at the first call the code lets through, which is what the reason is for, and fails when it refuses them all. */
+async function findCallGoingThrough(registration: Registration, label: string, asked: Refusal[]): Promise<void> {
+  const { table, reader } = registration;
+
+  for (const { state, call } of asked) {
+    const change = await changedByForbidden(state, call, table, reader, registration);
+
+    if (change !== undefined) {
+      throw new Skipped(change);
+    }
+  }
+  throw new Error(everyCallRefused(label));
+}
+
 function registerRefusals(registration: Registration, label: string, refusals: Refusal[]): void {
-  const { located, table, reader, reasons } = registration;
+  const { located, table, reader, reasons, mutated } = registration;
   const asked = refusals.filter((refusal) => refusal.asked);
   const unasked = refusals.length - asked.length;
   const why = reasons.forbiddenCalls.get(label);
@@ -473,7 +491,7 @@ function registerRefusals(registration: Registration, label: string, refusals: R
   if (why === undefined) {
     asked.forEach(({ state, call }) => it(refusalName(call, state), orSkipped(() => refuse(state, call, table, reader, registration))));
   } else if (asked.length > 0) {
-    it.skip(callsLeftOut(label, asked.length, why), () => undefined);
+    it.skipIf(mutated)(callsLeftOut(label, asked.length, why), orSkipped(() => findCallGoingThrough(registration, label, asked)), EVERY_CALL_MS);
   }
   if (unasked > 0) {
     it.skip(notAsked(label, unasked, located.requests), () => undefined);

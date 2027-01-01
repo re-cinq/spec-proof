@@ -55,7 +55,7 @@ describe("replayedText for the folder /project", () => {
       "  fact glow  FRONT: nobody looks",
       "Left out by one test and covered by another:",
       "  rule lights  FRONT: no switch",
-      "Forbidden calls that are not tried:",
+      "Forbidden calls that are left out:",
       "  mends  FRONT: idempotent",
       "2 of 3 rules replayed, 1 left out with a reason, 0 unexplained",
     ]);
