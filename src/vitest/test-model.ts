@@ -178,14 +178,16 @@ function statesBefore(model: ModelSteps): (step: Step) => PlainState {
 }
 
 /** Gives back the facts the step was compared on. */
-async function replay(step: Step, before: PlainState, table: FunctionTable, readState: ReadState, facts: Readable): Promise<string[]> {
-  const { model } = facts;
+async function replay(step: Step, before: PlainState, table: FunctionTable, readState: ReadState, facts: Registration): Promise<string[]> {
+  const { model, reasons, mutated } = facts;
   const { atStart, last } = await walk(step, table, readState, facts);
   const read = observedIn(atStart, await factsRead(readState, facts));
+  const stale = Object.keys(read).find((fact) => reasons.facts.has(fact) && !Object.hasOwn(atStart, fact));
   const rule = step.path.at(-1)?.rule ?? "";
   const where = model.rules.find(({ label }) => label === rule)?.where ?? "";
   const changed = changedBy(before, step.expected);
 
+  enforce(mutated || stale === undefined, factNotLeftOut(nameOf(readState, THE_READER), stale ?? ""));
   enforce(!differs(step.expected, read), stateMismatch({ call: last, step: step.path.length, of: step.path.length, told: step.told, rule, where }, step.expected, read));
   if (changed.length > 0 && !changed.some((fact) => Object.hasOwn(read, fact))) {
     throw new Skipped(stepNotCompared(nameOf(readState, THE_READER), changed));
@@ -295,7 +297,7 @@ function registrationOf(model: ModelSteps, located: Located, table: FunctionTabl
   const mutated = isMutantRun(process.env);
   const leftOut: LeftOut = rulesTested ? located.leftOut : {};
   const readable = [...new Set([...model.facts, ...declaredFactsOf(located)])];
-  const leftOutMistakes = leftOutProblems(model, table, located.leftOut, readable);
+  const leftOutMistakes = leftOutProblems(model, table, located.leftOut, readable, rulesTested);
   const mistaken = new Set(leftOutMistakes.map(({ key }) => key));
   const reasonsFor = (kind: keyof LeftOut): Map<string, string> => new Map(Object.entries(leftOut[kind] ?? {}).filter(([name]) => !mistaken.has(leftOutKey(kind, name))));
   const problems = [...tableProblems(model, table, readState !== undefined), ...(mutated ? [] : leftOutMistakes)];

@@ -158,6 +158,30 @@ describe("runReplayed", () => {
     ]);
   });
 
+  it("counts 2 facts lamp, each with its own place and statement, for two models that declare one each", () => {
+    const lampModel = (module: string, statement: string): string => {
+      const folder = freshFolder();
+      const model = join(folder, "model.maude");
+      const body = [`  *** @stmt ${statement}`, "  op lamp : -> Fact [ctor] .", `  rl [${module.toLowerCase()}-moves] : lamp => lamp .`];
+
+      writeFileSync(join(folder, "porch.md"), readFileSync("src/vitest/fixtures/porch.md"));
+      writeFileSync(model, ["*** @spec porch porch.md", `mod ${module} is`, "  including SOUP .", ...body, "endm", ""].join("\n"));
+
+      return model;
+    };
+    const porch = lampModel("PORCH", "P1 @cfc8e41f");
+    const shed = lampModel("SHED", "P2 @df20c761");
+    const { facts, unexplainedFacts } = runReplayed({ files: [porch, shed], command: recording(["porch-moves"], [], porch) });
+
+    expect({ facts, unexplainedFacts }).toEqual({
+      facts: 2,
+      unexplainedFacts: [
+        { name: "lamp", file: porch, line: 5, statements: ["porch:P1"] },
+        { name: "lamp", file: shed, line: 5, statements: ["porch:P2"] },
+      ],
+    });
+  });
+
   it.each([
     ["no-such-name", "matches no test"],
     ["facts the code does not read", "keeps only the facts test"],

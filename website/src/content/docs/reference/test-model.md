@@ -109,7 +109,9 @@ testModel(
 | `rules` | a rule that has no function in the table. A rule that never fires here may be named too, for [`spec-proof replayed`](/spec-proof/reference/replayed/) |
 | `forbiddenCalls` | the calls of one rule that the model forbids |
 
-Each entry is one skipped test that shows its reason. An entry fails when its reason is empty, when it names nothing in the model, or when nothing is left out any more. An operator that is missing from a table needs no reason. Neither does a rule that never fires here, or one that is reached only through a left-out rule: [`spec-proof replayed`](/spec-proof/reference/replayed/) finds those over all your tests.
+Each entry is one skipped test that shows its reason. An entry fails when its reason is empty, when it names nothing in the model, or when nothing is left out any more. An operator that is missing from a table needs no reason, and neither does a rule that never fires here. A rule that has a function and is reached only through a left-out rule is not replayed, and only a skipped test says so. [`spec-proof replayed`](/spec-proof/reference/replayed/) finds both over all your tests.
+
+A reader has to return at least one fact of the model, whatever `leftOut` says: a test that compares nothing tests nothing.
 
 **"The model and the code disagree" is no reason.** One of the two is wrong: correct it. Good reasons say that the code does not hold the fact, or that another program does the step.
 
@@ -233,7 +235,7 @@ Give a function that does this step, or say why there is none: leftOut: { rules:
 
 ### What is left out, and wrongly
 
-Each of these is a failing test named after the entry, such as `leftOut.facts.refusd`. A left-out fact that the reader does return, and a fact it returns after some starts and not after others, fail the test `facts the code does not read`.
+Each of these is a failing test named after the entry, such as `leftOut.facts.refusd`. A left-out fact that the reader does return, and a fact it returns after some starts and not after others, fail the test `facts the code does not read`. One that the reader returns only after some step fails that step.
 
 ```text
 "refusd" is left out in leftOut.facts and is no fact of the model.
@@ -265,6 +267,13 @@ Remove one of the two.
 ```text
 The model forbids no call of "door-opens" that this table could try, so there is nothing to leave out.
 Remove "door-opens" from leftOut.forbiddenCalls.
+```
+
+The table holds operators only, so there is nothing to leave out:
+
+```text
+leftOut.rules.member-borrows leaves nothing out, since this table tests no rule.
+Remove it.
 ```
 
 The option of versions up to 0.4 that left out every forbidden call at once is refused:

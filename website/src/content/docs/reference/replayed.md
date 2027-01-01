@@ -25,7 +25,7 @@ One test rarely fires every rule: a check file that loads several models holds m
 
 ## What counts as replayed
 
-A rule is replayed when at least one of its steps ran, passed and was compared: the reader returned a fact the step changes, or the step changes none. A fact is compared when the reader returned it in such a step. A test that is filtered out or skipped counts for nothing, and so does a test of a model that loads none of the files you gave.
+A rule is replayed when at least one of its steps ran, passed and was compared: the reader returned a fact the step changes, or the step changes none. A fact is compared when the reader returned it in such a step. A test that is filtered out or skipped counts for nothing, and a test says nothing of a rule or a fact whose file its check file does not load.
 
 The facts of a model are the operators its files declare with the range `Fact`. One that the model never reaches stands for what must never happen: return it from a [reader](/spec-proof/reference/test-model/#how-values-of-the-model-look-in-javascript), and a test fails when the code gets there.
 
@@ -60,7 +60,7 @@ The words after a rule or a fact in the first two blocks are the [statements](/s
 
 ## What it does not tell
 
-It says that a rule is put to the code, not that every case of it is. [`spec-proof mutants`](/spec-proof/reference/mutants/) shows whether the tests depend on its guards. Statements that are no rule, such as an invariant or a saying, are judged by [`check`](/spec-proof/concepts/the-check-file/) alone.
+It says that a rule is put to the code, not that every case of it is. [`spec-proof mutants`](/spec-proof/reference/mutants/) shows whether the tests depend on its guards. Invariants and sayings are judged by [`check`](/spec-proof/concepts/the-check-file/) alone.
 
 ## How the tests report
 

@@ -259,6 +259,8 @@ export const leftOutUnknown = (kind: string, name: string, known: string[]): str
 export const leftOutWithoutReason = (kind: string, name: string): string =>
   lines(`leftOut.${kind}.${name} gives no reason.`, "Say why the code cannot be compared here; a model and a code that disagree are no reason: one of them is wrong.");
 
+export const leftOutUnused = (kind: string, name: string): string => lines(`leftOut.${kind}.${name} leaves nothing out, since this table tests no rule.`, "Remove it.");
+
 export const ruleNotLeftOut = (rule: string): string => lines(`The table has a function for "${rule}", and leftOut.rules says it is left out.`, "Remove one of the two.");
 
 export const noCallsLeftOut = (rule: string): string =>

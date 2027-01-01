@@ -6,6 +6,7 @@ import {
   forbiddenStepChanged,
   forbiddenStepsGone,
   leftOutUnknown,
+  leftOutUnused,
   leftOutWithoutReason,
   noCallsLeftOut,
   maudeRequired,
@@ -675,6 +676,34 @@ describe("testModel with a mistake in leftOut", () => {
   });
 });
 
+describe("testModel with a fact left out that the reader returns only after some step", () => {
+  it("fails the steps that expect refused entries with factNotLeftOut", () => {
+    const refusing = stepsOf(LIBRARY)
+      .steps.filter(({ expected }) => expected.refused !== undefined)
+      .map(({ path, told }) => ({ name: oneStepAfter(path.at(-1)?.rule ?? "", told), message: factNotLeftOut("readRefusedOnceAsked", "refused") }));
+
+    expect(byName(failuresOf("left-out-read-after-step"))).toEqual(byName(refusing));
+  });
+});
+
+describe("testModel with a valid leftOut entry for a table of operators only", () => {
+  it("fails one test with leftOutUnused for the fact refused, the rule member-borrows and the calls of member-returns", () => {
+    expect(leftOutFailuresOf("operators-only-unused-left-out")).toEqual(
+      byName([
+        { name: under("leftOut.facts.refused"), message: leftOutUnused("facts", "refused") },
+        { name: under("leftOut.rules.member-borrows"), message: leftOutUnused("rules", "member-borrows") },
+        { name: under("leftOut.forbiddenCalls.member-returns"), message: leftOutUnused("forbiddenCalls", "member-returns") },
+      ]),
+    );
+  });
+});
+
+describe("testModel with a refused function whose rule is in leftOut.forbiddenCalls", () => {
+  it('fails only the test member-reserves for the parameter "who"', () => {
+    expect(failuresOf("parameter-who-calls-left-out").map(({ name }) => name)).toEqual([under("member-reserves")]);
+  });
+});
+
 describe("testModel with SPEC_PROOF_REQUIRED=1", () => {
   let required: Map<string, CaseReport>;
 
@@ -717,7 +746,7 @@ describe("testModel under spec-proof mutants", () => {
 
   beforeAll(() => {
     const here = process.cwd();
-    const cases = ["start-only.case", "reader-without-refused.case", "left-out-unknown.case", "left-out-function.case", "left-out-read-fact.case"];
+    const cases = ["start-only.case", "reader-without-refused.case", "left-out-unknown.case", "left-out-function.case", "left-out-read-fact.case", "left-out-read-after-step.case", "operators-only-unused-left-out.case"];
 
     mutated = runCases({ SPEC_PROOF_MODEL_FROM: here, SPEC_PROOF_MODEL_TO: here }, cases);
   }, 60_000);
@@ -738,6 +767,14 @@ describe("testModel under spec-proof mutants", () => {
     const failed = ["left-out-unknown", "left-out-function", "left-out-read-fact"].map((caseName) => countsOf(testsIn(caseName)).failed);
 
     expect(failed).toEqual([0, 0, 0]);
+  });
+
+  it("counts 0 failed when refused is left out and returned only after some step", () => {
+    expect(countsOf(testsIn("left-out-read-after-step")).failed).toEqual(0);
+  });
+
+  it("counts 0 failed for a valid leftOut entry of a table of operators only", () => {
+    expect(countsOf(testsIn("operators-only-unused-left-out")).failed).toEqual(0);
   });
 });
 

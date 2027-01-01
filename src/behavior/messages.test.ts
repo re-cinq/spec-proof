@@ -9,6 +9,7 @@ import {
   forbiddenStepChanged,
   forbiddenStepsGone,
   leftOutUnknown,
+  leftOutUnused,
   leftOutWithoutReason,
   noCallsLeftOut,
   maudeRequired,
@@ -748,6 +749,12 @@ describe("noCallsLeftOut", () => {
     expect(noCallsLeftOut("door-opens")).toEqual(
       'The model forbids no call of "door-opens" that this table could try, so there is nothing to leave out.\nRemove "door-opens" from leftOut.forbiddenCalls.',
     );
+  });
+});
+
+describe("leftOutUnused", () => {
+  it("says leftOut.rules.member-borrows leaves nothing out, since this table tests no rule", () => {
+    expect(leftOutUnused("rules", "member-borrows")).toEqual("leftOut.rules.member-borrows leaves nothing out, since this table tests no rule.\nRemove it.");
   });
 });
 

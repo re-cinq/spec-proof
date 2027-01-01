@@ -53,45 +53,54 @@ const byName = (left: Reasoned, right: Reasoned): number => left.name.localeComp
 
 const byModule = (left: Reason, right: Reason): number => left.module.localeCompare(right.module) || left.why.localeCompare(right.why);
 
-function reasonedBy(records: ReplayRecord[], kind: keyof ReplayRecord["leftOut"]): Reasoned[] {
-  const given = records.flatMap(({ module, leftOut }) => Object.entries(leftOut[kind]).map(([name, why]) => ({ name, module, why })));
-
-  return [...new Set(given.map(({ name }) => name))]
-    .map((name) => {
-      const own = given.filter((each) => each.name === name).map(({ module, why }) => ({ module, why }));
-      const once = new Map(own.map((reason) => [JSON.stringify(reason), reason]));
-
-      return { name, reasons: [...once.values()].sort(byModule) };
-    })
-    .sort(byName);
+/** One rule or one fact, held against the records of the tests that load its file. */
+interface Judged<Part> extends Reasoned {
+  part: Part;
+  kind: LeftOutPart["kind"];
+  covered: boolean;
+  forbidden: Reason[];
 }
 
-export function replayedReport({ rules, facts }: Given, allRecords: ReplayRecord[]): ReplayedReport {
-  const givenFiles = new Set([...rules, ...facts].map(({ file }) => resolve(file)));
-  const records = allRecords.filter(({ files }) => files.some((file) => givenFiles.has(file)));
-  const labels = new Set(rules.map(({ label }) => label));
-  const factNames = new Set(facts.map(({ name }) => name));
-  const replayed = new Set(records.flatMap((record) => record.replayed).filter((label) => labels.has(label)));
-  const compared = new Set(records.flatMap((record) => record.facts).filter((fact) => factNames.has(fact)));
-  const leftRules = reasonedBy(records, "rules").filter(({ name }) => labels.has(name));
-  const leftFacts = reasonedBy(records, "facts").filter(({ name }) => factNames.has(name));
-  const leftParts = [
-    ...leftRules.map((part) => ({ kind: "rule" as const, ...part, covered: replayed.has(part.name) })),
-    ...leftFacts.map((part) => ({ kind: "fact" as const, ...part, covered: compared.has(part.name) })),
-  ].sort(byName);
+function reasonsFor(records: ReplayRecord[], kind: keyof ReplayRecord["leftOut"], name: string): Reason[] {
+  const given = records.flatMap(({ module, leftOut }) =>
+    Object.entries(leftOut[kind])
+      .filter(([left]) => left === name)
+      .map(([, why]) => ({ module, why })),
+  );
+
+  return [...new Map(given.map((reason) => [JSON.stringify(reason), reason])).values()].sort(byModule);
+}
+
+function judge<Part extends { file: string }>(kind: LeftOutPart["kind"], name: string, part: Part, records: ReplayRecord[]): Judged<Part> {
+  const own = records.filter(({ files }) => files.includes(resolve(part.file)));
+  const covered = own.some((record) => (kind === "rule" ? record.replayed : record.facts).includes(name));
+  const forbidden = kind === "rule" ? reasonsFor(own, "forbiddenCalls", name) : [];
+
+  return { part, kind, name, covered, reasons: reasonsFor(own, `${kind}s`, name), forbidden };
+}
+
+const coveredNames = <Part>(parts: Judged<Part>[]): string[] => parts.filter(({ covered }) => covered).map(({ name }) => name).sort();
+
+const unexplainedAmong = <Part>(parts: Judged<Part>[]): Part[] => parts.filter(({ covered, reasons }) => !covered && reasons.length === 0).map(({ part }) => part);
+
+export function replayedReport({ rules, facts }: Given, records: ReplayRecord[]): ReplayedReport {
+  const judgedRules = rules.map((rule) => judge("rule", rule.label, rule, records));
+  const judgedFacts = facts.map((fact) => judge("fact", fact.name, fact, records));
+  const leftParts = [...judgedRules, ...judgedFacts].filter(({ reasons }) => reasons.length > 0).sort(byName);
   const partsCovered = (wanted: boolean): LeftOutPart[] => leftParts.filter(({ covered }) => covered === wanted).map(({ kind, name, reasons }) => ({ kind, name, reasons }));
-  const explainedRules = new Set(leftRules.map(({ name }) => name));
-  const explainedFacts = new Set(leftFacts.map(({ name }) => name));
 
   return {
     rules: rules.length,
-    replayed: [...replayed].sort(),
-    unexplained: rules.filter(({ label }) => !replayed.has(label) && !explainedRules.has(label)),
+    replayed: coveredNames(judgedRules),
+    unexplained: unexplainedAmong(judgedRules),
     facts: facts.length,
-    compared: [...compared].sort(),
-    unexplainedFacts: facts.filter(({ name }) => !compared.has(name) && !explainedFacts.has(name)),
+    compared: coveredNames(judgedFacts),
+    unexplainedFacts: unexplainedAmong(judgedFacts),
     leftOutEverywhere: partsCovered(false),
     coveredElsewhere: partsCovered(true),
-    forbiddenCalls: reasonedBy(records, "forbiddenCalls").filter(({ name }) => labels.has(name)),
+    forbiddenCalls: judgedRules
+      .filter(({ forbidden }) => forbidden.length > 0)
+      .map(({ name, forbidden }) => ({ name, reasons: forbidden }))
+      .sort(byName),
   };
 }
