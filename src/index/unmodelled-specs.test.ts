@@ -71,13 +71,32 @@ describe("unmodelledSpecs", () => {
   it.each([
     "lending/README.md",
     "lending/ReadMe.md",
-    "overview.md",
+    "README.md",
+    "ReadMe.md",
     "imports/floor/spec.md",
     "node_modules/shelves/spec.md",
     "lending/node_modules/shelves/spec.md",
     "lending/notes.txt",
   ])("reports nothing for %s, which is not a spec", (file) => {
     const { folder } = project({ [`specs/${file}`]: "" });
+
+    expect(unmodelledSpecs(folder)).toEqual([]);
+  });
+
+  it("reports overview.md, a spec directly in the folder", () => {
+    const { folder } = project({ "specs/overview.md": "" });
+
+    expect(unmodelledSpecs(folder)).toEqual([unmodelled(folder, "overview.md")]);
+  });
+
+  it("reports nothing when the top check.maude loads a top spec.maude that names overview.md", () => {
+    const { folder } = project({ "specs/overview.md": "", "specs/spec.maude": MODEL("overview.md"), "specs/check.maude": CHECK("spec.maude") });
+
+    expect(unmodelledSpecs(folder)).toEqual([]);
+  });
+
+  it("reports nothing when notModelled leaves out specs/overview.md with a reason", () => {
+    const { folder } = project({ "specs/overview.md": "" }, leftOut("specs/overview.md"));
 
     expect(unmodelledSpecs(folder)).toEqual([]);
   });
@@ -245,11 +264,11 @@ describe("unmodelledSpecs", () => {
     ]);
   });
 
-  it.each(["specs/lending/gone.md", "specs/lend/", "specs/lending", "specs/lending/README.md", "specs/overview.md", "specs/imports/"])(
+  it.each(["specs/lending/gone.md", "specs/lend/", "specs/lending", "specs/lending/README.md", "specs/README.md", "specs/imports/"])(
     "reports that notModelled %s names no spec",
     (path) => {
       const { root, folder } = project(
-        { ...MODELLED_LENDING, "specs/lending/README.md": "", "specs/overview.md": "", "specs/imports/floor/spec.md": "" },
+        { ...MODELLED_LENDING, "specs/lending/README.md": "", "specs/README.md": "", "specs/imports/floor/spec.md": "" },
         leftOut(path),
       );
 

@@ -244,7 +244,7 @@ It also writes `<folder>/exports.maude`, the file through which another reposito
 
 With `--check` nothing is written. A missing `all.maude` or `exports.maude`, or one that is not what `index` would write, prints one `stale-index` finding and exits 1; current ones print nothing and exit 0.
 
-`--check` also prints one `spec-without-model` finding, and exits 1, for each spec below the folder that no model states. This is on unless [`spec-proof.json`](/spec-proof/reference/spec-proof-json/#everyspecmodelled) turns it off or names the spec with a reason.
+`--check` also prints one `spec-without-model` finding, and exits 1, for each spec in the folder that no model states. This is on unless [`spec-proof.json`](/spec-proof/reference/spec-proof-json/#everyspecmodelled) turns it off or names the spec with a reason.
 
 ## vocabulary
 

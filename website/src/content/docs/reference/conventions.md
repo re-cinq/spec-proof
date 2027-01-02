@@ -65,7 +65,7 @@ Modules in a folder named `vocabulary` only name things: sorts, facts, helper op
 
 ## The generated index
 
-`spec-proof index <folder>` writes `<folder>/all.maude`, which loads the `check.maude` of every model under the folder, a model after the models it loads. Never edit it: `lint` reports it as `stale-index` when it is out of date, and `lint --fix` rewrites it. An `all.maude` that does not start with the generated line, the kernel's or a vocabulary's, is hand-written and left alone. `index --check` also reports a spec below the folder that no model states. See [`index`](/spec-proof/reference/cli/#index).
+`spec-proof index <folder>` writes `<folder>/all.maude`, which loads the `check.maude` of every model under the folder, a model after the models it loads. Never edit it: `lint` reports it as `stale-index` when it is out of date, and `lint --fix` rewrites it. An `all.maude` that does not start with the generated line, the kernel's or a vocabulary's, is hand-written and left alone. `index --check` also reports a spec in the folder that no model states. See [`index`](/spec-proof/reference/cli/#index).
 
 ## Links to the spec
 

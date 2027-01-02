@@ -36,7 +36,7 @@ function filesBelow(folder: string): string[] {
     .sort();
 }
 
-const isSpec = (file: string): boolean => file.endsWith(".md") && file.includes("/") && basename(file).toLowerCase() !== "readme.md";
+const isSpec = (file: string): boolean => file.endsWith(".md") && basename(file).toLowerCase() !== "readme.md";
 
 function filesChecked(checkFiles: string[]): Set<string> {
   const seen = new Set<string>();
@@ -104,7 +104,7 @@ function idleEntryFindings(entries: Array<[string, string]>, { specs, models }: 
   });
 }
 
-/** The specs below a folder that no checked model states, and the entries of notModelled that no longer do anything. */
+/** The specs in a folder that no checked model states, and the entries of notModelled that no longer do anything. */
 export function unmodelledSpecs(folder: string): Finding[] {
   const root = projectRoot(folder);
   const { everySpecModelled, notModelled } = readCoverage(root);

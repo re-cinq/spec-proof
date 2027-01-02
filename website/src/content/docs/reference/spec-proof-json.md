@@ -29,15 +29,15 @@ A project that imports nothing and keeps the defaults needs no `spec-proof.json`
 
 ## everySpecModelled
 
-`links` reads only the specs that a model names, so a new spec that nobody modelled would pass it unseen. `spec-proof index --check <folder>` therefore reports every spec below the folder that no model states, and exits 1:
+`links` reads only the specs that a model names, so a new spec that nobody modelled would pass it unseen. `spec-proof index --check <folder>` therefore reports every spec in the folder that no model states, and exits 1:
 
 ```text
 specs/mails/spec.md:1  spec-without-model  no model states this spec: write its model, or name the file with a reason under notModelled in spec-proof.json
 ```
 
-A spec is a Markdown file in a folder below `<folder>`, however deep. A `README.md`, a file directly in `<folder>` and everything under `<folder>/imports/` are not specs.
+A spec is a Markdown file anywhere in `<folder>`, except a `README.md`, in capitals or not, and everything under `<folder>/imports/` or a `node_modules` folder.
 
-A model states a spec when it names it in its [`@spec` tag](/spec-proof/reference/link-tags/) and some `check.maude` below the folder loads that model, directly or through other files, because a model that no check loads proves nothing. A spec whose model no check loads is reported too, with the name of that model.
+A model states a spec when it names it in its [`@spec` tag](/spec-proof/reference/link-tags/) and some `check.maude` in the folder loads that model, directly or through other files, because a model that no check loads proves nothing. A spec whose model no check loads is reported too, with the name of that model. Only the given folder is read, so give the folder that holds all the models, the one `index` writes its files in, and not the folder of one model.
 
 Set `everySpecModelled` to `false` to turn the report off, for example while a repository with many specs gets its first models.
 

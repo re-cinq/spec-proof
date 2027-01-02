@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Breaking for a project that runs `spec-proof index --check`: it also reports `spec-without-model`, and exits 1, for each Markdown file in a folder below the given one that no model states, or that only a model no `check.maude` loads states. Before, a new spec that nobody modelled passed every command. `README.md` files, files directly in the folder and `imports/` are left alone.
+- Breaking for a project that runs `spec-proof index --check`: it also reports `spec-without-model`, and exits 1, for each Markdown file in the given folder, however deep, that no model states, or that only a model no `check.maude` loads states. Before, a new spec that nobody modelled passed every command. `README.md` files and everything under `imports/` or a `node_modules` folder are left alone.
 - New settings in `spec-proof.json`: `"everySpecModelled": false` turns this report off, and `"notModelled": { "<file or folder/>": "<reason>" }` leaves out single specs. An entry with no reason, one that names no spec, and one whose specs all have a model are reported as `not-modelled`.
 - `init` keeps the settings it does not know when it writes `spec-proof.json` again. Before, it kept only `specs` and `imports`.
 
