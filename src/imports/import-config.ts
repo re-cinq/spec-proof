@@ -59,8 +59,10 @@ const isReasons = (value: unknown): value is Record<string, string> =>
 export function readCoverage(root: string | undefined): Coverage {
   if (root === undefined) return { everySpecModelled: true, notModelled: {} };
   const file = join(root, CONFIG_FILE);
-  const { everySpecModelled = true, notModelled = {} } = readSettings(file);
+  const settings = readSettings(file);
+  const { everySpecModelled = true, notModelled = {} } = settings;
 
+  configOf(file, settings);
   enforce(typeof everySpecModelled === "boolean", `${file}: everySpecModelled is true or false`);
   enforce(isReasons(notModelled), `${file}: notModelled is of the form { "<file or folder/>": "<reason>" }`);
 

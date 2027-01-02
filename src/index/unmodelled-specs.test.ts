@@ -305,6 +305,23 @@ describe("unmodelledSpecs", () => {
 
     expect(() => unmodelledSpecs(folder)).toThrow(refusal(root, NOT_REASONS));
   });
+
+  it.each([
+    ["specs", { imports: [], everySpecModelled: false }],
+    ["imports", { specs: "specs", everySpecModelled: false }],
+  ])("refuses a spec-proof.json without %s", (_, settings) => {
+    const { root, folder } = project(LENDING_SPEC, settings);
+
+    expect(() => unmodelledSpecs(folder)).toThrow(
+      new Error(`${join(root, "spec-proof.json")} is not JSON of the form { "specs": "<folder>", "imports": ["<package>", ...] }`),
+    );
+  });
+
+  it("reports that notModelled docs/gone.md names no spec when the project root is the checked folder", () => {
+    const { root } = project(MODELLED_LENDING, leftOut("docs/gone.md"));
+
+    expect(unmodelledSpecs(root)).toEqual([wrongEntry(root, 'notModelled "docs/gone.md" names no spec')]);
+  });
 });
 
 describe("readConfig", () => {
