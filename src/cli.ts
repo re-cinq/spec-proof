@@ -15,6 +15,7 @@ import { linksText } from "./links/report-links.js";
 import { fixModels } from "./links/fix-links.js";
 import { checkIndex, indexFile, writeIndex } from "./index/index-folder.js";
 import { fixIndexes } from "./index/index-lint.js";
+import { unmodelledSpecs } from "./index/unmodelled-specs.js";
 import { linkSpecs } from "./links/link-spec.js";
 import { lintFiles } from "./lint/lint.js";
 import type { Finding } from "./lint/parse-maude.js";
@@ -229,7 +230,7 @@ function index(parameters: string[]): number {
 
     return 0;
   }
-  const findings = checkIndex(folder);
+  const findings = [...checkIndex(folder), ...unmodelledSpecs(folder)];
 
   findings.forEach((found) => console.log(findingText(found)));
 

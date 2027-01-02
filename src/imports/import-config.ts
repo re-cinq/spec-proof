@@ -7,6 +7,12 @@ export interface ProjectConfig {
   imports: string[];
 }
 
+export interface Coverage {
+  everySpecModelled: boolean;
+  /** per file, or folder ending in /, as seen from the project root, why it has no model */
+  notModelled: Record<string, string>;
+}
+
 export interface ImportSource {
   name: string;
   git: string;
@@ -27,9 +33,10 @@ const above = (folder: string): string[] => {
 export const projectRoot = (from: string): string | undefined =>
   above(from).find((folder) => existsSync(join(folder, CONFIG_FILE)) && !existsSync(join(folder, MARKER_FILE)));
 
-export function readConfig(root: string): ProjectConfig {
-  const file = join(root, CONFIG_FILE);
-  const { specs, imports } = JSON.parse(readFileSync(file, "utf8")) as { specs?: unknown; imports?: unknown };
+export const readSettings = (file: string): Record<string, unknown> => JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+
+export function configOf(file: string, settings: Record<string, unknown>): ProjectConfig {
+  const { specs, imports } = settings;
 
   enforce(
     typeof specs === "string" && Array.isArray(imports) && imports.every((entry) => typeof entry === "string"),
@@ -37,6 +44,27 @@ export function readConfig(root: string): ProjectConfig {
   );
 
   return { specs, imports: imports as string[] };
+}
+
+export function readConfig(root: string): ProjectConfig {
+  const file = join(root, CONFIG_FILE);
+
+  return configOf(file, readSettings(file));
+}
+
+const isReasons = (value: unknown): value is Record<string, string> =>
+  typeof value === "object" && value !== null && !Array.isArray(value) && Object.values(value).every((reason) => typeof reason === "string");
+
+/** The settings on specs without a model, which a folder outside any project has by default. */
+export function readCoverage(root: string | undefined): Coverage {
+  if (root === undefined) return { everySpecModelled: true, notModelled: {} };
+  const file = join(root, CONFIG_FILE);
+  const { everySpecModelled = true, notModelled = {} } = readSettings(file);
+
+  enforce(typeof everySpecModelled === "boolean", `${file}: everySpecModelled is true or false`);
+  enforce(isReasons(notModelled), `${file}: notModelled is of the form { "<file or folder/>": "<reason>" }`);
+
+  return { everySpecModelled, notModelled };
 }
 
 export const importsFolder = (root: string): string => join(root, readConfig(root).specs, "imports");

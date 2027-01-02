@@ -58,4 +58,14 @@ describe("initProject", () => {
     );
     expect(JSON.parse(readFileSync(join(root, "spec-proof.json"), "utf8"))).toEqual({ specs: "specs", imports: ["shelves"] });
   });
+
+  it("keeps everySpecModelled false and the notModelled reason of specs/lending/ when it rewrites spec-proof.json", () => {
+    const root = emptyRoot();
+    const written = { specs: "specs", imports: [], everySpecModelled: false, notModelled: { "specs/lending/": "prose only" } };
+
+    writeFileSync(join(root, "spec-proof.json"), JSON.stringify(written));
+    initProject(root, [], neverAsked);
+
+    expect(JSON.parse(readFileSync(join(root, "spec-proof.json"), "utf8"))).toEqual(written);
+  });
 });

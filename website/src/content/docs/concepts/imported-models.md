@@ -19,7 +19,7 @@ A project says once which packages it imports models from, in `spec-proof.json` 
 
 `specs` is the folder of the project's own models. An entry of `imports` is the name of a dependency the project already has. The project writes no address and no version, because its package manager already knows both.
 
-`spec-proof init` writes this file on its first run. See [the command](/spec-proof/reference/cli/#init).
+`spec-proof init` writes this file on its first run. See [the command](/spec-proof/reference/cli/#init) and [every setting of the file](/spec-proof/reference/spec-proof-json/).
 
 ## Where the address and the version come from
 

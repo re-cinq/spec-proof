@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { modelsUnder } from "../index/index-folder.js";
 import { fetchImports, type FetchedImport } from "./fetch-imports.js";
-import { CONFIG_FILE, readConfig, type ProjectConfig } from "./import-config.js";
+import { CONFIG_FILE, configOf, readSettings, type ProjectConfig } from "./import-config.js";
 
 const NOT_SPECS = ["node_modules"];
 
@@ -25,12 +25,15 @@ export function dependenciesOf(root: string): string[] {
 
 /** Sets a project up on its first run, asking which packages it imports models from when none is given, and fetches the imports on every run. */
 export function initProject(root: string, packages: string[], ask: (candidates: string[]) => string[]): { config: ProjectConfig; fetched: FetchedImport[] } {
-  const known = existsSync(join(root, CONFIG_FILE))
-    ? readConfig(root)
-    : { specs: specsFolderOf(root), imports: packages.length > 0 ? [] : ask(dependenciesOf(root)) };
+  const file = join(root, CONFIG_FILE);
+  const written = existsSync(file) ? readSettings(file) : undefined;
+  const known =
+    written === undefined
+      ? { specs: specsFolderOf(root), imports: packages.length > 0 ? [] : ask(dependenciesOf(root)) }
+      : configOf(file, written);
   const config = { specs: known.specs, imports: [...new Set([...known.imports, ...packages])] };
 
-  writeFileSync(join(root, CONFIG_FILE), `${JSON.stringify(config, null, 2)}\n`);
+  writeFileSync(file, `${JSON.stringify({ ...written, ...config }, null, 2)}\n`);
 
   return { config, fetched: fetchImports(root) };
 }

@@ -42,6 +42,8 @@ Sets a project up and fetches the models it imports. Run it in the root of the r
 | a later one, with no package | asks nothing and fetches again what `spec-proof.json` declares |
 | with packages | adds them to `spec-proof.json`, asks nothing, and fetches |
 
+The other settings of [`spec-proof.json`](/spec-proof/reference/spec-proof-json/) stay as they are.
+
 Where there is no terminal nobody is asked, and the first run declares no import.
 
 A package is the name of an installed npm package, whose repository address and version give the git address and the tag `v<version>`, or an address with a ref, `<git address>#<tag or commit>`.
@@ -241,6 +243,8 @@ Writes `<folder>/all.maude`, which loads every model under the folder: one `load
 It also writes `<folder>/exports.maude`, the file through which another repository imports these models. It loads every file of the folder that a `check.maude` loads, each once and a model after those it loads. It leaves out the check files, the `<part>.worlds.maude` files, the kernel and everything under `imports/`, because an importer builds its own worlds and fetches its own imports.
 
 With `--check` nothing is written. A missing `all.maude` or `exports.maude`, or one that is not what `index` would write, prints one `stale-index` finding and exits 1; current ones print nothing and exit 0.
+
+`--check` also prints one `spec-without-model` finding, and exits 1, for each spec below the folder that no model states. This is on unless [`spec-proof.json`](/spec-proof/reference/spec-proof-json/#everyspecmodelled) turns it off or names the spec with a reason.
 
 ## vocabulary
 
