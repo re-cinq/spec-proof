@@ -17,6 +17,8 @@ The three commands that judge exit 0 when there is nothing to do and 1 otherwise
 | `links` | a statement has no model, a tag has no statement, or a link is broken |
 | `check` | any judgement is left to settle |
 
+`index --check specs` belongs beside them once `spec-proof index specs` has written the index of a folder of specs. It exits 1 when the index is out of date, and when a new spec [has no model](/spec-proof/reference/spec-proof-json/#everyspecmodelled), which the three commands cannot see because they read only the models you name.
+
 Run them **in that order**. A model that does not lint may not load, and a model that is not linked may leave half the spec out.
 
 ## 2. The job

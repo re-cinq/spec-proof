@@ -7,7 +7,7 @@ sidebar:
 
 import Figure from '../../../components/Figure.astro';
 
-A model states a spec a *second* time. From the day both exist, either can change without the other. That is **drift**, and `spec-proof links` reports every kind of it.
+A model states a spec a *second* time. From the day both exist, either can change without the other. That is **drift**. `spec-proof links` reports every kind of it in a spec that has a model, and `spec-proof index --check` reports a spec that has none.
 
 ## How a link notices
 
@@ -24,6 +24,7 @@ A `@stmt` tag cites **the hash of its statement's words**. The hash ignores case
 | A statement was removed, nothing stands under its tag and nothing names it | `statement-removed` | the tag is deleted |
 | A statement was added under a claimed heading | `unmodelled-statement` | never |
 | A section was added | counted as statements in sections no model claims | never |
+| A whole spec was added | `spec-without-model`, which `index --check` reports and `links` cannot | never |
 | A heading was renamed | `section-missing` | the claim is rewritten, when every statement the part links sits under one heading no part claims |
 | A skipped statement is gone | `skip-stale` | the skip is deleted |
 | A skipped statement was reworded | `skip-stale` | never, when `--since` shows the rewording |
