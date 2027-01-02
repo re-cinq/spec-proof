@@ -264,7 +264,7 @@ describe("unmodelledSpecs", () => {
     ]);
   });
 
-  it.each(["specs/lending/gone.md", "specs/lend/", "specs/lending", "specs/lending/README.md", "specs/README.md", "specs/imports/"])(
+  it.each(["specs/lending/gone.md", "specs", "specs/lend/", "specs/lending", "specs/lending/README.md", "specs/README.md", "specs/imports/"])(
     "reports that notModelled %s names no spec",
     (path) => {
       const { root, folder } = project(

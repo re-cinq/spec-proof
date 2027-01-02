@@ -85,7 +85,7 @@ function unmodelledFindings({ specs, models }: SpecFolder, notModelled: Coverage
 
 /** The entries of notModelled about the folder checked: one outside it is not judged. */
 const entriesBelow = (folderFromRoot: string, notModelled: Coverage["notModelled"]): Array<[string, string]> =>
-  Object.entries(notModelled).filter(([entry]) => folderFromRoot === "" || entry.startsWith(`${folderFromRoot}/`));
+  Object.entries(notModelled).filter(([entry]) => folderFromRoot === "" || entry === folderFromRoot || entry.startsWith(`${folderFromRoot}/`));
 
 function faultOf(reason: string, covered: SpecFile[], stated: Set<string>): string | undefined {
   if (!hasReason(reason)) return "gives no reason";
